@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.8.1** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.8.2** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -84,7 +84,7 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - **Strichliste offline:** lokal in `kt_abend_backup`, „schmutzig“-Flag `kt_abend_dirty`; nur ein Gerät führt die
   Tafel (`act.uebernehmen`). Abschließen braucht kurz Netz.
 - **localStorage-Schlüssel:** kt_cfg, kt_me, kt_tab, kt_stil, kt_farbe (alt: kt_theme → wird migriert), kt_tafel_open,
-  kt_fold_*, kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini, kt_mini_ts.
+  kt_fold_*, kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini, kt_mini_ts, kt_journal (Admin: Journal zuletzt gesehen).
 
 ## 4. Fachliche Regeln (Kasse & Strafen)
 - Strafen (`verein.strafen`): Pudel 0,10 € · Glöckchen 0,10 € · **Alle Neune 0,50 € und Kranz 1 € zahlen die anderen**
@@ -265,5 +265,8 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
 - Erfassen jeder für sich (Admin wählt beliebigen Zahler); ändern/löschen: Ersteller, Zahler oder Admin (`vrDarf`).
 - Kasse: **ein Buchungsfenster** `buchungKarte()` (aufklappbar, für alle sichtbar) mit Art `BART`: Zubuchung (= belastung),
   Abbuchung (= gutschrift), Einzahlung – nur Admin (🔒) – und interne Verrechnung (alle, öffnet `vrSheet`).
+- **Buchungsjournal** `journalKarte()` (nur Admin, Kasse): alle Buchungen + Verrechnungen nach Eintragezeit (`ts`/`geaendertAm`),
+  „eingetragen/geändert von … am …“, Filter Alle/Von Mitgliedern (nicht admin/kassenwart-Rolle)/Verrechnungen/Buchungen,
+  „neu“ seit letztem Aufklappen (pro Gerät `kt_journal`). Kontoblatt zeigt für Admins „eingetragen von …“.
 - Startseite `vrHinweis()`: Verrechnungen mit mir (nicht von mir erfasst), bis der nächste Kegelabend nach dem Datum vorbei ist.
 

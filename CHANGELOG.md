@@ -1,5 +1,12 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.8.2 · 29.11.2026
+- **📒 Buchungsjournal für Admins** (Mehr → Kasse, nur mit Admin-Passwort sichtbar): alle Buchungen und internen
+  Verrechnungen aller Mitglieder, neueste zuerst, mit „eingetragen von … am …“. Filter „Von Mitgliedern“ zeigt nur, was
+  Nicht-Admins eingetragen haben. Neues seit dem letzten Aufklappen ist markiert. Verrechnung antippen = ändern/löschen,
+  Buchung mit ✕ löschen.
+- Kontoblatt zeigt Admins bei jeder Buchung/Verrechnung, wer sie eingetragen hat.
+
 ## 1.8.1 · 29.11.2026
 - **➕ Buchungsfenster in der Kasse:** aufklappbar „Buchung erfassen“ mit Zubuchung, Abbuchung, Einzahlung (Admin-Passwort, 🔒)
   und interner Verrechnung (für alle). Vorher war das Einzelbuchungs-Formular nur bei entsperrtem Admin sichtbar.

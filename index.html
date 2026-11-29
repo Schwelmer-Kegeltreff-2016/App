@@ -303,8 +303,8 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.8.1';
-const APP_NEU='➕ Buchungsfenster in der Kasse wieder da · 🧾 Kassenzettel wird mit der Bestellung abgeglichen';
+const APP_VERSION='1.8.2';
+const APP_NEU='📒 Admins sehen in der Kasse ein Buchungsjournal: alle Buchungen und Verrechnungen mit wer/wann';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -582,10 +582,10 @@ function konto(mid){
  const mon={};for(;d<=heute;d=addDays(d,7)){if(tDates.has(d)||d<(m.eintritt||''))continue;const k=d.slice(0,7);mon[k]=mon[k]||{n:0,d};mon[k].n++;mon[k].d=d}
  for(const k in mon)items.push({datum:mon[k].d,text:`Wochenbeiträge ${fmtD(k+'-15',{month:'long',year:'numeric'})} (${mon[k].n}× ${eur(v.wochenbeitrag??5)})`,betrag:mon[k].n*(v.wochenbeitrag??5)});
  for(const v of S.kasse.verrechnungen||[]){const a=vrAnteile(v),wer=nameOf(v.zahler);
-  if(v.zahler===mid){const sum=r2(Object.values(a.andere).reduce((x,y)=>x+y,0));if(sum)items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – ausgelegt ${eur(v.betrag)}${a.selbst?`, eigener Anteil ${eur(a.selbst)}`:''}`,betrag:-sum,vid:v.id})}
-  else if(a.andere[mid])items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – bezahlt von ${wer}`,betrag:a.andere[mid],vid:v.id})}
+  if(v.zahler===mid){const sum=r2(Object.values(a.andere).reduce((x,y)=>x+y,0));if(sum)items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – ausgelegt ${eur(v.betrag)}${a.selbst?`, eigener Anteil ${eur(a.selbst)}`:''}`,betrag:-sum,vid:v.id,von:v.geaendertVon||v.von})}
+  else if(a.andere[mid])items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – bezahlt von ${wer}`,betrag:a.andere[mid],vid:v.id,von:v.geaendertVon||v.von})}
  for(const b of S.kasse.buchungen.filter(b=>b.mitglied===mid)){
-  const sign=b.art==='belastung'?1:-1;items.push({datum:b.datum,text:(b.art==='einzahlung'?'Einzahlung':b.art==='gutschrift'?'Gutschrift':'Belastung')+(b.text?': '+b.text:''),betrag:sign*num(b.betrag),bid:b.id})}
+  const sign=b.art==='belastung'?1:-1;items.push({datum:b.datum,text:(b.art==='einzahlung'?'Einzahlung':b.art==='gutschrift'?'Gutschrift':'Belastung')+(b.text?': '+b.text:''),betrag:sign*num(b.betrag),bid:b.id,von:b.von})}
  items.sort((a,b)=>a.datum.localeCompare(b.datum));
  return{saldo:r2(items.reduce((a,i)=>a+i.betrag,0)),items};
 }
@@ -1195,7 +1195,7 @@ function vKasse(){
  let h=`<div class="card hero"><div class="muted small">Dein Kontostand</div><div class="big" style="color:${mine.saldo>0.004?'#ff8a80':'#8be39f'}">${eur(Math.abs(mine.saldo))}</div><div>${mine.saldo>0.004?'noch zu überweisen':mine.saldo<-0.004?'Guthaben':'ausgeglichen'}</div>
  ${mine.saldo>200?'<div class="pill y" style="margin-top:8px">🎭 Über 200 € Rückstand – Kostüm fällig!</div>':''}
  <button class="btn s" style="margin-top:12px;background:rgba(255,255,255,.12);color:#fff" onclick="act.kontoSheet('${S.me}')">Buchungen anzeigen</button></div>`;
- h+=buchungKarte();
+ h+=buchungKarte()+(isKasse()?journalKarte():'');
  const vrl=[...(S.kasse.verrechnungen||[])].sort((a,b)=>b.datum.localeCompare(a.datum)||b.ts.localeCompare(a.ts));
  if(vrl.length)h+=`<div class="sec">🤝 Interne Verrechnungen</div><div class="card"><ul class="l">${vrl.slice(0,S.vrAlle?999:5).map(vrZeile).join('')}</ul>${vrl.length>5?`<button class="btn s w" style="margin-top:8px" onclick="S.vrAlle=!S.vrAlle;rerender()">${S.vrAlle?'Weniger anzeigen':'Alle '+vrl.length+' anzeigen'}</button>`:''}<p class="muted small" style="margin-bottom:0">Antippen zum Ändern oder Löschen (wer sie erfasst hat, wer bezahlt hat, oder Admin).</p></div>`;
  const sum=alle.reduce((a,x)=>a+x.k.saldo,0)+gastKonto().saldo;
@@ -1204,10 +1204,27 @@ function vKasse(){
  <p class="muted small">Summe: ${eur(sum)} · <a href="#" onclick="event.preventDefault();S.tab='mehr';S.sub='kassenstand';shell();render()">Zum Kassenstand →</a><br>Start-Salden aus dem Excel-Kassenbuch (Stand ${fmtD(S.verein.startSaldoStichtag)}), seitdem automatisch: ${eur(S.verein.wochenbeitrag??5)} je Woche ohne Termin, ${eur(S.verein.pauschaleAusfall??15)} bei ausgefallenem Termin, abgerechnete Abende.</p></div>`;
  return h;
 }
-act.kontoSheet=id=>{const k=id==='gast'?gastKonto():konto(id);sheet(`<h3>Konto ${id==='gast'?'Gäste':esc(nameOf(id))}</h3><table>${k.items.map(i=>`<tr><td class="small">${fmtD(i.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})} ${esc(i.text)}${isKasse()&&i.bid?` <button class="x" onclick="act.bLoeschen('${i.bid}')">✕</button>`:''}${i.vid?` <button class="x" style="font-size:13px" onclick="closeSheet();act.vrEdit('${i.vid}')" title="Verrechnung ansehen">✎</button>`:''}</td><td class="${i.betrag>0?'rot':'gruen'}" style="white-space:nowrap">${i.betrag>0?'+':''}${eur(i.betrag)}</td></tr>`).join('')}
+act.kontoSheet=id=>{const k=id==='gast'?gastKonto():konto(id);sheet(`<h3>Konto ${id==='gast'?'Gäste':esc(nameOf(id))}</h3><table>${k.items.map(i=>`<tr><td class="small">${fmtD(i.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})} ${esc(i.text)}${isKasse()&&i.von?` <span class="muted">· eingetragen von ${esc(nameOf(i.von))}</span>`:''}${isKasse()&&i.bid?` <button class="x" onclick="act.bLoeschen('${i.bid}')">✕</button>`:''}${i.vid?` <button class="x" style="font-size:13px" onclick="closeSheet();act.vrEdit('${i.vid}')" title="Verrechnung ansehen">✎</button>`:''}</td><td class="${i.betrag>0?'rot':'gruen'}" style="white-space:nowrap">${i.betrag>0?'+':''}${eur(i.betrag)}</td></tr>`).join('')}
  <tr class="sum"><td>Saldo (+ = offen)</td><td>${eur(k.saldo)}</td></tr></table><button class="btn w" style="margin-top:12px" onclick="closeSheet()">Schließen</button>`)};
 /* Ein Buchungsfenster für alles: Zubuchung / Abbuchung / Einzahlung (Admin) und interne Verrechnung (alle) */
 const BART=[['belastung','➕ Zubuchung','erhöht den offenen Betrag (z. B. nachträgliche Strafe, Korrektur)'],['gutschrift','➖ Abbuchung','verringert den offenen Betrag (Gutschrift, Korrektur)'],['einzahlung','💶 Einzahlung','Geld ist eingegangen (Überweisung, bar)'],['verrechnung','🤝 Interne Verrechnung','Ausgabe für andere aufteilen (Taxi, Geschenk …)']];
+/* Buchungsjournal (nur Admin): alle Buchungen und Verrechnungen, neueste zuerst, mit „eingetragen von … am …“.
+   Neu seit dem letzten Öffnen (pro Gerät, kt_journal) wird markiert; Einträge von Nicht-Kassen-Admins hervorgehoben. */
+function journal(){const B=(S.kasse.buchungen||[]).map(b=>({typ:'b',id:b.id,datum:b.datum,ts:b.ts||b.datum,von:b.von,
+  titel:`${BART.find(x=>x[0]===b.art)?.[1]||b.art} · ${b.mitglied==='gast'?'Gäste':nameOf(b.mitglied)}`,text:b.text||'',betrag:num(b.betrag)}));
+ const V=(S.kasse.verrechnungen||[]).map(v=>({typ:'v',id:v.id,datum:v.datum,ts:v.geaendertAm||v.ts||v.datum,von:v.geaendertVon||v.von,geaendert:!!v.geaendertVon,
+  titel:`🤝 ${v.text||'Verrechnung'}`,text:`${nameOf(v.zahler)} hat bezahlt · mit ${(v.mit||[]).map(nameOf).join(', ')}`,betrag:num(v.betrag)}));
+ return[...B,...V].sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))}
+function journalKarte(){const l=journal(),seit=lsGet('kt_journal')||'',f=S.jFilter||'alle',adm=new Set(S.verein.mitglieder.filter(m=>(m.rollen||[]).some(r=>r==='admin'||r==='kassenwart')).map(m=>m.id));
+ const neu=l.filter(x=>String(x.ts)>seit).length,gef=l.filter(x=>f==='alle'||(f==='b'&&x.typ==='b')||(f==='v'&&x.typ==='v')||(f==='mitglieder'&&!adm.has(x.von)));
+ const wann=ts=>{const d=new Date(ts);return isNaN(d)?fmtD(String(ts).slice(0,10)):d.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})};
+ return`<div class="card"><details ${S.jOffen?'open':''} ontoggle="S.jOffen=this.open;if(this.open)setTimeout(()=>lsSet('kt_journal',new Date().toISOString()),1500)"><summary><b>📒 Buchungsjournal</b> <span class="muted small">(Admin)</span>${neu?` <span class="pill y">${neu} neu</span>`:''}</summary>
+ <p class="muted small" style="margin:8px 0">Alles, was auf den Mitgliederkonten gebucht oder verrechnet wurde – mit wer es wann eingetragen hat. Korrigieren: Verrechnung antippen, Buchung mit ✕ löschen.</p>
+ <div class="chips wrap">${[['alle','Alle'],['mitglieder','Von Mitgliedern'],['v','🤝 Verrechnungen'],['b','💶 Buchungen']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" onclick="S.jFilter='${k}';rerender()">${t}</button>`).join('')}</div>
+ ${gef.length?`<ul class="l" style="margin-top:8px">${gef.slice(0,S.jAlle?999:15).map(x=>`<li ${x.typ==='v'?`style="cursor:pointer" onclick="act.vrEdit('${x.id}')"`:''}>${av(x.von,nameOf(x.von))}<div class="g"><b>${esc(x.titel)}</b>${String(x.ts)>seit?' <span class="pill y">neu</span>':''}${!adm.has(x.von)?' <span class="pill">Mitglied</span>':''}
+  <div class="small muted">${x.text?esc(x.text)+' · ':''}für ${fmtD(x.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})}</div><div class="small muted">${x.geaendert?'geändert':'eingetragen'} von ${esc(nameOf(x.von))} · ${wann(x.ts)}</div></div>
+  <span style="white-space:nowrap;font-weight:600">${eur(x.betrag)}</span>${x.typ==='b'?`<button class="x" onclick="event.stopPropagation();act.bLoeschen('${x.id}')">✕</button>`:'<span class="muted">✎</span>'}</li>`).join('')}</ul>
+  ${gef.length>15?`<button class="btn s w" style="margin-top:8px" onclick="S.jAlle=!S.jAlle;rerender()">${S.jAlle?'Weniger':'Alle '+gef.length+' anzeigen'}</button>`:''}`:'<p class="muted small">Keine Einträge.</p>'}</details></div>`}
 function buchungKarte(){const art=S.bArt||'verrechnung',adm=isKasse(),info=BART.find(x=>x[0]===art);
  return`<div class="card"><details ${S.bOffen?'open':''} ontoggle="S.bOffen=this.open"><summary><b>➕ Buchung erfassen</b></summary>
  <div class="chips wrap" style="margin-top:10px">${BART.map(([k,l])=>`<button class="chip ${art===k?'on':''}" onclick="${k==='verrechnung'||adm?`S.bArt='${k}';rerender()`:`mitPasswort(()=>{S.bArt='${k}';S.bOffen=true;rerender()})`}">${l}${k!=='verrechnung'&&!adm?' 🔒':''}</button>`).join('')}</div>
