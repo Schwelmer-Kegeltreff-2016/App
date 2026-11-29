@@ -1,5 +1,13 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.7.0 · 29.11.2026
+- **🤝 Interne Verrechnung** (Mehr → Kasse, für alle): Ausgabe erfassen (Wofür, Gesamtbetrag, Datum), Personen antippen,
+  gleich aufteilen (optional mit eigenem Anteil) oder Beträge einzeln. Zahler bekommt die Anteile gutgeschrieben, die
+  anderen werden belastet. Vorschau vor dem Speichern, Liste aller Verrechnungen in der Kasse, Ändern/Löschen durch
+  Ersteller, Zahler oder Admin; Einträge erscheinen im Kontoblatt mit ✎.
+- Startseite „🤝 Neu verrechnet“: zeigt Verrechnungen, an denen man beteiligt ist, bis zum nächsten Kegelabend.
+- Fehler behoben: Startseite „Pudel … Platz X von N (wenigste = 1.)“ zählte andersherum.
+
 ## 1.6.0 · 29.11.2026
 - **🙂 Profilbilder:** Mehr → Profil → „📷 Profilbild wählen“. Das Bild wird aus der Mitte quadratisch zugeschnitten und
   zweimal gespeichert: groß (600 × 600 px, ca. 40–60 KB) in `data/profilbilder/<id>.jpg` für die Vollansicht, klein (96 px,

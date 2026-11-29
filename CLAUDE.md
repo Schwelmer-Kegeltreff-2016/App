@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.6.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.7.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -43,7 +43,7 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | `abende/<datum>.json` | laufende Strichliste eines Abends |
 | `spiele/<id>.json` | Sitzordnung (`sitz` Tafelseite/Türseite) + Spiele-Ergebnisse des Abends. Spiel-`typ`: `einzel` (`rang`, bei eigenen Beträgen zusätzlich `platz{id:n}`), `team` (Tafel/Tür, `teams`, `sieger`), `gruppen` (eigene Teams: `gruppen[[ids]]`, `gPlatz[]`, immer `manuell.modus='je'`) |
 | `bestellungen/<datum>.json` | Essensbestellungen des Abends |
-| `kasse.json` | `buchungen[]`, `konten`, `toepfe`, `ausgaben`, `gaesteStart`, `kontenStand`, `excelUebernommen` |
+| `kasse.json` | `buchungen[]`, `verrechnungen[]` (interne Verrechnung, siehe §17), `konten`, `toepfe`, `ausgaben`, `gaesteStart`, `kontenStand`, `excelUebernommen` |
 | `excel-stand.json` | Kassenstand aus Excel (Konten, Töpfe, Gäste-Start) zum Übernehmen |
 | `historie.json` | alle Excel-Jahre 2017–2026: `abende`, `terminBetraege`, `jahreswerte`, `rekorde`, `saisons` (2020+2021 zusammen), `namen`, `mitglieder` |
 | `speisekarte.json` | Samos-Karte (Stand 25.11.2026): `gerichte[]` {nr, name, preis, kategorie, beschreibung, getraenk?} – 140 Gerichte, 61 Getränke, Kategorien in Kartenreihenfolge |
@@ -197,7 +197,7 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
 
 ## 11. Offene Punkte / Ideen
 - Vollständige 2025-Excel (Pudel Aug–Dez fehlen im Detail).
-- **Auslagen teilen** (z. B. Taxi: Zahler Gutschrift, Mitfahrer Belastung) – geparkt, erst nach OK vom Kassenwart.
+- **Mitteilung bei Verrechnung** (Thema `verrechnung`): App-Seite fehlt noch in `MITT`, Versand braucht Anpassung von `mitteilungen/senden.cjs` + Workflow-Pfad `data/kasse.json`.
 - Laptop/Tablet-Ansicht: Seitenmenü und mehrspaltige Seiten (bisher eine Spalte in der Mitte).
 - Token-Ablaufdatum im Blick behalten; monatliche ZIP-Sicherung von `App-Daten` empfohlen.
 
@@ -247,3 +247,13 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
   eigenen. „⚡ Schnell hinzufügen“ zeigt die Sterne der Person im Feld „Für“ (`sternGerichte`) + Top 3 aus der Historie
   (ohne Doppelte). Vorgegebene Vereins-Favoriten gibt es nicht mehr (Max' Wunsch: jeder wählt selbst).
 - Karte ändern: Admin → „Speisekarte pflegen“ (CSV `Nr;Name;Preis;Kategorie;Beschreibung;Merkmal`) oder JSON in App-Daten.
+
+## 17. Interne Verrechnung (ab 1.7, „wie Splitwise“)
+- Mehr → Kasse → „🤝 Interne Verrechnung“ (für alle). `kasse.json → verrechnungen[]`: {id, datum, text, zahler, betrag,
+  mit[] (ohne Zahler), selbst (Zahler trägt Anteil mit), modus `gleich`|`einzeln`, einzeln{id:betrag}, von, ts, geaendertVon/Am}.
+- `vrAnteile(v)` → {andere{id:betrag}, selbst}: gleich = auf Cent verteilt (Restcent zuerst beim Zahler); einzeln = eingetragene
+  Beträge, Rest = eigener Anteil. In `konto()`: Zahler −Summe der anderen (Gutschrift), andere +Anteil → Vereinskasse ±0.
+  Läuft NICHT über `buchungen` (Kassenstand/Einzahlungen bleiben unberührt).
+- Erfassen jeder für sich (Admin wählt beliebigen Zahler); ändern/löschen: Ersteller, Zahler oder Admin (`vrDarf`).
+- Startseite `vrHinweis()`: Verrechnungen mit mir (nicht von mir erfasst), bis der nächste Kegelabend nach dem Datum vorbei ist.
+

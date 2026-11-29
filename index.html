@@ -303,8 +303,8 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.6.0';
-const APP_NEU='🙂 Profilbilder: unter Mehr → Profil ein Bild hochladen';
+const APP_VERSION='1.7.0';
+const APP_NEU='🤝 Interne Verrechnung: Ausgaben (z. B. Taxi) über die Kegelkonten aufteilen – Mehr → Kasse';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -581,6 +581,9 @@ function konto(mid){
  let d=addDays(v.startSaldoStichtag,1);while(new Date(d+'T12:00:00Z').getUTCDay()!==6)d=addDays(d,1);
  const mon={};for(;d<=heute;d=addDays(d,7)){if(tDates.has(d)||d<(m.eintritt||''))continue;const k=d.slice(0,7);mon[k]=mon[k]||{n:0,d};mon[k].n++;mon[k].d=d}
  for(const k in mon)items.push({datum:mon[k].d,text:`Wochenbeiträge ${fmtD(k+'-15',{month:'long',year:'numeric'})} (${mon[k].n}× ${eur(v.wochenbeitrag??5)})`,betrag:mon[k].n*(v.wochenbeitrag??5)});
+ for(const v of S.kasse.verrechnungen||[]){const a=vrAnteile(v),wer=nameOf(v.zahler);
+  if(v.zahler===mid){const sum=r2(Object.values(a.andere).reduce((x,y)=>x+y,0));if(sum)items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – ausgelegt ${eur(v.betrag)}${a.selbst?`, eigener Anteil ${eur(a.selbst)}`:''}`,betrag:-sum,vid:v.id})}
+  else if(a.andere[mid])items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – bezahlt von ${wer}`,betrag:a.andere[mid],vid:v.id})}
  for(const b of S.kasse.buchungen.filter(b=>b.mitglied===mid)){
   const sign=b.art==='belastung'?1:-1;items.push({datum:b.datum,text:(b.art==='einzahlung'?'Einzahlung':b.art==='gutschrift'?'Gutschrift':'Belastung')+(b.text?': '+b.text:''),betrag:sign*num(b.betrag),bid:b.id})}
  items.sort((a,b)=>a.datum.localeCompare(b.datum));
@@ -1150,23 +1153,70 @@ function vKasse(){
  let h=`<div class="card hero"><div class="muted small">Dein Kontostand</div><div class="big" style="color:${mine.saldo>0.004?'#ff8a80':'#8be39f'}">${eur(Math.abs(mine.saldo))}</div><div>${mine.saldo>0.004?'noch zu überweisen':mine.saldo<-0.004?'Guthaben':'ausgeglichen'}</div>
  ${mine.saldo>200?'<div class="pill y" style="margin-top:8px">🎭 Über 200 € Rückstand – Kostüm fällig!</div>':''}
  <button class="btn s" style="margin-top:12px;background:rgba(255,255,255,.12);color:#fff" onclick="act.kontoSheet('${S.me}')">Buchungen anzeigen</button></div>`;
+ h+=`<div class="card"><div class="row"><div class="f"><b>🤝 Interne Verrechnung</b><div class="muted small">Etwas für andere ausgelegt (Taxi, Geschenk …)? Über die Kegelkonten aufteilen.</div></div><button class="btn p s" onclick="act.vrNeu()">+ Erfassen</button></div></div>`;
  if(isKasse())h+=`<div class="card"><details><summary>➕ Buchung erfassen</summary><div class="row" style="margin-top:6px"><div class="f"><label>Mitglied</label><select id="b-m">${aktive().map(m=>`<option value="${m.id}">${esc(m.spitzname)}</option>`).join('')}<option value="gast">Gäste</option></select></div>
-  <div class="f"><label>Art</label><select id="b-a"><option value="einzahlung">Einzahlung</option><option value="belastung">Belastung (+ offen)</option><option value="gutschrift">Gutschrift (− offen)</option></select></div></div>
+  <div class="f"><label>Art</label><select id="b-a"><option value="einzahlung">Einzahlung</option><option value="belastung">Belastung (+ offen)</option><option value="gutschrift">Gutschrift (− offen)</option></select></div></div><p class="muted small" style="margin:6px 0 0">Ausgaben unter Mitgliedern aufteilen? Dafür oben „🤝 Interne Verrechnung“.</p>
   <div class="row"><div class="f"><label>Betrag €</label><input id="b-b" inputmode="decimal"></div><div class="f" style="flex:1.4"><label>Datum</label><input id="b-d" type="date" value="${todayISO()}"></div></div>
   <label>Text</label><input id="b-t" placeholder="z. B. Dauerauftrag November">
   <button class="btn p w" style="margin-top:12px" onclick="act.buchen()">Buchen</button></details></div>`;
+ const vrl=[...(S.kasse.verrechnungen||[])].sort((a,b)=>b.datum.localeCompare(a.datum)||b.ts.localeCompare(a.ts));
+ if(vrl.length)h+=`<div class="sec">🤝 Interne Verrechnungen</div><div class="card"><ul class="l">${vrl.slice(0,S.vrAlle?999:5).map(vrZeile).join('')}</ul>${vrl.length>5?`<button class="btn s w" style="margin-top:8px" onclick="S.vrAlle=!S.vrAlle;rerender()">${S.vrAlle?'Weniger anzeigen':'Alle '+vrl.length+' anzeigen'}</button>`:''}<p class="muted small" style="margin-bottom:0">Antippen zum Ändern oder Löschen (wer sie erfasst hat, wer bezahlt hat, oder Admin).</p></div>`;
  const sum=alle.reduce((a,x)=>a+x.k.saldo,0)+gastKonto().saldo;
  h+=`<div class="sec">Alle Mitglieder</div><div class="card"><ul class="l">${alle.sort((a,b)=>b.k.saldo-a.k.saldo).map(({m,k})=>`<li style="cursor:pointer" onclick="act.kontoSheet('${m.id}')">${av(m.id,m.spitzname)}<div class="g"><b>${esc(m.spitzname)}</b>${k.saldo>200?' 🎭':''}</div><span style="white-space:nowrap;font-weight:600">${lbl(k.saldo)}</span></li>`).join('')}
  ${(()=>{const g=gastKonto();return g.items.length>1||g.saldo?`<li style="cursor:pointer" onclick="act.kontoSheet('gast')"><div class="av s" style="background:#86847c">G</div><div class="g"><b>Gäste</b></div><span style="white-space:nowrap;font-weight:600">${lbl(g.saldo)}</span></li>`:''})()}</ul>
  <p class="muted small">Summe: ${eur(sum)} · <a href="#" onclick="event.preventDefault();S.tab='mehr';S.sub='kassenstand';shell();render()">Zum Kassenstand →</a><br>Start-Salden aus dem Excel-Kassenbuch (Stand ${fmtD(S.verein.startSaldoStichtag)}), seitdem automatisch: ${eur(S.verein.wochenbeitrag??5)} je Woche ohne Termin, ${eur(S.verein.pauschaleAusfall??15)} bei ausgefallenem Termin, abgerechnete Abende.</p></div>`;
  return h;
 }
-act.kontoSheet=id=>{const k=id==='gast'?gastKonto():konto(id);sheet(`<h3>Konto ${id==='gast'?'Gäste':esc(nameOf(id))}</h3><table>${k.items.map(i=>`<tr><td class="small">${fmtD(i.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})} ${esc(i.text)}${isKasse()&&i.bid?` <button class="x" onclick="act.bLoeschen('${i.bid}')">✕</button>`:''}</td><td class="${i.betrag>0?'rot':'gruen'}" style="white-space:nowrap">${i.betrag>0?'+':''}${eur(i.betrag)}</td></tr>`).join('')}
+act.kontoSheet=id=>{const k=id==='gast'?gastKonto():konto(id);sheet(`<h3>Konto ${id==='gast'?'Gäste':esc(nameOf(id))}</h3><table>${k.items.map(i=>`<tr><td class="small">${fmtD(i.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})} ${esc(i.text)}${isKasse()&&i.bid?` <button class="x" onclick="act.bLoeschen('${i.bid}')">✕</button>`:''}${i.vid?` <button class="x" style="font-size:13px" onclick="closeSheet();act.vrEdit('${i.vid}')" title="Verrechnung ansehen">✎</button>`:''}</td><td class="${i.betrag>0?'rot':'gruen'}" style="white-space:nowrap">${i.betrag>0?'+':''}${eur(i.betrag)}</td></tr>`).join('')}
  <tr class="sum"><td>Saldo (+ = offen)</td><td>${eur(k.saldo)}</td></tr></table><button class="btn w" style="margin-top:12px" onclick="closeSheet()">Schließen</button>`)};
 act.buchen=async()=>{const b={id:'b'+Date.now().toString(36),mitglied:$('#b-m').value,art:$('#b-a').value,betrag:r2(num($('#b-b').value)),datum:$('#b-d').value,text:$('#b-t').value.trim(),von:S.me,ts:new Date().toISOString()};
  if(!b.betrag)return toast('Bitte Betrag eingeben');
  S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen||[];d.buchungen.push(b);return d},`Buchung ${nameOf(b.mitglied)} ${b.art} ${b.betrag}`,{buchungen:[]});toast('Gebucht ✓');rerender()};
 act.bLoeschen=id=>ask('Buchung löschen?','Löschen',async()=>{S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen.filter(b=>b.id!==id);return d},'Buchung gelöscht');rerender()},true);
+/* ---------- Interne Verrechnung (wie Splitwise) ----------
+   kasse.json → verrechnungen[]: {id, datum, text, zahler, betrag, mit:[ids ohne Zahler], selbst:bool, modus:'gleich'|'einzeln',
+   einzeln:{id:betrag}, von, ts, geaendertVon?, geaendertAm?}. Der Zahler bekommt die Anteile der anderen gutgeschrieben,
+   die anderen werden mit ihrem Anteil belastet – für die Vereinskasse geht das plus/minus null auf.
+   Erfassen: jeder für sich (Admin auch für andere). Ändern/Löschen: Ersteller, Zahler oder Admin. */
+function vrAnteile(v){const mit=(v.mit||[]).filter(id=>id!==v.zahler),andere={};
+ if(v.modus==='einzeln'){let s=0;for(const id of mit){const b=r2(num(v.einzeln?.[id]));if(b>0){andere[id]=b;s+=b}}return{andere,selbst:r2(Math.max(0,num(v.betrag)-s))}}
+ const wer=v.selbst?[v.zahler,...mit]:mit,n=wer.length;if(!n)return{andere,selbst:0};
+ const c=Math.round(num(v.betrag)*100),basis=Math.floor(c/n);let rest=c-basis*n;const t={};wer.forEach(id=>{t[id]=basis+(rest>0?1:0);if(rest>0)rest--});
+ mit.forEach(id=>andere[id]=t[id]/100);return{andere,selbst:v.selbst?t[v.zahler]/100:0}}
+const vrDarf=v=>isAdmin()||v.von===S.me||v.zahler===S.me;
+const vrBeteiligt=(v,id)=>v.zahler===id||(v.mit||[]).includes(id);
+act.vrNeu=()=>{S.vr={id:'',zahler:S.me,betrag:'',text:'',datum:todayISO(),mit:[],selbst:true,modus:'gleich',einzeln:{}};vrSheet()};
+act.vrEdit=id=>{const v=(S.kasse.verrechnungen||[]).find(x=>x.id===id);if(!v)return;if(!vrDarf(v))return mitPasswort(()=>act.vrEdit(id));
+ S.vr={...clone(v),betrag:String(v.betrag).replace('.',','),einzeln:Object.fromEntries(Object.entries(v.einzeln||{}).map(([k,x])=>[k,String(x).replace('.',',')]))};vrSheet()};
+function vrSheet(){const V=S.vr,neu=!V.id,a=vrAnteile({...V,betrag:num(V.betrag)}),sumA=r2(Object.values(a.andere).reduce((x,y)=>x+y,0)),kand=aktive().filter(m=>m.id!==V.zahler);
+ sheet(`<h3>🤝 ${neu?'Interne Verrechnung':'Verrechnung bearbeiten'}</h3>
+ <p class="muted small" style="margin-top:0">Du hast etwas für andere ausgelegt (z. B. Taxi)? Es wird über die Kegelkonten verrechnet: Du bekommst die Anteile gutgeschrieben, die anderen zahlen sie mit ihrem nächsten Ausgleich.</p>
+ <label>Wofür?</label><input value="${esc(V.text)}" placeholder="z. B. Taxi nach Hause" oninput="S.vr.text=this.value">
+ <div class="row"><div class="f"><label>Gesamtbetrag €</label><input inputmode="decimal" value="${esc(V.betrag)}" placeholder="0,00" onchange="S.vr.betrag=this.value;vrSheet()"></div><div class="f" style="flex:1.3"><label>Datum</label><input type="date" value="${V.datum}" onchange="S.vr.datum=this.value"></div></div>
+ <label>Bezahlt hat</label>${isAdmin()?`<select onchange="S.vr.zahler=this.value;S.vr.mit=S.vr.mit.filter(x=>x!==this.value);vrSheet()">${aktive().map(m=>`<option value="${m.id}" ${m.id===V.zahler?'selected':''}>${esc(m.spitzname)}</option>`).join('')}</select>`:`<div class="row" style="gap:8px">${av(V.zahler,nameOf(V.zahler))}<b>${esc(nameOf(V.zahler))}</b>${V.zahler===S.me?' <span class="muted small">(du)</span>':''}</div>`}
+ <label>Mit wem verrechnen?</label><div class="chips wrap">${kand.map(m=>`<button class="chip ${V.mit.includes(m.id)?'on':''}" onclick="S.vr.mit=S.vr.mit.includes('${m.id}')?S.vr.mit.filter(x=>x!=='${m.id}'):[...S.vr.mit,'${m.id}'];vrSheet()">${V.mit.includes(m.id)?'✓ ':''}${esc(m.spitzname)}</button>`).join('')}</div>
+ <div class="chips wrap" style="margin-top:12px">${[['gleich','⚖️ Gleich aufteilen'],['einzeln','✍️ Beträge einzeln']].map(([k,l])=>`<button class="chip ${V.modus===k?'on':''}" onclick="S.vr.modus='${k}';vrSheet()">${l}</button>`).join('')}</div>
+ ${V.modus==='gleich'?`<label class="row" style="margin-top:10px;font-weight:600;color:var(--ink)"><input type="checkbox" ${V.selbst?'checked':''} onchange="S.vr.selbst=this.checked;vrSheet()" style="width:auto;min-height:0"> ${V.zahler===S.me?'Ich trage':esc(nameOf(V.zahler))+' trägt'} selbst einen Anteil mit</label>`
+  :`<div style="margin-top:8px">${V.mit.map(id=>`<div class="row" style="margin-bottom:6px"><span class="f">${esc(nameOf(id))}</span><input style="width:120px" inputmode="decimal" placeholder="0,00 €" value="${esc(V.einzeln[id]||'')}" onchange="S.vr.einzeln['${id}']=this.value;vrSheet()"></div>`).join('')||'<span class="muted small">Erst oben Personen antippen.</span>'}</div>`}
+ <div style="background:var(--tapbg);border-radius:14px;padding:12px;margin-top:12px" class="small">${V.mit.length&&num(V.betrag)>0?`${Object.entries(a.andere).map(([id,b])=>`${esc(nameOf(id))}: <b>+${eur(b)}</b> aufs Konto`).join('<br>')}<br>${esc(nameOf(V.zahler))}: <b class="gruen">−${eur(sumA)}</b> (Gutschrift)${a.selbst?` · eigener Anteil ${eur(a.selbst)}`:''}${V.modus==='einzeln'&&sumA>num(V.betrag)+0.004?'<br><b class="rot">Die Einzelbeträge sind höher als der Gesamtbetrag.</b>':''}`:'<span class="muted">Betrag eintragen und Personen auswählen – hier siehst du dann, wer was zahlt.</span>'}</div>
+ ${!neu&&V.von?`<p class="muted small">Erfasst von ${esc(nameOf(V.von))}${V.geaendertVon?` · zuletzt geändert von ${esc(nameOf(V.geaendertVon))}`:''}</p>`:''}
+ <div class="row" style="margin-top:14px">${neu?'':`<button class="btn" style="color:var(--rot)" onclick="act.vrLoeschen('${V.id}')">Löschen</button>`}<button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.vrSpeichern()">Speichern</button></div>`)}
+act.vrSpeichern=async()=>{const V=S.vr,betrag=r2(num(V.betrag));if(!V.text.trim())return toast('Bitte kurz eintragen, wofür');if(!(betrag>0))return toast('Bitte den Gesamtbetrag eintragen');
+ if(!V.mit.length)return toast('Bitte auswählen, mit wem verrechnet wird');
+ const v={id:V.id||'v'+Date.now().toString(36),datum:V.datum||todayISO(),text:V.text.trim(),zahler:V.zahler,betrag,mit:V.mit.filter(id=>id!==V.zahler),selbst:V.modus==='gleich'?!!V.selbst:undefined,modus:V.modus,
+  einzeln:V.modus==='einzeln'?Object.fromEntries(V.mit.map(id=>[id,r2(num(V.einzeln[id]))]).filter(([,b])=>b>0)):undefined,von:V.von||S.me,ts:V.ts||new Date().toISOString()};
+ if(V.id){v.geaendertVon=S.me;v.geaendertAm=new Date().toISOString()}
+ const a=vrAnteile(v),sumA=Object.values(a.andere).reduce((x,y)=>x+y,0);if(!sumA)return toast('Es gibt nichts zu verrechnen – bitte Beträge prüfen');if(v.modus==='einzeln'&&sumA>betrag+0.004)return toast('Die Einzelbeträge sind höher als der Gesamtbetrag');
+ closeSheet();try{S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen||[];d.verrechnungen=(d.verrechnungen||[]).filter(x=>x.id!==v.id);d.verrechnungen.push(JSON.parse(JSON.stringify(v)));return d},`Verrechnung ${v.text} ${eur(betrag)} (${[v.zahler,...v.mit].join(',')})`,{buchungen:[]})}catch(_){return}
+ toast(V.id?'Verrechnung geändert ✓':'🤝 Verrechnet ✓');rerender()};
+act.vrLoeschen=id=>{closeSheet();ask('Diese Verrechnung löschen? Die Beträge verschwinden wieder von allen Konten.','Löschen',async()=>{try{S.kasse=await save('kasse.json',d=>{d.verrechnungen=(d.verrechnungen||[]).filter(x=>x.id!==id);return d},'Verrechnung gelöscht')}catch(_){return}toast('Gelöscht');rerender()},true)};
+function vrZeile(v){const a=vrAnteile(v);return`<li ${vrDarf(v)?`style="cursor:pointer" onclick="act.vrEdit('${v.id}')"`:''}>${av(v.zahler,nameOf(v.zahler))}<div class="g"><b>${esc(v.text||'Verrechnung')}</b> <span class="muted small">${fmtD(v.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})}</span>
+ <div class="small muted">${esc(nameOf(v.zahler))} hat ${eur(v.betrag)} bezahlt · ${Object.entries(a.andere).map(([id,b])=>`${esc(nameOf(id))} ${eur(b)}`).join(', ')}${a.selbst?` · selbst ${eur(a.selbst)}`:''}</div></div>${vrDarf(v)?'<span class="muted">✎</span>':''}</li>`}
+/* Startseite: Verrechnungen, an denen ich beteiligt bin (nicht selbst erfasst) – sichtbar bis zum nächsten Kegelabend */
+function vrHinweis(){const h=todayISO(),l=(S.kasse?.verrechnungen||[]).filter(v=>vrBeteiligt(v,S.me)&&v.von!==S.me&&!kegelTermine().some(t=>t.status!=='ausgefallen'&&t.datum>v.datum&&t.datum<h)).sort((a,b)=>b.datum.localeCompare(a.datum));
+ if(!l.length)return'';return`<div class="sec">🤝 Neu verrechnet</div><div class="card"><ul class="l">${l.map(v=>{const a=vrAnteile(v),ich=v.zahler===S.me;
+  return`<li style="cursor:pointer" onclick="S.tab='mehr';S.sub='kasse';shell();render()">${av(v.von,nameOf(v.von))}<div class="g"><b>${esc(v.text)}</b> <span class="muted small">${fmtD(v.datum,{day:'2-digit',month:'2-digit'})}</span><div class="small muted">${ich?`${esc(nameOf(v.von))} hat für dich verrechnet: du bekommst ${eur(Object.values(a.andere).reduce((x,y)=>x+y,0))} gutgeschrieben`:`${esc(nameOf(v.zahler))} hat ${eur(v.betrag)} bezahlt – dein Anteil`}</div></div><b class="${ich?'gruen':'rot'}" style="white-space:nowrap">${ich?'−'+eur(Object.values(a.andere).reduce((x,y)=>x+y,0)):'+'+eur(a.andere[S.me]||0)}</b></li>`}).join('')}</ul>
+  <p class="muted small" style="margin:6px 0 0">+ = kommt auf dein Konto (offen), − = Gutschrift. Bleibt hier bis zum nächsten Kegelabend.</p></div>`}
 
 /* ---------------- TERMIN-FORMULAR ---------------- */
 const EMOJIS=['🎳','🎸','🎤','🎟️','🚌','✈️','🍻','🍽️','⚽','🏟️','🎉','🥳','🎂','🎄','🎆','🏆','🎯','🃏','🏖️','⛰️','🚴','🎣','🎮','📌'];
@@ -1468,12 +1518,12 @@ function vStart(){
   h+=`<div class="card" style="cursor:pointer;display:flex;gap:14px;align-items:center" onclick="S.selT='${sd.id}';go('termine')"><div style="font-size:40px;line-height:1">${emo(sd)}</div><div class="f" style="flex:1;min-width:0"><div class="muted small">Demnächst · ${bisText(sd.datum)}</div><b>${esc(titelOf(sd))}</b><div class="small muted">${fmtD(sd.datum,{weekday:'short',day:'numeric',month:'long'})}${sd.uhrzeit?', '+esc(sd.uhrzeit)+' Uhr':''} · ${ja} dabei</div></div>${my?`<span class="pill ${my}">${ZST[my]}</span>`:'<span class="pill y">Zusagen?</span>'}</div>`}
  // Meine Zahlen
  const fs=strafen().find(x=>x.id==='figur'),fg=figurGesamt(S.me),schnaps=fs?.schnapsJedesMal&&(fg+1)%fs.schnapsJedesMal===0,gb=naechsterGeburtstag();
- h+=leihHinweis()+pinnwand();
+ h+=vrHinweis()+leihHinweis()+pinnwand();
  h+=`<div class="sec">Meine Zahlen</div><div class="tiles">
  <div class="tile" style="cursor:pointer" onclick="S.tab='mehr';S.sub='kasse';shell();render()"><div class="k">💶 Mein Konto</div><div class="v ${k.saldo>0.004?'rot':'gruen'}">${eur(Math.abs(k.saldo))}</div><div class="s">${k.saldo>0.004?'noch zu überweisen':k.saldo<-0.004?'Guthaben':'ausgeglichen'}${k.saldo>200?' · 🎭 Kostüm!':''}</div></div>
  <div class="tile"><div class="k">🗿 Figur vergessen</div><div class="v">${fg}×</div><div class="s">${schnaps?'⚠️ Nächstes Mal: 🥃 Runde Schnaps!':'Figur nicht vergessen!'}</div></div>`;
  if(S.hist){const all=statAbende().filter(a=>a.datum.startsWith(Y)),ag=aggregate(all),x=ag[S.me],N=all.length;
-  const rang=k=>{const l=Object.values(ag).filter(q=>q.zA).sort((a,b)=>b[k]/b.zA-a[k]/a.zA);const i=l.findIndex(q=>q.pid===S.me);return i<0?null:{i:i+1,n:l.length}};
+  const rang=k=>{const l=Object.values(ag).filter(q=>q.zA).sort((a,b)=>a[k]/a.zA-b[k]/b.zA);const i=l.findIndex(q=>q.pid===S.me);return i<0?null:{i:i+1,n:l.length}};
   if(x){const rp=rang('pudel');h+=`<div class="tile"><div class="k">🎳 Abende ${Y}</div><div class="v">${x.abende} / ${N}</div><div class="s">${N?Math.round(x.abende/N*100)+' % dabei':''}</div></div>
    <div class="tile"><div class="k">🐩 Pudel ${Y}</div><div class="v">${fmtN(x.zA?x.pudel/x.zA:0)} / Abend</div><div class="s">${rp?`Platz ${rp.i} von ${rp.n} (wenigste = 1.)`:''}</div></div>`;
    const pk=pokaleFuer(all),titel=[['pudelkoenig','👑 Pudelkönig'],['pudeltrottel','🐩 Pudeltrottel'],['glocke','🔔 Glöckner'],['neun','9️⃣ Alle-Neune-König'],['kranz','🎯 Kranzkönig'],['platz1','🥇 Platz 1'],['platz2','🥈 Platz 2'],['platz3','🥉 Platz 3']].filter(([q])=>pk[q]===S.me).map(([,l])=>l);
