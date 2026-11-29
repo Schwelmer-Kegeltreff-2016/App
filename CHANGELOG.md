@@ -1,10 +1,18 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.9.0 · 29.11.2026
+- **🎳 Neues Minispiel „Ein Wurf“:** Statt Zufall jetzt echte Kegel-Physik. Kugel greifen und nach oben wischen –
+  Richtung = Ziel, Tempo = Wucht, Bogen = Drall, Antippen = gerader Wurf. Kegel reißen sich gegenseitig um,
+  Kamera fährt mit, Zeitlupe beim Treffer, Konfetti bei Alle Neune/Kranz.
+- **Zwei Stufen:** 😎 Locker und 🎳 Samos-Modus 🇬🇷 (auf unser echtes Können abgestimmt: selten Neune, oft Pudel).
+- **Töne** (dumpfer Holzklang, Rollen, Rinne, Jubel) – oben im Spiel mit 🔊/🔇 abschaltbar. Android vibriert zusätzlich.
+- **🔁 Nochmal** direkt nach dem Wurf; jeder Wurf zählt.
+- **Statistik neu gestartet** (neue Datei `kegelspiel.json`, getrennt nach Stufe); Bilanz und Bestenliste je Stufe im Profil.
+  Die alte `minispiel.json` wird nicht mehr benutzt.
+
 ## 1.8.4 · 29.11.2026
 - **🔍 Kein Zoomen mehr:** Doppeltippen und Zwei-Finger-Zoom vergrößern die App nicht mehr, auch nicht beim Antippen von Eingabefeldern auf dem iPhone.
-- Neue Testseite `minispiel-test.html` für das neue Wisch-Minispiel (eigenständig, speichert nichts, ändert die App nicht):
-  echte Kegel-Physik, Wischen mit Richtung/Wucht/Drall, zwei Stufen **😎 Locker** und **🎳 Echtes Kegelkönnen**
-  (abgestimmt auf die Vereinsstatistik 2018–2026), dumpfe Holz-Töne, abschaltbar.
+- Testseite `minispiel-test.html` für das neue Minispiel (in 1.9.0 in die App übernommen).
 
 ## 1.8.3 · 29.11.2026
 - **🔒 Admin-Anmeldung überall:** Das Schloss steht immer oben in der Kopfzeile. 🔒 antippen = als Admin anmelden;
