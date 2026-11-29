@@ -1,5 +1,21 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.5.0 · 29.11.2026
+- **☀️ Tablet-Modus:** Solange das Gerät die Strichliste führt, bleibt der Bildschirm an (Screen Wake Lock). Abschaltbar
+  über den Knopf unter „Anwesend“ (pro Gerät, `kt_wach_aus`).
+- **Spiele mit eigenen Beträgen ohne Platzierung:** Einzelspiel → Haken „laut Katalog“ weg → „Je Spieler“: Beträge eintragen,
+  Platz ergibt sich daraus (wenigste Strafe = Platz 1, Gleichstand teilt den Platz).
+- **👥👥 Eigene Teams:** neue Spielart mit beliebig vielen Teams (z. B. 4 Zweierteams), Spieler per Antippen oder 🎲 zufällig,
+  Betrag je Team. Anzeige, WhatsApp-Bericht und Sieger-Statistik kennen die neue Art.
+- **🏁 Tabelle des Abends:** vergangene Abende über „◀ Früher“ im Reiter Termine anklickbar; abgeschlossene Abende zeigen
+  oben die Tabelle (nur Anwesende, wenigste Strafe oben), auch im Reiter Abend. Alte Excel-Abende aus `historie.json`.
+- **Statistik:** Rangliste „Strafen“ jetzt aufsteigend (Platz 1 = wenigste Strafe), gleiche Werte teilen sich den Platz.
+- **📆 Kegelabend verschieben** (Admin): im Termin „Bearbeiten / verschieben“ das Datum ändern, optional Rückmeldungen
+  zurücksetzen. Hinweis „verschoben – eigentlich …“. Terminserie rechnet vom ursprünglichen Datum weiter.
+- **Sondertermin → offizieller Kegelabend** (Admin), optional „ersetzt Termin …“ (alter Termin wird verschoben, keine
+  Ausfall-Pauschale, Zusagen wandern mit). Beim neuen Termin ist „🎳 Kegelabend“ jetzt für alle sichtbar (🔒).
+- Wochenbeitrag: „Woche ohne Termin“ zählt jetzt nach Kalenderwoche, damit ein auf Freitag verschobener Abend passt.
+
 ## 1.4.5 · 28.11.2026
 - **iPhone: Fenster sitzen jetzt direkt über der Tastatur** (Pinnwand-Textfeld war verdeckt). Das iPhone verschiebt beim
   Antippen eines Felds die Ansicht (`visualViewport.offsetTop`); das Fenster hing bisher am unteren Seitenrand

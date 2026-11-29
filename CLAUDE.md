@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.4.5** (28.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.5.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -39,9 +39,9 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | Datei | Inhalt |
 |---|---|
 | `verein.json` | Name, Ort, `rhythmusWochen` 5, `wochenbeitrag` 5, `pauschaleAusfall` 15, `teuerSchwelle` 20 (Admin einstellbar), `startSaldoStichtag`, `strafen[]`, `mitglieder[]` (id, spitzname, vorname, nachname, nr, eintritt, aktiv, rollen, startSaldo, figurVergessenGesamt, schnapsrundenBezahlt), `admin` {salt, iter, hash} |
-| `termine.json` | `termine[]`: id (=Datum bei Kegelterminen), datum, uhrzeit, status (geplant/ausgefallen/abgeschlossen), art/emoji für Sondertermine, `zusagen{id:{status ja/vl/nein, anreise, plaetze, mitBei, abholen, holtAb, …}}`, nach Abschluss `abrechnung`, `stats`, `strafen`, `figur`, `gaeste`, `abwesend`, `spieleErg`; `inStartSaldo` = alter Abend aus Excel |
+| `termine.json` | `termine[]`: id (=Datum bei Kegelterminen), datum, uhrzeit, status (geplant/ausgefallen/abgeschlossen), art/emoji für Sondertermine, `zusagen{id:{status ja/vl/nein, anreise, plaetze, mitBei, abholen, holtAb, …}}`, nach Abschluss `abrechnung`, `stats`, `strafen`, `figur`, `gaeste`, `abwesend`, `spieleErg`; `inStartSaldo` = alter Abend aus Excel; `planDatum` = ursprüngliches Datum eines verschobenen Kegelabends (die `id` bleibt das alte Datum!) |
 | `abende/<datum>.json` | laufende Strichliste eines Abends |
-| `spiele/<datum>.json` | Sitzordnung (`sitz` Tafelseite/Türseite) + Spiele-Ergebnisse des Abends |
+| `spiele/<id>.json` | Sitzordnung (`sitz` Tafelseite/Türseite) + Spiele-Ergebnisse des Abends. Spiel-`typ`: `einzel` (`rang`, bei eigenen Beträgen zusätzlich `platz{id:n}`), `team` (Tafel/Tür, `teams`, `sieger`), `gruppen` (eigene Teams: `gruppen[[ids]]`, `gPlatz[]`, immer `manuell.modus='je'`) |
 | `bestellungen/<datum>.json` | Essensbestellungen des Abends |
 | `kasse.json` | `buchungen[]`, `konten`, `toepfe`, `ausgaben`, `gaesteStart`, `kontenStand`, `excelUebernommen` |
 | `excel-stand.json` | Kassenstand aus Excel (Konten, Töpfe, Gäste-Start) zum Übernehmen |
@@ -82,13 +82,18 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - **Strichliste offline:** lokal in `kt_abend_backup`, „schmutzig“-Flag `kt_abend_dirty`; nur ein Gerät führt die
   Tafel (`act.uebernehmen`). Abschließen braucht kurz Netz.
 - **localStorage-Schlüssel:** kt_cfg, kt_me, kt_tab, kt_stil, kt_farbe (alt: kt_theme → wird migriert), kt_tafel_open,
-  kt_fold_*, kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini, kt_mini_ts.
+  kt_fold_*, kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini, kt_mini_ts.
 
 ## 4. Fachliche Regeln (Kasse & Strafen)
 - Strafen (`verein.strafen`): Pudel 0,10 € · Glöckchen 0,10 € · **Alle Neune 0,50 € und Kranz 1 € zahlen die anderen**
   (nur Anwesende, Gäste eingeschlossen) · Figur vergessen 1 € · Einsatz verpasst (Rauchen) 1 € · Teamspiel verloren 1 €.
 - Spiele: Platzierung 0,10 € × (Platz − 1); verlorenes Teamspiel 1 €; manuelle Spielstrafen (je Spieler / pro Kopf / gesamt).
-- Teamspiele immer **Tafelseite gegen Türseite** (Sitzordnung einmal pro Abend auslosen, Nachzügler kommen auf die kleinere Seite).
+- **Platzierung = wenigste Strafe gewinnt** – überall: Spiel mit eigenen Beträgen, Tabelle des Abends, Statistik-Rangliste
+  „Strafen“, Jahres-/Gesamtwertung. Gleiche Beträge teilen sich den Platz (1, 1, 3 …; Helfer `platzAus()`).
+  Tabelle des Abends (`abendTabelle()`) zeigt nur Anwesende; Gäste und Abwesende darunter.
+- Spiele mit **eigenen Beträgen je Spieler** brauchen keine Platzierung – sie ergibt sich aus den Beträgen. **Eigene Teams**
+  (z. B. 4 Zweierteams) haben keinen Katalog: Betrag je Team, jeder im Team zahlt ihn; gewertet wird am Abend jeder einzeln.
+- Teamspiele laut Katalog immer **Tafelseite gegen Türseite** (Sitzordnung einmal pro Abend auslosen, Nachzügler kommen auf die kleinere Seite).
 - **Abwesende Mitglieder zahlen die höchste Strafe des Abends** (der Anwesenden).
 - **Wochenbeitrag 5 €** pro Woche; **15 € Pauschale** pro ausgefallenem Termin (Juli–Sep Samos geschlossen).
 - Samos-Rechnung (ab 1.4, `rechnung.v=2`: gesamt, essen, trinkgeld, extras[{pid,betrag}], runden[{pid,betrag}], ohneEssen[]),
@@ -107,6 +112,12 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
   Anzeige: grün = Guthaben, rot = zu überweisen.
 - Statistik: Pokale nach Schnitt pro Abend (mind. 2 Abende, wenn N ≥ 4); „Pudelkönig“ = **wenigste** Pudel;
   Platz 1–3 Kasse = niedrigste Strafen, nur Ganzjahresmitglieder. Saison 2020+2021 zusammengefasst.
+
+- **Kegeltermine:** ca. 12 offizielle Abende im Jahr (5-Wochen-Takt). Verschieben (Admin): Datum im Termin ändern → `datum` neu,
+  `planDatum` = ursprüngliches Datum, `id` bleibt. Sondertermin → „Zum offiziellen Kegelabend machen“ (Admin), optional
+  „ersetzt Termin X“: dann wird X auf das neue Datum verschoben (Status wieder geplant, keine Ausfall-Pauschale), die Zusagen
+  des Sondertermins wandern mit, der Sondertermin wird gelöscht. Wochenbeitrag entfällt für die **Woche** (Mo–So) eines
+  Kegeltermins (`samstagVon()`/`terminWochen()`). Nie `fmtD(id)` – immer `tDat(id)` bzw. `t.datum`.
 
 ## 5. Rollen & Admin-Bereich
 - Admin ist, wer auf dem Gerät das **Admin-Passwort** eingegeben hat (nicht über die Person). In `verein.admin`
@@ -140,6 +151,10 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - Strichliste: links Strafarten (`.katnav`), rechts Spieler-Kacheln (`.tap`), Tafel unten eingeklappt; Querformat
   auf Handy/Tablet ist der Haupt-Einsatzfall am Abend.
 - Wischgesten: links/rechts = Reiter wechseln, auf Unterseiten rechts = zurück.
+- **Tablet-Modus** (Abschnitt `TABLET-MODUS`): Screen Wake Lock, solange dieses Gerät die Strichliste führt (`wachSoll()`),
+  wird nach jedem `render()` und beim Zurückholen der App geprüft. Knopf „☀️ Bildschirm bleibt an“ unter „Anwesend“.
+  iPhone als Home-Bildschirm-App erst ab iOS 18.4 zuverlässig.
+- Reiter Termine: Knopf „◀ Früher“ zeigt die letzten 8 vergangenen Termine; abgeschlossene Abende zeigen die Tabelle des Abends.
 - **Kontrast prüfen**: In allen 6 Kombinationen (3 Stile × sg/rw) darf keine Schrift < 3:1 haben (Testskript `kontrast`).
 
 ## 7. Updates & Service Worker (wichtig!)
@@ -180,6 +195,8 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
 
 ## 11. Offene Punkte / Ideen
 - Vollständige 2025-Excel (Pudel Aug–Dez fehlen im Detail).
+- **Profilbild** (geplant, Paket 2): ca. 128 px, ~5 KB, eigene Ablage – **nicht** im Zweig `fotos` (der wird 2× täglich aufgeräumt).
+- **Auslagen teilen** (z. B. Taxi: Zahler Gutschrift, Mitfahrer Belastung) – geparkt, erst nach OK vom Kassenwart.
 - Laptop/Tablet-Ansicht: Seitenmenü und mehrspaltige Seiten (bisher eine Spalte in der Mitte).
 - Token-Ablaufdatum im Blick behalten; monatliche ZIP-Sicherung von `App-Daten` empfohlen.
 

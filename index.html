@@ -303,8 +303,8 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.4.5';
-const APP_NEU='⌨️ iPhone: Fenster (z. B. Pinnwand) sitzen jetzt direkt über der Tastatur';
+const APP_VERSION='1.5.0';
+const APP_NEU='☀️ Tablet-Modus · 👥 eigene Teams · 🏁 Tabelle jedes Abends · 📆 Termine verschieben';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -496,10 +496,15 @@ setInterval(()=>{if(ADMIN_WAR&&!adminOffen()){ADMIN_WAR=false;lsDel('kt_admin_bi
 const strafen=()=>S.verein?.strafen||DEFAULT_STRAFEN;
 const termineSorted=()=>[...(S.termine?.termine||[])].sort((a,b)=>a.datum.localeCompare(b.datum));
 const T=id=>S.termine?.termine.find(t=>t.id===id);
+const tDat=id=>T(id)?.datum||id;
+const TD=d=>S.termine?.termine.find(t=>t.datum===d&&isKegeln(t));
 const isKegeln=t=>(t?.art||'kegeln')==='kegeln';
 const emo=t=>t?.emoji||(isKegeln(t)?'🎳':'📌');
 const titelOf=t=>t?.titel||(isKegeln(t)?'Kegelabend':'Termin');
 const kegelTermine=()=>termineSorted().filter(isKegeln);
+/* Samstag derselben Woche (Mo–So) – für „Woche ohne Termin“, auch wenn ein Termin auf einen anderen Tag verschoben wurde */
+const samstagVon=d=>{const w=new Date(d+'T12:00:00Z').getUTCDay();return addDays(d,w===0?-1:6-w)};
+const terminWochen=()=>new Set(kegelTermine().map(t=>samstagVon(t.datum)));
 function naechsterTermin(){const h=todayISO();return kegelTermine().find(t=>t.status==='geplant'&&t.datum>=h)||kegelTermine().filter(t=>t.status==='geplant').pop()}
 function naechsterSonder(){const h=todayISO();return termineSorted().find(t=>!isKegeln(t)&&t.status!=='abgesagt'&&t.datum>=h)}
 function abendTermin(){const h=todayISO();const ts=kegelTermine();
@@ -568,7 +573,7 @@ function figurGesamt(mid,ohneTermin){const m=M(mid);let n=m?.figurVergessenGesam
 function konto(mid){
  const v=S.verein,m=M(mid),items=[],heute=todayISO();if(!m)return{saldo:0,items};
  items.push({datum:v.startSaldoStichtag,text:'Übertrag aus Excel-Kassenbuch',betrag:m.startSaldo||0});
- const tDates=new Set(kegelTermine().map(t=>t.datum));
+ const tDates=terminWochen();
  for(const t of kegelTermine()){if(t.inStartSaldo||t.datum<(m.eintritt||'')||t.datum>heute&&t.status!=='abgeschlossen')continue;
   if(t.status==='abgeschlossen'&&t.abrechnung&&t.abrechnung[mid]!=null)items.push({datum:t.datum,text:t.abwesend?.includes(mid)?'Kegelabend (abwesend: höchste Strafe)':'Kegelabend',betrag:t.abrechnung[mid]});
   if(t.status==='ausgefallen')items.push({datum:t.datum,text:'Termin ausgefallen – Pauschale',betrag:v.pauschaleAusfall??15})}
@@ -593,7 +598,7 @@ function go(tab){flushTermine();if(saveTimer)speichereAbend();if(S.tab===tab&&ta
 function render(){const m=$('#main');if(!m)return;
  try{if(S.tab==='kasse'){S.tab='mehr';S.sub='kasse'}
  m.className=S.tab==='abend'?'wide':'';
- m.innerHTML=({start:vStart,termine:vTermine,abend:vAbend,spiele:vSpiele,essen:vEssen,mehr:vMehr}[S.tab]||vStart)();after();foldSections()}
+ m.innerHTML=({start:vStart,termine:vTermine,abend:vAbend,spiele:vSpiele,essen:vEssen,mehr:vMehr}[S.tab]||vStart)();after();foldSections();wachPruefen()}
  catch(e){console.error(e);m.innerHTML=`<div class="card rot">Fehler: ${esc(e.message)}</div>`}}
 /* ---------- Wischgesten ----------
    Auf einer Unterseite (mit „‹ Zurück“): nach rechts wischen = zurück.
@@ -664,21 +669,43 @@ act.adminSpeichern=async()=>{const p1=$('#ap1').value,p2=$('#ap2').value,neu=!ad
  adminAuf();shellBleib();toast('✓ Admin-Passwort gespeichert',3000)};
 act.syncJetzt=async()=>{toast(S.offline?'Versuche zu verbinden…':'Speichere…');await flushOutbox();if(lsGet('kt_abend_dirty'))await speichereAbend();syncAnzeige();if(!OUT.list.length&&!lsGet('kt_abend_dirty'))toast('✓ Alles hochgeladen')};
 
+/* ---------------- TABLET-MODUS ----------------
+   Solange dieses Gerät die Strichliste führt (Reiter Abend, Abend offen), bleibt der Bildschirm an (Screen Wake Lock).
+   Abschaltbar pro Gerät (kt_wach_aus). Der Browser gibt die Sperre frei, sobald die App im Hintergrund ist –
+   beim Zurückholen wird sie neu angefordert. iPhone als Home-Bildschirm-App: zuverlässig erst ab iOS 18.4. */
+const WACH={lock:null,will:false};
+const wachGeht=()=>'wakeLock' in navigator;
+const wachAus=()=>lsGet('kt_wach_aus')==='1';
+function wachSoll(){const a=S.abend;return S.tab==='abend'&&!!a&&a.gefuehrtVon===S.me&&T(a.id)?.status!=='abgeschlossen'&&(!S.selAbend||S.selAbend===a.id)&&!wachAus()}
+async function wachPruefen(){WACH.will=wachSoll();
+ if(!wachGeht())return;
+ if(WACH.will&&!WACH.lock&&document.visibilityState==='visible'){try{const l=await navigator.wakeLock.request('screen');if(!WACH.will){l.release().catch(()=>{});return}
+   WACH.lock=l;l.addEventListener('release',()=>{if(WACH.lock===l)WACH.lock=null;wachChip()});wachChip()}catch(_){WACH.lock=null;wachChip()}}
+ else if(!WACH.will&&WACH.lock){const l=WACH.lock;WACH.lock=null;l.release().catch(()=>{});wachChip()}}
+function wachChip(){const el=$('#wach');if(el)el.outerHTML=wachKnopf()}
+function wachKnopf(){if(!wachGeht())return'<span id="wach"></span>';const aus=wachAus(),an=!!WACH.lock;
+ return`<button id="wach" class="chip ${an?'on':''}" style="margin:0" onclick="act.wach()" title="Tablet-Modus">${aus?'💤 Bildschirm darf ausgehen':an?'☀️ Bildschirm bleibt an':'☀️ Bildschirm bleibt an …'}</button>`}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wachPruefen()});
+act.wach=()=>{if(wachAus()){lsDel('kt_wach_aus');toast('☀️ Tablet-Modus an: Der Bildschirm bleibt an, solange die Strichliste offen ist.',4000)}
+ else{lsSet('kt_wach_aus','1');toast('💤 Tablet-Modus aus: Der Bildschirm darf wieder ausgehen.',3500)}wachPruefen().then(wachChip)};
+
 /* ---------------- TERMINE ---------------- */
 function vTermine(){
  const t=T(S.selT)||naechsterTermin()||naechsterSonder();
  if(!t)return`<div class="card">Noch keine Termine angelegt. <button class="btn s p" onclick="act.terminForm()">+ Termin</button>${isAdmin()?' Unter „Mehr → Verwaltung“ kannst du Termine anlegen.':''}</div>`;
  const z=t.zusagen||{},akt=aktive(),my=z[S.me]||{},c={ja:0,vl:0,nein:0,offen:0};
  akt.forEach(m=>c[z[m.id]?.status||'offen']++);
- const h0=todayISO(),upcoming=termineSorted().filter(x=>x.datum>=addDays(h0,-1)||x.id===t.id).slice(0,10);
- let h=`<div class="chips" style="margin-bottom:12px"><button class="dchip" style="min-width:52px;background:var(--gelb);color:var(--on-accent);box-shadow:none" onclick="act.terminForm()" title="Termin hinzufügen"><b style="font-size:22px;line-height:1.6">+</b><small style="color:inherit">Neu</small></button>${upcoming.map(x=>`<button class="dchip ${x.id===t.id?'on':''}" onclick="S.selT='${x.id}';rerender()"><small>${emo(x)} ${fmtD(x.datum,{weekday:'short'})}</small><b>${fmtD(x.datum,{day:'2-digit',month:'2-digit'})}</b><small>${x.status==='ausgefallen'||x.status==='abgesagt'?'fällt aus':x.status==='abgeschlossen'?'✓':`<span class="dot ${x.zusagen?.[S.me]?.status||''}"></span>${Object.values(x.zusagen||{}).filter(v=>v.status==='ja').length}`}</small></button>`).join('')}</div>`;
+ const h0=todayISO(),alle=termineSorted(),zuk=alle.filter(x=>x.datum>=addDays(h0,-1)),verg=alle.filter(x=>x.datum<addDays(h0,-1)),
+  frueher=S.tFrueher||verg.some(x=>x.id===t.id),upcoming=[...(frueher?verg.slice(-8):[]),...zuk.slice(0,10)];
+ if(frueher)afterHooks.push(()=>{const e=document.querySelector('.dchip[data-sel]'),p=e?.parentElement;if(e&&p&&p.scrollWidth>p.clientWidth)p.scrollLeft+=e.getBoundingClientRect().left-p.getBoundingClientRect().left-(p.clientWidth-e.offsetWidth)/2});
+ let h=`<div class="chips" style="margin-bottom:12px"><button class="dchip" style="min-width:52px;background:var(--gelb);color:var(--on-accent);box-shadow:none" onclick="act.terminForm()" title="Termin hinzufügen"><b style="font-size:22px;line-height:1.6">+</b><small style="color:inherit">Neu</small></button>${verg.length?`<button class="dchip ${frueher?'on':''}" style="min-width:52px" onclick="S.tFrueher=!${frueher};if(${frueher})S.selT=null;rerender()" title="Frühere Termine"><b style="font-size:18px;line-height:1.8">${frueher?'▶':'◀'}</b><small>${frueher?'Aktuell':'Früher'}</small></button>`:''}${upcoming.map(x=>`<button class="dchip ${x.id===t.id?'on':''}" ${x.id===t.id?'data-sel':''} onclick="S.selT='${x.id}';rerender()"><small>${emo(x)} ${fmtD(x.datum,{weekday:'short'})}</small><b>${fmtD(x.datum,{day:'2-digit',month:'2-digit'})}</b><small>${x.status==='ausgefallen'||x.status==='abgesagt'?'fällt aus':x.status==='abgeschlossen'?'✓':`<span class="dot ${x.zusagen?.[S.me]?.status||''}"></span>${Object.values(x.zusagen||{}).filter(v=>v.status==='ja').length}`}</small></button>`).join('')}</div>`;
  const kann=isAdmin()||(!isKegeln(t)&&t.von===S.me);
  h+=`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><div class="muted small">${t.status==='ausgefallen'||t.status==='abgesagt'?'Fällt aus':t.status==='abgeschlossen'?'Abgerechnet':isKegeln(t)?'Kegelabend':'Besonderer Termin'} · ${bisText(t.datum)}</div>
  <h2>${isKegeln(t)?fmtD(t.datum,{weekday:'long',day:'numeric',month:'long'}):esc(titelOf(t))}</h2>
  <div class="muted">${isKegeln(t)?'':fmtD(t.datum,{weekday:'short',day:'numeric',month:'long'})+' · '}${esc(t.uhrzeit||'')}${t.uhrzeit?' Uhr · ':''}${esc(t.ort||(isKegeln(t)?'Samos, Langerfeld':''))}</div>${!isKegeln(t)&&t.von?`<div class="muted small">eingetragen von ${esc(nameOf(t.von))}</div>`:''}</div>
  <div style="font-size:44px;line-height:1">${emo(t)}</div></div>
- ${kann?`<button class="btn s" style="margin-top:8px;background:rgba(255,255,255,.12);color:#fff" onclick="act.terminForm('${t.id}')">✎ Bearbeiten</button>`:''}
- ${t.bemerkung?`<div class="pill" style="margin-top:8px">${esc(t.bemerkung)}</div>`:''}`;
+ <button class="btn s" style="margin-top:8px;background:rgba(255,255,255,.12);color:#fff" onclick="${kann?`act.terminForm('${t.id}')`:`mitPasswort(()=>act.terminForm('${t.id}'))`}">✎ ${isKegeln(t)&&t.status!=='abgeschlossen'?'Bearbeiten / verschieben':'Bearbeiten'}${kann?'':' 🔒'}</button>
+ ${t.planDatum&&isKegeln(t)?`<div class="pill" style="margin-top:8px">📆 verschoben – eigentlich ${fmtD(t.planDatum,{weekday:'short',day:'numeric',month:'long'})}</div> `:''}${t.bemerkung?`<div class="pill" style="margin-top:8px">${esc(t.bemerkung)}</div>`:''}`;
  if(t.status==='geplant'){
   h+=`<div class="seg" style="margin-top:14px">${['ja','vl','nein'].map(s=>`<button class="${my.status===s?s:''}" onclick="act.status('${t.id}','${s}')"><span>${s==='ja'?'✓':s==='vl'?'?':'✗'}</span>${ZST[s]}</button>`).join('')}</div>`;
   if(my.status)h+=`<div class="muted small" style="margin-top:6px">Nochmal auf „${ZST[my.status]}“ tippen nimmt deine Rückmeldung zurück.</div>`;
@@ -694,6 +721,7 @@ function vTermine(){
  }
  h+=`<div class="row wrap" style="gap:6px;margin-top:12px"><span class="pill">✓ ${c.ja}</span><span class="pill">? ${c.vl}</span><span class="pill">✗ ${c.nein}</span><span class="pill">offen ${c.offen}</span></div>
  <div class="row wrap" style="gap:8px;margin-top:12px">${t.status!=='abgeschlossen'?`<button class="btn s" style="background:rgba(255,255,255,.12);color:#fff" onclick="act.kalender('${t.id}')">📅 In Kalender</button>`:''}${t.status==='abgeschlossen'&&t.stats?`<button class="btn s" style="background:#25D366;color:#fff" onclick="act.bericht('${t.id}')">📲 WhatsApp-Bericht</button>`:''}</div></div>`;
+ if(t.status==='abgeschlossen'&&isKegeln(t))h+=`<div style="margin-top:12px"></div>`+abendTabelle(t);
  if(t.status==='geplant'){
   const fahrer=akt.filter(m=>z[m.id]?.status!=='nein'&&z[m.id]?.anreise==='selbst');
   const mitf=akt.filter(m=>z[m.id]?.status!=='nein'&&z[m.id]?.anreise==='mitfahrt');
@@ -755,7 +783,7 @@ act.einladenListe=tid=>{const t=T(tid),z=t.zusagen||{},akt=aktive().filter(m=>m.
 const adresseVon=id=>{const k=S.kontakte?.personen?.[id]||{};return[k.strasse,[k.plz,k.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ')};
 act.aussteigen=tid=>setZusage(tid,S.me,{anreise:'mitfahrt',mitBei:''},`${meName()} sucht neue Mitfahrt`);
 act.fuerAndere=(tid,who)=>{const z=T(tid).zusagen?.[who]||{};
- sheet(`<h3>${esc(nameOf(who))} – ${fmtD(tid)}</h3><div class="chips wrap">${['ja','vl','nein'].map(s=>`<button class="chip ${z.status===s?'on':''}" onclick="closeSheet();${z.status===s?`zusageLoeschen('${tid}','${who}','Admin: Rückmeldung ${esc(nameOf(who))} zurückgenommen')`:`setZusage('${tid}','${who}',{status:'${s}'},'Admin: ${esc(nameOf(who))} ${ZST[s]}')`}">${ZST[s]}</button>`).join('')}</div>${z.status?'<p class="muted small">Gewählte Antwort nochmal antippen = Rückmeldung zurücknehmen.</p>':''}
+ sheet(`<h3>${esc(nameOf(who))} – ${fmtD(tDat(tid))}</h3><div class="chips wrap">${['ja','vl','nein'].map(s=>`<button class="chip ${z.status===s?'on':''}" onclick="closeSheet();${z.status===s?`zusageLoeschen('${tid}','${who}','Admin: Rückmeldung ${esc(nameOf(who))} zurückgenommen')`:`setZusage('${tid}','${who}',{status:'${s}'},'Admin: ${esc(nameOf(who))} ${ZST[s]}')`}">${ZST[s]}</button>`).join('')}</div>${z.status?'<p class="muted small">Gewählte Antwort nochmal antippen = Rückmeldung zurücknehmen.</p>':''}
  <label>Anreise</label><div class="chips wrap">${Object.entries(ANREISE).filter(([k])=>k!=='mitfahrt').map(([k,[i,l]])=>`<button class="chip ${z.anreise===k?'on':''}" onclick="closeSheet();setZusage('${tid}','${who}',{status:'${z.status==='nein'||!z.status?'ja':z.status}',anreise:'${k}',plaetze:${k==='selbst'?3:0}},'Admin: Anreise ${esc(nameOf(who))}')">${i} ${l}</button>`).join('')}</div>
  <button class="btn w" style="margin-top:14px" onclick="closeSheet()">Schließen</button>`)};
 
@@ -779,7 +807,7 @@ function vAbend(){
  if(!tid)return`<div class="card">Kein Termin vorhanden.</div>`;
  const t=T(tid),sitzFest=!!S.spielCache[tid]?.sitz;
  const kopf=`<div class="row" style="margin-bottom:12px"><select onchange="S.selAbend=this.value;render()">${terminOpts(tid,x=>x.status!=='ausgefallen')}</select></div>`;
- if(t.status==='abgeschlossen')return kopf+abgeschlossenAnsicht(t);
+ if(t.status==='abgeschlossen')return kopf+abendTabelle(t)+abgeschlossenAnsicht(t);
  if(S.abendFor!==tid){afterHooks.push(()=>ladeAbend(tid).catch(e=>toast('⚠ '+e.message,5000)));return kopf+`<div class="card muted">Lade Strichliste…</div>`}
  if(S.abendLoading)return kopf+`<div class="card muted">Lade Strichliste…</div>`;
  const a=S.abend;
@@ -792,7 +820,7 @@ function vAbend(){
  if(S.anwOpen==null)S.anwOpen=!pres.length;
  let h=`<div class="kopf2"><select class="kopfsel" onchange="S.selAbend=this.value;render()">${terminOpts(tid,x=>x.status!=='ausgefallen')}</select><div class="card"><details ${S.anwOpen?'open':''} ontoggle="S.anwOpen=this.open"><summary>👥 Anwesend: ${pres.length}${a.spieler.some(p=>p.gast&&p.anwesend)?' · Gäste: '+a.spieler.filter(p=>p.gast&&p.anwesend).length:''}</summary>
   <div class="chips wrap anw" style="margin-top:12px">${a.spieler.map((p,i)=>`<button class="chip ${p.anwesend?'an':''} ${p.gast?'gast':''}" title="${esc(p.name)}" onclick="act.toggleAnw(${i})">${p.anwesend?'✓ ':''}${esc(p.name)}${p.gast?' (Gast)':''}</button>`).join('')}</div>
-  <div class="row" style="margin-top:12px"><input class="f" id="gastname" placeholder="Name des Gastes" onkeydown="if(event.key==='Enter')act.gast()"><button class="btn" onclick="act.gast()">+ Gast</button></div></details></div>${sitzFest?sitzKlapp(tid):''}</div>`+(sitzFest?'':sitzKarte(tid,true));
+  <div class="row" style="margin-top:12px"><input class="f" id="gastname" placeholder="Name des Gastes" onkeydown="if(event.key==='Enter')act.gast()"><button class="btn" onclick="act.gast()">+ Gast</button></div></details></div>${sitzFest?sitzKlapp(tid):''}<div class="chips" style="margin:0">${wachKnopf()}</div></div>`+(sitzFest?'':sitzKarte(tid,true));
  if(S.kat==='essen'||!kats.some(k=>k.id===S.kat))S.kat=kats[0].id;
  h+=`<div class="erf"><div class="katnav">${kats.map(k=>{const sum=k.betrag==null?0:pres.reduce((n,p)=>n+(p.counts?.[k.id]||0),0);
   return`<button class="kat ${S.kat===k.id?'on':''}" onclick="S.kat='${k.id}';S.minus=false;rerender()"><i>${KAT_EMO[k.id]||'•'}</i><span>${esc(k.name.replace(/\s*\(.*\)/,''))}<small>${k.betrag!=null?eur(k.betrag)+(sum?' · '+sum+'×':''):'Betrag'}</small></span></button>`}).join('')}</div><div class="card erf-main">`;
@@ -942,7 +970,7 @@ act.teuerAusBestellung=async()=>{await loadKarte();const b=(await Store.get(`bes
  const neu=Object.entries(summe).filter(([,v])=>v>schw);R.extras=(R.extras||[]).filter(e=>e.pid&&!summe[e.pid]&&num(e.betrag));for(const[pid,v]of neu)R.extras.push({pid,betrag:String(r2(v))});
  toast(`Übernommen: ${besteller.size} Esser${neu.length?`, ${neu.length}× teures Essen`:''}${Object.keys(summe).length?'':' (ohne Preise – teures Essen bitte von Hand)'}`,4000);abendChanged(false);renderRechnung()};
 act.abschliessen=async()=>{if(lsGet('kt_abend_dirty')){await speichereAbend();if(lsGet('kt_abend_dirty'))return toast('📴 Zum Abschließen braucht es kurz Internet – die Strichliste ist sicher auf diesem Gerät gespeichert.',5000)}
- await flushOutbox();const c=berechneAbend(S.abend,S.verein),ab=S.abend.spieler.filter(p=>c.res[p.id]?.abwesend),tp=S.abend.spieler.filter(p=>!p.gast&&c.res[p.id]&&!c.res[p.id].abwesend&&c.max>0&&c.res[p.id].strafe===c.max);ask(`Abend ${fmtD(S.abend.id)} abschließen? Höchste Strafe: ${eur(c.max)}${tp.length?' ('+tp.map(p=>p.name).join(', ')+')':''}.${ab.length?` ${ab.length} Abwesende bekommen je ${eur(c.max)}: ${ab.map(p=>p.name).join(', ')}.`:''} Danach wird auf die Konten gebucht.`,'Abschließen',async()=>{
+ await flushOutbox();const c=berechneAbend(S.abend,S.verein),ab=S.abend.spieler.filter(p=>c.res[p.id]?.abwesend),tp=S.abend.spieler.filter(p=>!p.gast&&c.res[p.id]&&!c.res[p.id].abwesend&&c.max>0&&c.res[p.id].strafe===c.max);ask(`Abend ${fmtD(tDat(S.abend.id))} abschließen? Höchste Strafe: ${eur(c.max)}${tp.length?' ('+tp.map(p=>p.name).join(', ')+')':''}.${ab.length?` ${ab.length} Abwesende bekommen je ${eur(c.max)}: ${ab.map(p=>p.name).join(', ')}.`:''} Danach wird auf die Konten gebucht.`,'Abschließen',async()=>{
  const a=S.abend;if(a.rechnung)a.rechnung.schw=S.verein.teuerSchwelle??20;const{res}=berechneAbend(a,S.verein);
  await speichereAbend();
  const abr={},fig={},gaeste=[],abw=[],stats={},str={};for(const p of a.spieler){const r=res[p.id];if(!r)continue;
@@ -950,7 +978,7 @@ act.abschliessen=async()=>{if(lsGet('kt_abend_dirty')){await speichereAbend();if
   abr[p.id]=r.gesamt;str[p.id]=r.strafe;if(r.abwesend){abw.push(p.id);continue}
   if(p.counts?.figur)fig[p.id]=p.counts.figur;
   stats[p.id]={pudel:p.counts?.pudel||0,glocke:p.counts?.glocke||0,neun:p.counts?.neun||0,kranz:p.counts?.kranz||0,figur:p.counts?.figur||0,spiele:r2(num(p.spiele)+(r.spieleAuto||0)),strafe:r.strafe}}
- S.termine=await save('termine.json',d=>{const t=d.termine.find(x=>x.id===a.id);Object.assign(t,{status:'abgeschlossen',spieleErg:(S.spielCache[a.id]?.spiele||[]).map(g=>({name:g.name,typ:g.typ,sieger:g.typ==='einzel'?(g.rang||[]).slice(0,1):(g.teams?.[g.sieger]||[])})),abrechnung:abr,figur:fig,gaeste,abwesend:abw,stats,strafen:str,abgeschlossenVon:S.me,abgeschlossenAm:new Date().toISOString()});return d},`Abend ${a.id} abgeschlossen`);
+ S.termine=await save('termine.json',d=>{const t=d.termine.find(x=>x.id===a.id);Object.assign(t,{status:'abgeschlossen',spieleErg:(S.spielCache[a.id]?.spiele||[]).map(g=>({name:g.name,typ:g.typ,sieger:siegerVon(g)})),abrechnung:abr,figur:fig,gaeste,abwesend:abw,stats,strafen:str,abgeschlossenVon:S.me,abgeschlossenAm:new Date().toISOString()});return d},`Abend ${a.id} abgeschlossen`);
  S.selAbend=a.id;rerender();gutHolz(()=>act.bericht(a.id))})};
 /* ---------- Abschluss-Animation „Gut Holz!“ ----------
    Kugel rollt in die neun Kegel, die fliegen um, danach rieseln Kegel und Kugeln wie Konfetti.
@@ -994,6 +1022,20 @@ function gutHolz(danach){
    if(k.k==='kugel')kugel(k.x,k.y,k.s,k.rot);else if(k.k==='kegel')kegel(k.x,k.y,k.s*1.6,k.rot);else{ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.rot);ctx.fillStyle=k.c;ctx.fillRect(-k.s/2,-k.s/4,k.s,k.s/2);ctx.restore()}});
   konf=konf.filter(k=>k.y<H+60);if(!fertig)raf=requestAnimationFrame(schritt)};
  raf=requestAnimationFrame(schritt)}
+/* Tabelle eines Kegelabends: nur Anwesende, wenigste Strafe = Platz 1, gleiche Beträge teilen sich den Platz.
+   Gäste und Abwesende stehen getrennt darunter. Alte Abende aus der Excel kommen aus historie.json. */
+function abendTabelle(t){let st=null,gaeste=t.gaeste||[],abw=t.abwesend||[];
+ if(t.stats)st=Object.fromEntries(Object.entries(t.stats).map(([id,v])=>[id,num(v.strafe)]));
+ else{if(!S.hist){if(!S.histLoading){S.histLoading=true;afterHooks.push(()=>loadHist().then(()=>{S.histLoading=false;rerender()}).catch(()=>{S.histLoading=false}))}return`<div class="card muted">Lade Ergebnis…</div>`}
+  const a=(S.hist.abende||[]).find(x=>x.datum===t.datum);if(!a||a.ohneWerte||!a.strafen)return'';
+  st={};for(const id of Object.keys(a.spieler||{}))if(a.strafen[id]!=null)st[id]=num(a.strafen[id]);gaeste=[];abw=[]}
+ const ids=Object.keys(st);if(!ids.length)return'';
+ const pl=platzAus(ids.map(id=>[id,st[id]])),rows=ids.sort((a,b)=>pl[a]-pl[b]||nameOf(a).localeCompare(nameOf(b),'de'));
+ return`<div class="card"><h3 style="margin-top:0">🏁 Ergebnis des Abends</h3><table><tr><th style="width:44px">Platz</th><th>Name</th><th>Strafe</th></tr>
+ ${rows.map(id=>`<tr${id===S.me?' style="font-weight:700"':''}><td>${pl[id]<=3?medaille(pl[id]).trim():pl[id]+'.'}</td><td style="text-align:left">${esc(nameOf(id))}</td><td>${eur(st[id])}</td></tr>`).join('')}</table>
+ ${gaeste.length?`<p class="small" style="margin:8px 0 0">Gäste: ${gaeste.map(g=>`${esc(g.name)} ${eur(g.strafe||0)}`).join(' · ')}</p>`:''}
+ ${abw.length?`<p class="muted small" style="margin:6px 0 0">Gefehlt (zahlen die höchste Strafe): ${abw.map(id=>esc(nameOf(id))).join(', ')}</p>`:''}
+ <p class="muted small" style="margin:6px 0 0">Nur Strafen des Abends – Essen und Getränke zählen nicht. Wenigste Strafe = Platz 1.</p></div>`}
 function abgeschlossenAnsicht(t){const ab=t.abrechnung||{};let s=0;
  const rows=Object.entries(ab).sort((a,b)=>nameOf(a[0]).localeCompare(nameOf(b[0]),'de')).map(([id,b])=>{s+=b;return`<tr><td>${esc(nameOf(id))}${t.abwesend?.includes(id)?' <span class="muted small">(abwesend)</span>':''}</td><td>${eur(b)}</td></tr>`}).join('');
  const g=(t.gaeste||[]).map(x=>{s+=x.betrag;return`<tr><td>${esc(x.name)} <span class="muted small">(Gast)</span></td><td>${eur(x.betrag)}</td></tr>`}).join('');
@@ -1003,7 +1045,7 @@ function abgeschlossenAnsicht(t){const ab=t.abrechnung||{};let s=0;
 /* Zurücksetzen ist immer sichtbar (auch wenn jemand anders die Tafel führt) – gesperrt nur durch das Admin-Passwort */
 const resetKnopf=(tid,txt)=>`<button class="btn w" style="margin-top:18px;background:var(--rotbg);color:var(--rot)" onclick="act.abendReset('${tid}')">${txt}${isKasse()?'':' 🔒'}</button>`;
 act.abendReset=tid=>{const t=T(tid),abg=t?.status==='abgeschlossen';
- sheet(`<h3 style="color:var(--rot)">🗑 Abend ${fmtD(tid)} zurücksetzen?</h3>
+ sheet(`<h3 style="color:var(--rot)">🗑 Abend ${fmtD(tDat(tid))} zurücksetzen?</h3>
  <p class="small" style="margin-top:0">Löscht <b>unwiderruflich</b> alle Daten dieses Abends:</p>
  <ul class="small" style="margin:0 0 8px;padding-left:20px;line-height:1.6"><li>Strichliste, Anwesenheit und Samos-Rechnung</li><li>Sitzordnung und Spiel-Ergebnisse</li>${abg?'<li>die Abrechnung auf den Konten – der Termin ist danach wieder offen</li>':''}</ul>
  <label class="row" style="font-weight:600;color:var(--ink)"><input type="checkbox" id="rs-best" style="width:auto;min-height:0"> Auch die Essensbestellungen löschen</label>
@@ -1129,24 +1171,46 @@ act.bLoeschen=id=>ask('Buchung löschen?','Löschen',async()=>{S.kasse=await sav
 const EMOJIS=['🎳','🎸','🎤','🎟️','🚌','✈️','🍻','🍽️','⚽','🏟️','🎉','🥳','🎂','🎄','🎆','🏆','🎯','🃏','🏖️','⛰️','🚴','🎣','🎮','📌'];
 function bisText(d){const n=Math.round((new Date(d+'T12:00:00')-new Date(todayISO()+'T12:00:00'))/864e5);return n===0?'heute':n===1?'morgen':n===-1?'gestern':n<0?`vor ${-n} Tagen`:`in ${n} Tagen`}
 act.terminForm=id=>{const t=id?T(id):null,k=t?isKegeln(t):false;
- S.tf={id:t?.id||'',art:t?(k?'kegeln':'sonder'):'sonder',emoji:t?emo(t):'🎉',titel:t?.titel||'',datum:t?.datum||'',uhrzeit:t?.uhrzeit||'',ort:t?.ort||'',bemerkung:t?.bemerkung||''};terminSheet()};
-function terminSheet(){const f=S.tf,neu=!f.id,k=f.art==='kegeln';
+ S.tf={id:t?.id||'',art:t?(k?'kegeln':'sonder'):'sonder',emoji:t?emo(t):'🎉',titel:t?.titel||'',datum:t?.datum||'',alt:t?.datum||'',uhrzeit:t?.uhrzeit||'',ort:t?.ort||'',bemerkung:t?.bemerkung||'',status:t?.status||'',zuKegeln:false,ersetzt:'',reset:false};terminSheet()};
+/* offizielle Kegeltermine, die ein Ersatztermin ersetzen kann (noch nicht abgerechnet) */
+const ersetzbar=()=>kegelTermine().filter(t=>t.status!=='abgeschlossen'&&!t.inStartSaldo&&t.datum>=addDays(todayISO(),-35));
+const mitPasswort=fn=>isAdmin()?fn():act.adminLogin(fn);
+function terminSheet(){const f=S.tf,neu=!f.id,k=f.art==='kegeln',adm=isAdmin(),fertig=f.status==='abgeschlossen';
+ const kegelChip=`<button class="chip ${k?'on':''}" onclick="mitPasswort(()=>{S.tf.art='kegeln';S.tf.emoji='🎳';terminSheet()})">🎳 Kegelabend${adm?'':' 🔒'}</button>`;
  sheet(`<h3>${neu?'Neuer Termin':'Termin bearbeiten'}</h3>
- ${neu&&isAdmin()?`<div class="chips">${[['sonder','✨ Besonderer Termin'],['kegeln','🎳 Kegelabend']].map(([a,l])=>`<button class="chip ${f.art===a?'on':''}" onclick="S.tf.art='${a}';S.tf.emoji='${a==='kegeln'?'🎳':'🎉'}';terminSheet()">${l}</button>`).join('')}</div>`:''}
+ ${neu?`<div class="chips"><button class="chip ${!k?'on':''}" onclick="S.tf.art='sonder';S.tf.emoji='🎉';terminSheet()">✨ Besonderer Termin</button>${kegelChip}</div>${k?'<p class="muted small" style="margin:6px 0 0">Offizieller Kegelabend – mit Strichliste, Samos-Rechnung und Abrechnung.</p>':''}`:''}
  <label>Symbol</label><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">${EMOJIS.map(e=>`<button class="chip" style="font-size:22px;padding:6px 0;${f.emoji===e?'background:var(--gelb);box-shadow:0 0 0 2px var(--ink)':''}" onclick="S.tf.emoji='${e}';terminSheet()">${e}</button>`).join('')}</div>
  ${k?'':`<label>Was steht an?</label><input value="${esc(f.titel)}" placeholder="z. B. Konzert, Kegelfahrt nach Prag" oninput="S.tf.titel=this.value">`}
- <div class="row"><div class="f" style="flex:1.5"><label>Datum</label><input type="date" value="${f.datum}" ${!neu&&k?'disabled':''} oninput="S.tf.datum=this.value"></div><div class="f"><label>Uhrzeit</label><input type="time" value="${esc(f.uhrzeit)}" oninput="S.tf.uhrzeit=this.value"></div></div>
+ <div class="row"><div class="f" style="flex:1.5"><label>Datum${!neu&&k&&!fertig?' – zum Verschieben ändern':''}</label><input type="date" value="${f.datum}" ${!neu&&k&&(!adm||fertig)?'disabled':''} oninput="S.tf.datum=this.value"></div><div class="f"><label>Uhrzeit</label><input type="time" value="${esc(f.uhrzeit)}" oninput="S.tf.uhrzeit=this.value"></div></div>
+ ${!neu&&k&&!fertig?(adm?`<label class="row" style="margin-top:8px;font-weight:400"><input type="checkbox" ${f.reset?'checked':''} onchange="S.tf.reset=this.checked" style="width:auto;min-height:0"> <span class="small">Beim Verschieben alle Rückmeldungen zurücksetzen (alle sagen neu zu)</span></label>`
+   :`<button class="btn s" style="margin-top:8px" onclick="mitPasswort(()=>terminSheet())">📆 Verschieben 🔒</button>`):''}
  ${k?'':`<label>Ort</label><input value="${esc(f.ort)}" placeholder="z. B. Mitsubishi Electric Halle, Düsseldorf" oninput="S.tf.ort=this.value">`}
  <label>Bemerkung</label><input value="${esc(f.bemerkung)}" placeholder="${k?'z. B. eine Stunde früher':'z. B. Tickets über Max, Treffpunkt Bahnhof'}" oninput="S.tf.bemerkung=this.value">
+ ${!neu&&!k?`<div style="background:var(--tapbg);border-radius:14px;padding:12px;margin-top:12px">
+  <label class="row" style="margin:0;font-weight:600;color:var(--ink)"><input type="checkbox" ${f.zuKegeln?'checked':''} onchange="if(this.checked&&!isAdmin()){this.checked=false;return mitPasswort(()=>{S.tf.zuKegeln=true;terminSheet()})}S.tf.zuKegeln=this.checked;terminSheet()" style="width:auto;min-height:0"> 🎳 Zum offiziellen Kegelabend machen${adm?'':' 🔒'}</label>
+  ${f.zuKegeln?`<label>Ersetzt den offiziellen Termin</label><select onchange="S.tf.ersetzt=this.value"><option value="">– keinen (zusätzlicher Kegelabend) –</option>${ersetzbar().map(t=>`<option value="${t.id}" ${f.ersetzt===t.id?'selected':''}>${fmtD(t.datum,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}${t.status==='ausgefallen'?' (abgesagt)':''}</option>`).join('')}</select>
+   <p class="muted small" style="margin:6px 0 0">Mit „ersetzt“ wird der alte Termin auf dieses Datum verschoben: Er zählt weiter als offizieller Abend, eine Ausfall-Pauschale entfällt. Die Rückmeldungen von diesem Termin werden übernommen.</p>`:''}</div>`:''}
  <div class="row" style="margin-top:14px">${!neu&&!k?`<button class="btn" style="color:var(--rot)" onclick="act.terminLoeschen('${f.id}')">Löschen</button>`:''}<button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.terminSpeichern()">Speichern</button></div>`)}
-act.terminSpeichern=()=>{const f=S.tf;if(!f.datum)return toast('Bitte ein Datum wählen');if(f.art==='sonder'&&!f.titel.trim())return toast('Bitte kurz beschreiben, was ansteht');
- if(!f.id&&f.art==='kegeln'&&T(f.datum))return toast('An dem Tag gibt es schon einen Kegelabend');
- const id=f.id||(f.art==='kegeln'?f.datum:'e'+f.datum.replace(/-/g,'')+Date.now().toString(36).slice(-4));
+act.terminSpeichern=()=>{const f=S.tf;if(!f.datum)return toast('Bitte ein Datum wählen');if(f.art==='sonder'&&!f.zuKegeln&&!f.titel.trim())return toast('Bitte kurz beschreiben, was ansteht');
+ const kollision=(datum,ohne)=>kegelTermine().some(t=>t.datum===datum&&t.id!==ohne&&t.id!==f.ersetzt);
+ if(f.art==='kegeln'&&kollision(f.datum,f.id))return toast('An dem Tag gibt es schon einen Kegelabend');
+ if(f.zuKegeln&&kollision(f.datum,f.id))return toast('An dem Tag gibt es schon einen Kegelabend');
+ if((f.art==='kegeln'&&f.id&&f.datum!==f.alt||f.zuKegeln)&&!isAdmin())return mitPasswort(()=>terminSheet());
+ let id=f.id||(f.art==='kegeln'?(T(f.datum)?'k'+f.datum.replace(/-/g,'')+Date.now().toString(36).slice(-4):f.datum):'e'+f.datum.replace(/-/g,'')+Date.now().toString(36).slice(-4));
+ const verschoben=f.art==='kegeln'&&f.id&&f.datum!==f.alt;let msg=`${f.id?'Termin geändert':'Neuer Termin'}: ${f.titel||'Kegelabend'} ${f.datum}`;
+ if(verschoben)msg=`Kegelabend verschoben: ${f.alt} → ${f.datum}`;if(f.zuKegeln)msg=`Kegelabend ${f.datum}`+(f.ersetzt?` (ersetzt ${T(f.ersetzt)?.datum})`:' (zusätzlich)');
  closeSheet();save('termine.json',d=>{let t=d.termine.find(x=>x.id===id);
-  if(!t){t=f.art==='kegeln'?neuT(f.datum,f.uhrzeit||'18:00'):{id,datum:f.datum,art:'sonder',status:'geplant',zusagen:{},von:S.me,erstellt:new Date().toISOString()};d.termine.push(t)}
+  if(!t){t=f.art==='kegeln'?{...neuT(f.datum,f.uhrzeit||'18:00'),id}:{id,datum:f.datum,art:'sonder',status:'geplant',zusagen:{},von:S.me,erstellt:new Date().toISOString()};d.termine.push(t)}
   Object.assign(t,{emoji:f.emoji,uhrzeit:f.uhrzeit||(f.art==='kegeln'?'18:00':''),bemerkung:f.bemerkung.trim()});
-  if(f.art==='sonder')Object.assign(t,{titel:f.titel.trim(),ort:f.ort.trim(),datum:f.datum});return d},`${f.id?'Termin geändert':'Neuer Termin'}: ${f.titel||'Kegelabend'} ${f.datum}`)
- .then(d=>{S.termine=d;S.selT=id;toast(f.id?'Gespeichert ✓':`${f.emoji} Termin eingetragen`);rerender()})};
+  if(f.art==='sonder')Object.assign(t,{titel:f.titel.trim(),ort:f.ort.trim(),datum:f.datum});
+  if(verschoben&&t.status!=='abgeschlossen'){verschiebe(t,f.datum);if(f.reset)t.zusagen={}}
+  if(f.zuKegeln){const x=f.ersetzt&&d.termine.find(y=>y.id===f.ersetzt&&y.status!=='abgeschlossen');
+   if(x){verschiebe(x,t.datum);Object.assign(x,{uhrzeit:t.uhrzeit||x.uhrzeit,bemerkung:t.bemerkung||'',status:'geplant',zusagen:{...(t.zusagen||{})}});d.termine=d.termine.filter(y=>y.id!==t.id);id=x.id}
+   else{t.art='kegeln';t.emoji='🎳';t.uhrzeit=t.uhrzeit||'18:00';delete t.titel;delete t.ort}}
+  return d},msg)
+ .then(d=>{S.termine=d;S.selT=id;toast(verschoben?`📆 Verschoben auf ${fmtD(f.datum,{weekday:'short',day:'numeric',month:'long'})}`:f.zuKegeln?'🎳 Jetzt offizieller Kegelabend':f.id?'Gespeichert ✓':`${f.emoji} Termin eingetragen`);rerender()})};
+/* Kegelabend auf ein neues Datum legen – das ursprüngliche Datum bleibt in planDatum (für die Terminserie und die Anzeige „verschoben“) */
+function verschiebe(t,neu){const plan=t.planDatum||t.datum;t.datum=neu;if(neu===plan)delete t.planDatum;else t.planDatum=plan}
 act.terminLoeschen=id=>{closeSheet();ask('Diesen Termin löschen?','Löschen',()=>save('termine.json',d=>{d.termine=d.termine.filter(t=>t.id!==id||isKegeln(t));return d},'Termin gelöscht').then(d=>{S.termine=d;S.selT=null;rerender()}),true)};
 
 /* ---------------- STARTSEITE ---------------- */
@@ -1377,7 +1441,7 @@ function vStart(){
  if(gb)h+=`<li><span style="font-size:22px">🎂</span><div class="g"><b>${esc(gb.m.spitzname)}</b> wird ${gb.alter}<div class="small muted">${gb.d===todayISO()?'heute! 🎉':fmtD(gb.d,{weekday:'long',day:'numeric',month:'long'})+' · '+bisText(gb.d)}</div></div></li>`;
  if(S.hist){const all=statAbende().filter(a=>a.datum.startsWith(Y)),pk=pokaleFuer(all);
   if(all.length)h+=`<li><span style="font-size:22px">👑</span><div class="g"><b>Titelträger ${Y}</b><div class="small muted">Pudelkönig ${esc(nameOf(pk.pudelkoenig))} · Pudeltrottel ${esc(nameOf(pk.pudeltrottel))} · Kranz ${esc(nameOf(pk.kranz))} · Alle Neune ${esc(nameOf(pk.neun))}</div></div></li>`;
-  const la=statAbende().filter(a=>!a.ohneWerte).pop();if(la){const sp=Object.values(la.spieler),pudel=sp.reduce((a,v)=>a+(+v.pudel||0),0),lt=T(la.datum),sieger=(lt?.spieleErg||[]).map(g=>`${g.name}: ${(g.sieger||[]).map(nameOf).join(', ')}`);
+  const la=statAbende().filter(a=>!a.ohneWerte).pop();if(la){const sp=Object.values(la.spieler),pudel=sp.reduce((a,v)=>a+(+v.pudel||0),0),lt=TD(la.datum),sieger=(lt?.spieleErg||[]).map(g=>`${g.name}: ${(g.sieger||[]).map(nameOf).join(', ')}`);
    h+=`<li><span style="font-size:22px">📋</span><div class="g"><b>Letzter Abend · ${fmtD(la.datum,{day:'numeric',month:'long'})}</b><div class="small muted">${sp.length} Spieler · ${pudel} Pudel${sieger.length?' · 🏆 '+esc(sieger.join(' · ')):''}</div></div>${lt?.stats?`<button class="btn s" onclick="act.bericht('${lt.id}')">Bericht</button>`:''}</li>`}}
  const kost=aktive().filter(q=>konto(q.id).saldo>200);if(kost.length)h+=`<li><span style="font-size:22px">🎭</span><div class="g"><b>Kostüm-Alarm</b><div class="small muted">über 200 € offen: ${kost.map(q=>esc(q.spitzname)).join(', ')}</div></div></li>`;
  const kon=S.kasse.konten||[];if(kon.length){const ks=kon.reduce((a,x)=>a+num(x.betrag),0);h+=`<li style="cursor:pointer" onclick="S.tab='mehr';S.sub='kassenstand';shell();render()"><span style="font-size:22px">🏦</span><div class="g"><b>Vereinskasse</b><div class="small muted">${eur(ks)} auf den Konten${S.kasse.kontenStand?' · Stand '+fmtD(S.kasse.kontenStand,{day:'2-digit',month:'2-digit'}):''}</div></div><span class="muted">›</span></li>`}
@@ -1454,7 +1518,7 @@ act.bericht=async tid=>{const t=T(tid);if(!t)return;setSync('⏳');
  L.push(`👥 ${B('Dabei')} (${pres.length}${gst.length?' + '+gst.length+(gst.length===1?' Gast':' Gäste'):''}): ${[...pres.map(nameOf),...gst.map(g=>g.name+' (Gast)')].join(', ')}`);
  if(t.abwesend?.length)L.push(`🚫 ${B('Gefehlt')}: ${t.abwesend.map(nameOf).join(', ')}`);
  const sz=gd?.sitz;if(sz)L.push('',`🎲 ${B('Sitzordnung')}`,`🧾 Tafelseite: ${sz.tafel.map(p=>p.name).join(', ')}`,`🚪 Türseite: ${sz.tuer.map(p=>p.name).join(', ')}`);
- const sp=gd?.spiele||[];if(sp.length){L.push('',`🏆 ${B('Spiele')}`);sp.forEach(g=>L.push(g.typ==='einzel'?`• ${g.name}: ${(g.rang||[]).map((id,i)=>(i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':(i+1)+'. ')+nm(id)).join(', ')}`:`• ${g.name}: ${g.sieger==='tafel'?'🧾 Tafelseite':'🚪 Türseite'} gewinnt`))}
+ const sp=gd?.spiele||[];if(sp.length){L.push('',`🏆 ${B('Spiele')}`);sp.forEach(g=>L.push(g.typ==='team'?`• ${g.name}: ${g.sieger==='tafel'?'🧾 Tafelseite':'🚪 Türseite'} gewinnt`:`• ${g.name}: ${plaetzeVon(g).map(x=>medaille(x.p)+x.ids.map(nm).join(g.typ==='gruppen'?' + ':', ')).join(g.typ==='gruppen'?' · ':', ')}`))}
  if(pres.length){const ex=(k,dir=1)=>{const v=pres.map(id=>+st[id][k]||0),m=dir>0?Math.max(...v):Math.min(...v);return{m,who:pres.filter(id=>(+st[id][k]||0)===m).map(nameOf)}};
   const sum=k=>pres.reduce((a,id)=>a+(+st[id][k]||0),0);L.push('',`📊 ${B('Highlights')}`);
   const pt=ex('pudel'),pk=ex('pudel',-1);L.push(`🐩 Pudel gesamt: ${sum('pudel')} · Pudeltrottel: ${pt.who.join(', ')} (${pt.m}) · Pudelkönig: ${pk.who.join(', ')} (${pk.m})`);
@@ -1521,8 +1585,8 @@ const spName=id=>S.abend?.spieler.find(p=>p.id===id)?.name||S.sp?.spieler.find(p
 function spieleHeute(tid,editable){const sp=S.spielCache[tid]?.spiele||[],n=recSpieler(tid).length;
  let h=`<div class="sec">🏆 Spiele heute (${sp.length})</div><div class="card">`;
  h+=sp.length?`<ul class="l">${sp.map(g=>{const auto=strafText(g);
-  return`<li><div class="g"><b>${esc(g.name)}</b> <span class="pill">${g.typ==='team'?'Team':'Einzel'}</span>
-  <div class="small" style="margin-top:2px">${g.typ==='einzel'?(g.rang||[]).map((id,i)=>`${i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':i+1+'. '}${esc(spName(id))}`).join(' · '):g.sieger?`🏆 ${g.sieger==='tafel'?'🧾 Tafelseite':'🚪 Türseite'}: ${(g.teams[g.sieger]||[]).map(id=>esc(spName(id))).join(', ')}`:''}</div>
+  return`<li><div class="g"><b>${esc(g.name)}</b> <span class="pill">${spielArt(g)}</span>
+  <div class="small" style="margin-top:2px">${g.typ==='team'?(g.sieger?`🏆 ${g.sieger==='tafel'?'🧾 Tafelseite':'🚪 Türseite'}: ${(g.teams[g.sieger]||[]).map(id=>esc(spName(id))).join(', ')}`:''):plaetzeVon(g).map(x=>`${medaille(x.p)}${x.ids.map(id=>esc(spName(id))).join(g.typ==='gruppen'?' + ':', ')}`).join(' · ')}</div>
   <div class="small muted">${g.notiz?esc(g.notiz)+' · ':''}${auto||'ohne Strafen'}</div></div>${editable?`<button class="x" onclick="act.spielDel('${tid}','${g.id}')">✕</button>`:''}</li>`}).join('')}</ul>`:'<p class="muted" style="margin:0">Noch kein Spiel eingetragen.</p>';
  if(editable)h+=`<button class="btn p w" style="margin-top:10px" ${n<2?'disabled':''} onclick="act.recStart('${tid}')">+ Spiel hinzufügen</button><p class="muted small" style="margin-bottom:0">Nach dem Speichern rechnet die Tafel Platzierungen (0,10 € je Platz ab Platz 2) und verlorene Teamspiele (1 €) automatisch ein. Ideen und Regeln: Reiter 🎲 Spiele.</p>`;
  return h+`</div>`}
@@ -1577,45 +1641,90 @@ act.nachzuegler=(tid,id)=>{const p=S.abend.spieler.find(x=>x.id===id);if(!p)retu
  const z=S.spielCache[tid]?.sitz;toast(`${p.name} sitzt an der ${z?.tafel.some(q=>q.id===id)?'Tafelseite':'Türseite'}`);rerender()};
 act.sitzReset=tid=>ask('Sitzordnung wirklich zurücksetzen? Danach kann neu ausgelost werden.','Zurücksetzen',()=>save(`spiele/${tid}.json`,d=>{delete d.sitz;return d},'Sitzordnung zurückgesetzt',{spiele:[]}).then(d=>{S.spielCache[tid]=d;rerender()}),true);
 act.recStart=(tid,spielId)=>{const g=alleSpiele().find(x=>x.id===spielId),sz=S.spielCache[tid]?.sitz;
- S.rec={tid,spielId:g?.id||'',name:g?.name||'',typ:g?.typ||'einzel',rang:[],teams:{tafel:(sz?.tafel||[]).map(p=>p.id),tuer:(sz?.tuer||[]).map(p=>p.id)},sieger:'',strafen:true,notiz:''};
+ S.rec={tid,spielId:g?.id||'',name:g?.name||'',typ:g?.typ||'einzel',rang:[],teams:{tafel:(sz?.tafel||[]).map(p=>p.id),tuer:(sz?.tuer||[]).map(p=>p.id)},sieger:'',strafen:true,notiz:'',gruppen:[[],[]],grB:['',''],aktivGr:0};
  const rest=S.spielCache[tid]?.sitz?[]:recSpieler(tid).map(p=>p.id).filter(id=>!S.rec.teams.tafel.includes(id)&&!S.rec.teams.tuer.includes(id));rest.forEach((id,i)=>S.rec.teams[i%2?'tuer':'tafel'].push(id));recSheet()};
 function verliererVon(R,tid){if(R.typ==='team')return R.sieger?(R.teams?.[R.sieger==='tafel'?'tuer':'tafel']||[]):[];
  const r=R.rang||[];return r.length>1?r.slice(1):recSpieler(tid).map(p=>p.id).filter(id=>id!==r[0])}
 function teilnehmerVon(R,tid){if(R.typ==='team'){const l=verliererVon(R,tid);return[...l,...[...(R.teams?.tafel||[]),...(R.teams?.tuer||[])].filter(id=>!l.includes(id))]}
- const r=R.rang||[];return r.length>1?[...r,...recSpieler(tid).map(p=>p.id).filter(id=>!r.includes(id))]:[...r,...recSpieler(tid).map(p=>p.id).filter(id=>!r.includes(id))]}
+ const r=R.rang||[];return[...r,...recSpieler(tid).map(p=>p.id).filter(id=>!r.includes(id))]}
+/* Platz aus Strafbeträgen: wenigster Betrag = Platz 1, gleiche Beträge teilen sich den Platz (1, 1, 3 …) */
+function platzAus(werte){const s=[...werte].sort((a,b)=>a[1]-b[1]),o={};s.forEach(([k,v],i)=>{o[k]=i&&v===s[i-1][1]?o[s[i-1][0]]:i+1});return o}
+/* Ergebnis eines Spiels als Plätze: [{p:Platz, ids:[…], betrag?}] – für Anzeige, WhatsApp-Bericht und Sieger-Statistik */
+function plaetzeVon(g){const grp=m=>Object.values(m.reduce((o,x)=>{(o[x.p]=o[x.p]||{p:x.p,ids:[],betrag:x.betrag}).ids.push(...x.ids);return o},{})).sort((a,b)=>a.p-b.p);
+ if(g.typ==='gruppen')return(g.gruppen||[]).map((ids,i)=>({p:g.gPlatz?.[i]||i+1,ids,betrag:num(g.manuell?.betraege?.[ids[0]])})).sort((a,b)=>a.p-b.p);/* Teams bleiben getrennt, auch bei gleichem Platz */
+ if(g.typ==='team')return g.sieger?[{p:1,ids:g.teams?.[g.sieger]||[]},{p:2,ids:g.teams?.[g.sieger==='tafel'?'tuer':'tafel']||[]}]:[];
+ if(g.platz)return grp(Object.entries(g.platz).map(([id,p])=>({p,ids:[id],betrag:num(g.manuell?.betraege?.[id])})));
+ return(g.rang||[]).map((id,i)=>({p:i+1,ids:[id]}))}
+const siegerVon=g=>(plaetzeVon(g).find(x=>x.p===1)?.ids)||[];
+const medaille=p=>p===1?'🥇 ':p===2?'🥈 ':p===3?'🥉 ':p+'. ';
+const spielArt=g=>g.typ==='team'?'Tafel/Tür':g.typ==='gruppen'?'Teams':'Einzel';
 function strafText(g){if(g.strafen!==false)return g.typ==='einzel'?'Platz 2+: je 0,10 € pro Platz':'Verlierer je 1 €';const m=g.manuell;if(!m)return'ohne Strafen';
+ if(g.typ==='gruppen')return'Eigene Strafen je Team: '+(g.gruppen||[]).map(ids=>`${ids.map(spName).join(' + ')} ${eur(num(m.betraege?.[ids[0]]))}`).join(' · ');
  if(m.modus==='je'){const e=Object.entries(m.betraege||{}).filter(([,v])=>num(v)>0);return e.length?'Eigene Strafen: '+e.map(([id,v])=>`${spName(id)} ${eur(num(v))}`).join(' · '):'ohne Strafen'}
  return m.modus==='pro'?`${eur(num(m.betrag))} je Verlierer`:`${eur(num(m.betrag))} für die Verlierer, aufgeteilt`}
+const eurFeld=v=>esc(String(v??'').replace('.',','));
+/* Einzelspiel mit eigenen Beträgen je Spieler: keine Platzierung nötig – sie ergibt sich aus den Beträgen */
+const ohnePlatzierung=R=>R.typ==='einzel'&&!R.strafen&&(R.man?.modus||'je')==='je';
 function recSheet(){const R=S.rec,sp=recSpieler(R.tid);
  let h=`<h3>Spiel hinzufügen</h3><label>Welches Spiel?</label><select onchange="const g=alleSpiele().find(x=>x.id===this.value);S.rec.spielId=this.value;S.rec.name=g?g.name:'';if(g)S.rec.typ=g.typ;recSheet()"><option value="">– anderes Spiel (Name eingeben) –</option>${alleSpiele().map(g=>`<option value="${g.id}" ${R.spielId===g.id?'selected':''}>${g.eigen?'⭐ ':''}${esc(g.name)} (${g.typ==='team'?'Team':'Einzel'})</option>`).join('')}</select>
  ${R.spielId?'':`<label>Name</label><input value="${esc(R.name)}" placeholder="Name des Spiels" onchange="S.rec.name=this.value">`}
- <div class="chips" style="margin-top:10px">${[['einzel','👤 Einzelspiel'],['team','👥 Teamspiel']].map(([k,l])=>`<button class="chip ${R.typ===k?'on':''}" onclick="S.rec.typ='${k}';recSheet()">${l}</button>`).join('')}</div>`;
- if(R.typ==='einzel'){
-  h+=`<label>Platzierung – nacheinander antippen (1. zuerst)</label><div class="chips wrap">${sp.filter(p=>!R.rang.includes(p.id)).map(p=>`<button class="chip" onclick="S.rec.rang.push('${p.id}');recSheet()">${esc(p.name)}</button>`).join('')||'<span class="muted small">Alle platziert ✓</span>'}</div>
-  ${R.rang.length?`<ol style="margin:10px 0 0;padding-left:22px;line-height:1.8">${R.rang.map(id=>`<li><b>${esc(spName(id))}</b></li>`).join('')}</ol><button class="btn s" style="margin-top:6px" onclick="S.rec.rang.pop();recSheet()">↶ Letzten zurück</button>`:''}
-  <p class="muted small">Ihr kennt nur den Sieger? Dann nur ihn antippen – Strafen gibt es nur für eingetragene Plätze.</p>`;
+ <div class="chips wrap" style="margin-top:10px">${[['einzel','👤 Einzelspiel'],['team','👥 Tafel gegen Tür'],['gruppen','👥👥 Eigene Teams']].map(([k,l])=>`<button class="chip ${R.typ===k?'on':''}" onclick="S.rec.typ='${k}';recSheet()">${l}</button>`).join('')}</div>`;
+ if(R.typ==='gruppen'){
+  const G=R.gruppen,drin=new Set(G.flat()),frei=sp.filter(p=>!drin.has(p.id)),maxT=Math.max(2,Math.min(8,sp.length));
+  h+=`<label>Wie viele Teams?</label><div class="chips wrap">${Array.from({length:maxT-1},(_,i)=>i+2).map(n=>`<button class="chip ${G.length===n?'on':''}" onclick="act.grAnzahl(${n})">${n}</button>`).join('')}<button class="chip" onclick="act.grMischen()">🎲 Zufällig verteilen</button></div>
+  <p class="muted small" style="margin:8px 0 4px">Team antippen (gelber Rand), dann unten die Spieler dazu. Name im Team antippen = wieder raus.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${G.map((ids,i)=>`<div onclick="S.rec.aktivGr=${i};recSheet()" style="background:var(--tapbg);border-radius:14px;padding:10px;cursor:pointer;box-shadow:${R.aktivGr===i?'0 0 0 3px var(--gelb)':'none'}"><b class="small">Team ${i+1}</b>
+   <div class="chips wrap" style="margin-top:6px;min-height:34px">${ids.map(id=>`<button class="chip" style="background:var(--card)" onclick="event.stopPropagation();act.grRaus('${id}')">${esc(spName(id))} ✕</button>`).join('')||'<span class="muted small">leer</span>'}</div>
+   <input style="margin-top:6px" inputmode="decimal" placeholder="Strafe je Spieler" value="${eurFeld(R.grB[i])}" onclick="event.stopPropagation()" onchange="S.rec.grB[${i}]=this.value.replace(',','.')"></div>`).join('')}</div>
+  <label>Noch ohne Team${frei.length?` – antippen = in Team ${R.aktivGr+1}`:''}</label><div class="chips wrap">${frei.map(p=>`<button class="chip" onclick="act.grRein('${p.id}')">${esc(p.name)}</button>`).join('')||'<span class="muted small">Alle verteilt ✓</span>'}</div>
+  <p class="muted small">Jeder im Team zahlt den eingetragenen Betrag (leer = 0 €). Die Platzierung ergibt sich aus den Beträgen: wenigste Strafe = Platz 1, gleiche Beträge teilen sich den Platz. Gewertet wird am Abend trotzdem jeder einzeln.</p>`;
  }else{
-  const fix=!!S.spielCache[R.tid]?.sitz;
-  h+=`<label>${fix?'Teams = Sitzordnung des Abends':'Teams – Name antippen, um die Seite zu wechseln (noch keine Sitzordnung ausgelost)'}</label><div class="row" style="align-items:flex-start;gap:10px">${[['tafel','🧾 Tafelseite'],['tuer','🚪 Türseite']].map(([k,l])=>`<div class="f" style="background:${R.sieger===k?'var(--gruenbg)':'var(--tapbg)'};border-radius:14px;padding:10px"><b>${l}</b><div class="chips wrap" style="margin-top:6px">${R.teams[k].map(id=>fix?`<span class="chip" style="background:var(--card);cursor:default">${esc(spName(id))}</span>`:`<button class="chip" style="background:var(--card)" onclick="S.rec.teams['${k}']=S.rec.teams['${k}'].filter(x=>x!=='${id}');S.rec.teams['${k==='tafel'?'tuer':'tafel'}'].push('${id}');recSheet()">${esc(spName(id))}</button>`).join('')}</div></div>`).join('')}</div>
-  <label>Gewonnen hat</label><div class="seg" style="grid-template-columns:1fr 1fr">${[['tafel','🧾 Tafelseite'],['tuer','🚪 Türseite']].map(([k,l])=>`<button style="background:${R.sieger===k?'#2e9e4d':'var(--chip)'};color:${R.sieger===k?'#fff':'var(--ink)'}" onclick="S.rec.sieger='${k}';recSheet()">${l}</button>`).join('')}</div>`;
+  h+=`<label class="row" style="margin-top:12px;font-weight:600;color:var(--ink)"><input type="checkbox" ${R.strafen?'checked':''} onchange="S.rec.strafen=this.checked;recSheet()" style="width:auto;min-height:0"> Strafen laut Katalog berechnen ${R.typ==='einzel'?'(0,10 € je Platz ab 2.)':'(1 € je Verlierer)'}</label>`;
+  if(!R.strafen)R.man=R.man||{modus:'je',betraege:{},betrag:''};
+  if(R.typ==='einzel'&&!ohnePlatzierung(R)){
+   h+=`<label>Platzierung – nacheinander antippen (1. zuerst)</label><div class="chips wrap">${sp.filter(p=>!R.rang.includes(p.id)).map(p=>`<button class="chip" onclick="S.rec.rang.push('${p.id}');recSheet()">${esc(p.name)}</button>`).join('')||'<span class="muted small">Alle platziert ✓</span>'}</div>
+   ${R.rang.length?`<ol style="margin:10px 0 0;padding-left:22px;line-height:1.8">${R.rang.map(id=>`<li><b>${esc(spName(id))}</b></li>`).join('')}</ol><button class="btn s" style="margin-top:6px" onclick="S.rec.rang.pop();recSheet()">↶ Letzten zurück</button>`:''}
+   <p class="muted small">Ihr kennt nur den Sieger? Dann nur ihn antippen – Strafen gibt es nur für eingetragene Plätze.</p>`;
+  }else if(R.typ==='team'){
+   const fix=!!S.spielCache[R.tid]?.sitz;
+   h+=`<label>${fix?'Teams = Sitzordnung des Abends':'Teams – Name antippen, um die Seite zu wechseln (noch keine Sitzordnung ausgelost)'}</label><div class="row" style="align-items:flex-start;gap:10px">${[['tafel','🧾 Tafelseite'],['tuer','🚪 Türseite']].map(([k,l])=>`<div class="f" style="background:${R.sieger===k?'var(--gruenbg)':'var(--tapbg)'};border-radius:14px;padding:10px"><b>${l}</b><div class="chips wrap" style="margin-top:6px">${R.teams[k].map(id=>fix?`<span class="chip" style="background:var(--card);cursor:default">${esc(spName(id))}</span>`:`<button class="chip" style="background:var(--card)" onclick="S.rec.teams['${k}']=S.rec.teams['${k}'].filter(x=>x!=='${id}');S.rec.teams['${k==='tafel'?'tuer':'tafel'}'].push('${id}');recSheet()">${esc(spName(id))}</button>`).join('')}</div></div>`).join('')}</div>
+   <label>Gewonnen hat</label><div class="seg" style="grid-template-columns:1fr 1fr">${[['tafel','🧾 Tafelseite'],['tuer','🚪 Türseite']].map(([k,l])=>`<button style="background:${R.sieger===k?'#2e9e4d':'var(--chip)'};color:${R.sieger===k?'#fff':'var(--ink)'}" onclick="S.rec.sieger='${k}';recSheet()">${l}</button>`).join('')}</div>`;
+  }
+  if(!R.strafen){const M_=R.man,ver=verliererVon(R,R.tid);
+   h+=`<div style="background:var(--tapbg);border-radius:14px;padding:12px;margin-top:8px"><b class="small">Eigene Strafen für dieses Spiel</b>
+   <div class="chips wrap" style="margin-top:8px">${[['je','✍️ Je Spieler'],['pro','Betrag je Verlierer'],['gesamt','Gesamtbetrag, aufgeteilt']].map(([k,l])=>`<button class="chip ${M_.modus===k?'on':''}" onclick="S.rec.man.modus='${k}';recSheet()">${l}</button>`).join('')}</div>`;
+   if(M_.modus==='je'){const liste=R.typ==='einzel'?sp.map(p=>p.id):teilnehmerVon(R,R.tid);
+    h+=`<p class="muted small" style="margin:8px 0 4px">Betrag je Spieler eintragen, leer = 0 €.${R.typ==='einzel'?' Die Platzierung ergibt sich daraus: wenigste Strafe = Platz 1, gleiche Beträge teilen sich den Platz.':''}</p>${liste.map(id=>`<div class="row" style="margin-bottom:6px"><span class="f">${esc(spName(id))}${R.typ==='team'&&!ver.includes(id)?' <span class="muted small">🏆</span>':''}</span><input style="width:120px" inputmode="decimal" placeholder="0,00 €" value="${eurFeld(M_.betraege[id])}" onchange="S.rec.man.betraege['${id}']=this.value.replace(',','.')"></div>`).join('')}`}
+   else h+=`<div class="row" style="margin-top:8px"><input style="width:140px" inputmode="decimal" placeholder="z. B. 5,00 €" value="${eurFeld(M_.betrag)}" onchange="S.rec.man.betrag=this.value.replace(',','.')"><span class="small f">${M_.modus==='pro'?'zahlt jeder Verlierer':'zahlen die Verlierer zusammen'}</span></div>
+    <p class="muted small" style="margin:6px 0 0">Betrifft ${ver.length?ver.map(id=>esc(spName(id))).join(', '):(R.typ==='team'?'– erst Siegerseite wählen':'– erst Sieger antippen')}${M_.modus==='gesamt'&&ver.length?` (je ${ver.length} Teile)`:''}.</p>`;
+   h+=`</div>`}
  }
- h+=`<label class="row" style="margin-top:12px;font-weight:600;color:var(--ink)"><input type="checkbox" ${R.strafen?'checked':''} onchange="S.rec.strafen=this.checked;recSheet()" style="width:auto;min-height:0"> Strafen laut Katalog berechnen ${R.typ==='einzel'?'(0,10 € je Platz ab 2.)':'(1 € je Verlierer)'}</label>`;
- if(!R.strafen){R.man=R.man||{modus:'je',betraege:{},betrag:''};const M_=R.man,ver=verliererVon(R,R.tid),eu=v=>esc(String(v??'').replace('.',','));
-  h+=`<div style="background:var(--tapbg);border-radius:14px;padding:12px;margin-top:8px"><b class="small">Eigene Strafen für dieses Spiel</b>
-  <div class="chips wrap" style="margin-top:8px">${[['je','✍️ Je Spieler'],['pro','Betrag je Verlierer'],['gesamt','Gesamtbetrag, aufgeteilt']].map(([k,l])=>`<button class="chip ${M_.modus===k?'on':''}" onclick="S.rec.man.modus='${k}';recSheet()">${l}</button>`).join('')}</div>`;
-  if(M_.modus==='je')h+=`<p class="muted small" style="margin:8px 0 4px">Betrag je Spieler eintragen, leer = 0 €.</p>${teilnehmerVon(R,R.tid).map(id=>`<div class="row" style="margin-bottom:6px"><span class="f">${esc(spName(id))}${ver.includes(id)?'':' <span class="muted small">🏆</span>'}</span><input style="width:120px" inputmode="decimal" placeholder="0,00 €" value="${eu(M_.betraege[id])}" onchange="S.rec.man.betraege['${id}']=this.value.replace(',','.')"></div>`).join('')}`;
-  else h+=`<div class="row" style="margin-top:8px"><input style="width:140px" inputmode="decimal" placeholder="z. B. 5,00 €" value="${eu(M_.betrag)}" onchange="S.rec.man.betrag=this.value.replace(',','.')"><span class="small f">${M_.modus==='pro'?'zahlt jeder Verlierer':'zahlen die Verlierer zusammen'}</span></div>
-   <p class="muted small" style="margin:6px 0 0">Betrifft ${ver.length?ver.map(id=>esc(spName(id))).join(', '):(R.typ==='team'?'– erst Siegerseite wählen':'– erst Sieger antippen')}${M_.modus==='gesamt'&&ver.length?` (je ${ver.length} Teile)`:''}.</p>`;
-  h+=`</div>`}
  h+=`
  <label>Notiz (optional)</label><input value="${esc(R.notiz)}" placeholder="z. B. Endstand 312:287" onchange="S.rec.notiz=this.value">
  <div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.recSave()">Speichern</button></div>`;
  sheet(h)}
+/* Eigene Teams: Anzahl, zufällig verteilen, Spieler rein/raus */
+act.grAnzahl=n=>{const R=S.rec,G=R.gruppen;while(G.length<n){G.push([]);R.grB.push('')}if(G.length>n){G.length=n;R.grB.length=n}R.aktivGr=Math.min(R.aktivGr,n-1);recSheet()};
+act.grMischen=()=>{const R=S.rec,n=R.gruppen.length;R.gruppen=Array.from({length:n},()=>[]);mischen(recSpieler(R.tid).map(p=>p.id)).forEach((id,i)=>R.gruppen[i%n].push(id));recSheet()};
+act.grRein=id=>{const R=S.rec,G=R.gruppen;G[R.aktivGr].push(id);
+ const groesse=Math.ceil(recSpieler(R.tid).length/G.length);if(G[R.aktivGr].length>=groesse){const n=G.findIndex(x=>x.length<groesse);if(n>=0)R.aktivGr=n}recSheet()};
+act.grRaus=id=>{const R=S.rec;R.gruppen=R.gruppen.map(g=>g.filter(x=>x!==id));recSheet()};
 act.recSave=()=>{const R=S.rec;if(!R.name.trim())return toast('Bitte Spiel wählen oder benennen');
- if(R.typ==='einzel'&&!R.rang.length)return toast('Mindestens den Sieger antippen');if(R.typ==='team'&&!R.sieger)return toast('Bitte Siegerteam wählen');
- const g={id:'g'+Date.now().toString(36),spielId:R.spielId,name:R.name.trim(),typ:R.typ,strafen:R.strafen,notiz:(R.notiz||'').trim(),von:S.me,ts:new Date().toISOString(),...(R.typ==='einzel'?{rang:R.rang}:{teams:R.teams,sieger:R.sieger})};
- if(!R.strafen&&R.man){const m=R.man;if(m.modus==='je'){const b={};for(const[id,v]of Object.entries(m.betraege))if(num(v)>0)b[id]=r2(num(v));g.manuell={modus:'je',betraege:b}}
-  else{if(!(num(m.betrag)>0))return toast('Bitte einen Betrag eintragen – oder Haken „laut Katalog“ wieder setzen');const v=verliererVon(R,R.tid);if(!v.length)return toast(R.typ==='team'?'Bitte Siegerseite wählen':'Bitte den Sieger antippen');g.manuell={modus:m.modus,betrag:r2(num(m.betrag)),verlierer:v}}}
+ const g={id:'g'+Date.now().toString(36),spielId:R.spielId,name:R.name.trim(),typ:R.typ,strafen:R.typ==='gruppen'?false:R.strafen,notiz:(R.notiz||'').trim(),von:S.me,ts:new Date().toISOString()};
+ if(R.typ==='gruppen'){const idx=R.gruppen.map((ids,i)=>i).filter(i=>R.gruppen[i].length);if(idx.length<2)return toast('Bitte mindestens zwei Teams mit Spielern füllen');
+  g.gruppen=idx.map(i=>[...R.gruppen[i]]);const be=idx.map(i=>r2(num(R.grB[i])));
+  const b={};g.gruppen.forEach((ids,k)=>ids.forEach(id=>{if(be[k]>0)b[id]=be[k]}));g.manuell={modus:'je',betraege:b};
+  const pl=platzAus(be.map((v,k)=>[k,v]));g.gPlatz=be.map((_,k)=>pl[k]);
+  if(recSpieler(R.tid).some(p=>!g.gruppen.flat().includes(p.id))&&!R.grWarn){R.grWarn=true;return toast('Nicht alle Anwesenden sind in einem Team. Nochmal „Speichern“ = trotzdem speichern.',4500)}}
+ else if(ohnePlatzierung(R)){const ids=recSpieler(R.tid).map(p=>p.id),b={};
+  for(const id of ids){const v=r2(num(R.man.betraege[id]));if(v>0)b[id]=v}
+  if(!Object.keys(b).length)return toast('Bitte mindestens einen Betrag eintragen – oder Haken „laut Katalog“ wieder setzen');
+  g.manuell={modus:'je',betraege:b};g.platz=platzAus(ids.map(id=>[id,b[id]||0]));g.rang=[...ids].sort((x,y)=>g.platz[x]-g.platz[y])}
+ else{
+  if(R.typ==='einzel'&&!R.rang.length)return toast('Mindestens den Sieger antippen');if(R.typ==='team'&&!R.sieger)return toast('Bitte Siegerteam wählen');
+  Object.assign(g,R.typ==='einzel'?{rang:R.rang}:{teams:R.teams,sieger:R.sieger});
+  if(!R.strafen&&R.man){const m=R.man;if(m.modus==='je'){const b={};for(const[id,v]of Object.entries(m.betraege))if(num(v)>0)b[id]=r2(num(v));g.manuell={modus:'je',betraege:b}}
+   else{if(!(num(m.betrag)>0))return toast('Bitte einen Betrag eintragen – oder Haken „laut Katalog“ wieder setzen');const v=verliererVon(R,R.tid);if(!v.length)return toast(R.typ==='team'?'Bitte Siegerseite wählen':'Bitte den Sieger antippen');g.manuell={modus:m.modus,betrag:r2(num(m.betrag)),verlierer:v}}}}
  closeSheet();enqueue(`spiele/${R.tid}.json`,{t:'spielAdd',g},'Spiel '+g.name,1500);toast('Gespeichert ✓');rerender()};
 act.spielDel=(tid,id)=>ask('Spiel-Ergebnis löschen?','Löschen',()=>{enqueue(`spiele/${tid}.json`,{t:'spielDel',id},'Spiel gelöscht',1500);rerender()},true);
 
@@ -1663,7 +1772,7 @@ function vKassenstand(){
  const Y=todayISO().slice(0,4),heute=todayISO(),TS=terminSummen(),sumOf=d=>Object.values(TS[d]||{}).reduce((a,b)=>a+b,0);
  const dsAll=Object.keys(TS).sort(),dsY=dsAll.filter(d=>d.startsWith(Y)),dsV=dsAll.filter(d=>d<Y+'-01-01');
  const avg=l=>l.length?l.reduce((a,d)=>a+sumOf(d),0)/l.length:0,aG=avg(dsAll),aY=avg(dsY),aV=avg(dsV);
- const tY=kegelTermine().filter(t=>t.datum.startsWith(Y)),tYbis=tY.filter(t=>t.datum<=heute),tDates=new Set(kegelTermine().map(t=>t.datum));
+ const tY=kegelTermine().filter(t=>t.datum.startsWith(Y)),tYbis=tY.filter(t=>t.datum<=heute),tDates=terminWochen();
  const mitg=aktive().length,wJahr=samstage(Y+'-01-01',Y+'-12-31').filter(d=>!tDates.has(d)).length,wBis=samstage(Y+'-01-01',heute).filter(d=>!tDates.has(d)).length;
  const wb=S.verein.wochenbeitrag??5,istT=r2(dsY.reduce((a,d)=>a+sumOf(d),0)),ausg=(K.ausgaben||[]).filter(x=>(x.datum||'').startsWith(Y)),ausgS=r2(ausg.reduce((a,x)=>a+num(x.betrag),0));
  h+=`<div class="sec">Durchschnitt & Prognose ${Y}</div><div class="card" style="overflow-x:auto"><table><tr><th></th><th>Soll Jahr</th><th>Soll aktuell</th><th>Ist</th></tr>
@@ -1726,8 +1835,8 @@ function pokaleFuer(ab){const g=Object.values(aggregate(ab)),N=ab.length,mn=N>=4
  const voll=g.filter(q=>q.strafeN&&eintrittOf(q.pid)<=erst&&!(austrittOf(q.pid)&&austrittOf(q.pid)<letzt)).sort((a,b)=>a.strafe-b.strafe);
  return{pudelkoenig:avg('pudel',-1),pudeltrottel:avg('pudel',1),glocke:avg('glocke',1),neun:avg('neun',1),kranz:avg('kranz',1),platz1:voll[0]?.pid,platz2:voll[1]?.pid,platz3:voll[2]?.pid}}
 function alleSaisons(){const all=statAbende(),m=new Map();for(const a of all){const k=saison(a.datum);if(!m.has(k))m.set(k,[]);m.get(k).push(a)}return[...m.entries()]}
-function bars(rows,fmt,me){const max=Math.max(...rows.map(r=>r.v),0.0001);
- return`<div class="bars">${rows.map((r,i)=>`<div class="br ${r.pid===me?'me':''}" title="${esc(nameOf(r.pid))}: ${fmt(r.v)}${r.n!=null?' · '+r.n+' Abende':''}"><span class="rk">${i+1}.</span><span class="nm">${esc(nameOf(r.pid))}</span><span class="tr"><span class="bar" style="width:${Math.max(1,r.v/max*100)}%"></span></span><span class="val">${fmt(r.v)}</span></div>`).join('')}</div>`}
+function bars(rows,fmt,me){const max=Math.max(...rows.map(r=>r.v),0.0001),rk=[];rows.forEach((r,i)=>rk[i]=i&&fmt(r.v)===fmt(rows[i-1].v)?rk[i-1]:i+1);
+ return`<div class="bars">${rows.map((r,i)=>`<div class="br ${r.pid===me?'me':''}" title="${esc(nameOf(r.pid))}: ${fmt(r.v)}${r.n!=null?' · '+r.n+' Abende':''}"><span class="rk">${rk[i]}.</span><span class="nm">${esc(nameOf(r.pid))}</span><span class="tr"><span class="bar" style="width:${Math.max(1,r.v/max*100)}%"></span></span><span class="val">${fmt(r.v)}</span></div>`).join('')}</div>`}
 function vStatistik(){
  if(!S.hist){afterHooks.push(()=>loadHist().then(rerender).catch(e=>toast('⚠ '+e.message,5000)));return`<div class="card muted">Lade Statistiken…</div>`}
  const all=statAbende(),years=[...new Set(all.map(a=>a.datum.slice(0,4)))].sort().reverse();
@@ -1747,12 +1856,12 @@ function vStatistik(){
  <p class="muted small" style="margin:6px 4px 0">Wie in der Excel: Titel nach Durchschnitt pro Abend${N>=4?', ab 2 Abenden Teilnahme':''}.</p>`;
  // Rangliste
  const modus=st.metrik==='abende'?'sum':st.modus;
- const rows=list.map(x=>({pid:x.pid,v:metricVal(x,st.metrik,modus),n:x.abende})).filter(r=>r.v!=null&&(r.v>0||st.metrik==='strafe')).sort((a,b)=>b.v-a.v);
+ const rows=list.map(x=>({pid:x.pid,v:metricVal(x,st.metrik,modus),n:x.abende})).filter(r=>r.v!=null&&(r.v>0||st.metrik==='strafe')).sort((a,b)=>st.metrik==='strafe'?a.v-b.v:b.v-a.v);
  const fmt=v=>st.metrik==='strafe'?eur(v):modus==='avg'?fmtN(v,2):fmtN(v,0);
  h+=`<div class="sec">Rangliste</div><div class="card"><div class="chips">${KEYS.map(([k,l,i])=>`<button class="chip ${st.metrik===k?'on':''}" onclick="S.st.metrik='${k}';rerender()">${i} ${l}</button>`).join('')}</div>
  ${st.metrik!=='abende'?`<div class="chips" style="margin:8px 0 6px">${[['avg','Ø pro Abend'],['sum','Summe']].map(([k,l])=>`<button class="chip ${st.modus===k?'on':''}" onclick="S.st.modus='${k}';rerender()">${l}</button>`).join('')}</div>`:'<div style="height:8px"></div>'}
  ${rows.length?bars(rows,fmt,S.me):'<p class="muted">Keine Daten für diese Auswahl.</p>'}
- ${st.metrik==='strafe'?'<p class="muted small">Strafen inklusive der höchsten Strafe für Abwesende; Ø je Abend, an dem jemand Mitglied war.</p>':st.metrik==='figur'?'<p class="muted small">Die Figur wird erst seit 2022 erfasst.</p>':''}</div>`;
+ ${st.metrik==='strafe'?'<p class="muted small">Platz 1 = wenigste Strafe. Strafen inklusive der höchsten Strafe für Abwesende; Ø je Abend, an dem jemand Mitglied war.</p>':st.metrik==='figur'?'<p class="muted small">Die Figur wird erst seit 2022 erfasst.</p>':''}</div>`;
  // Verlauf
  if(mitW.length>1){let pts;
   if(st.zeit==='alle'){pts=alleSaisons().map(([y,a])=>{const g=Object.values(aggregate(a)),za=g.reduce((s,x)=>s+x.zA,0),p=g.reduce((s,x)=>s+x.pudel,0);return{d:y,l:y,n:a.length,p,v:za?p/za:0,t:`${a.length} Abende · ${fmtN(p,0)} Pudel`}})}
@@ -2001,11 +2110,11 @@ act.strafe=(i,v)=>saveVerein(d=>{d.strafen=d.strafen||clone(DEFAULT_STRAFEN);d.s
 const saveTermine=(fn,msg)=>save('termine.json',d=>{fn(d);return d},msg).then(d=>{S.termine=d;rerender()});
 const neuT=(datum,uhrzeit,bem)=>({id:datum,datum,uhrzeit:uhrzeit||'18:00',status:'geplant',bemerkung:bem||'',inStartSaldo:false,zusagen:{}});
 act.terminNeu=()=>{const d=$('#t-d').value;if(!d)return toast('Datum fehlt');if(T(d))return toast('Termin existiert schon');saveTermine(x=>x.termine.push(neuT(d,$('#t-u').value,$('#t-b').value)),'Termin '+d+' angelegt')};
-act.serie=()=>{const last=kegelTermine().pop();let d=last?last.datum:todayISO();const neu=[];for(let i=0;i<5;i++){d=addDays(d,7*(S.verein.rhythmusWochen||5));neu.push(d)}
- ask('Anlegen: '+neu.map(x=>fmtD(x,{day:'2-digit',month:'2-digit',year:'2-digit'})).join(', ')+'?','Anlegen',()=>saveTermine(x=>neu.forEach(n=>x.termine.find(t=>t.id===n)||x.termine.push(neuT(n))),'Terminserie angelegt'))};
-act.ausfall=id=>sheet(`<h3>Termin ${fmtD(id)} fällt aus</h3><p class="muted small">Alle Mitglieder zahlen die Pauschale von ${eur(S.verein.pauschaleAusfall??15)}.</p><label>Grund</label><input id="af-g" value="Samos geschlossen"><div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn d f" onclick="const g=$('#af-g').value;closeSheet();saveTermine(x=>{const t=x.termine.find(t=>t.id==='${id}');t.status='ausgefallen';t.bemerkung=g},'Termin ${id} ausgefallen')">Ausfallen lassen</button></div>`);
+act.serie=()=>{const plan=kegelTermine().map(t=>t.planDatum||t.datum).sort().pop();let d=plan||todayISO();const neu=[];for(let i=0;i<5;i++){d=addDays(d,7*(S.verein.rhythmusWochen||5));neu.push(d)}
+ ask('Anlegen: '+neu.map(x=>fmtD(x,{day:'2-digit',month:'2-digit',year:'2-digit'})).join(', ')+'?','Anlegen',()=>saveTermine(x=>neu.forEach(n=>x.termine.find(t=>t.id===n||isKegeln(t)&&(t.datum===n||t.planDatum===n))||x.termine.push(neuT(n))),'Terminserie angelegt'))};
+act.ausfall=id=>sheet(`<h3>Termin ${fmtD(tDat(id))} fällt aus</h3><p class="muted small">Alle Mitglieder zahlen die Pauschale von ${eur(S.verein.pauschaleAusfall??15)}.</p><label>Grund</label><input id="af-g" value="Samos geschlossen"><div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn d f" onclick="const g=$('#af-g').value;closeSheet();saveTermine(x=>{const t=x.termine.find(t=>t.id==='${id}');t.status='ausgefallen';t.bemerkung=g},'Termin ${id} ausgefallen')">Ausfallen lassen</button></div>`);
 act.tStatus=(id,s)=>saveTermine(x=>{x.termine.find(t=>t.id===id).status=s},'Termin '+id+' '+s);
-act.tLoeschen=id=>ask('Termin '+fmtD(id)+' löschen?','Löschen',()=>saveTermine(x=>{x.termine=x.termine.filter(t=>t.id!==id)},'Termin '+id+' gelöscht'),true);
+act.tLoeschen=id=>ask('Termin '+fmtD(tDat(id))+' löschen?','Löschen',()=>saveTermine(x=>{x.termine=x.termine.filter(t=>t.id!==id)},'Termin '+id+' gelöscht'),true);
 act.mEdit=id=>{const m=id?M(id):{spitzname:'',vorname:'',nachname:'',rollen:[],aktiv:true,eintritt:todayISO()};
  sheet(`<h3>${id?'Mitglied bearbeiten':'Neues Mitglied'}</h3><label>Spitzname</label><input id="m-sp" value="${esc(m.spitzname)}"><div class="row"><div class="f"><label>Vorname</label><input id="m-vn" value="${esc(m.vorname)}"></div><div class="f"><label>Nachname</label><input id="m-nn" value="${esc(m.nachname)}"></div></div>
  <label>Eintritt</label><input id="m-ein" type="date" value="${esc(m.eintritt||'')}">
