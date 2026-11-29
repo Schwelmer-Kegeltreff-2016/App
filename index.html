@@ -221,21 +221,31 @@ html.tastatur #sheet .sh{max-height:100%;padding-bottom:12px;border-radius:16px 
 .pinn .bem-f{display:flex;align-items:center;gap:8px;margin-top:2px}
 .daumen{display:flex;gap:6px}.dm{display:flex;align-items:center;gap:4px;border:0;background:var(--chip);color:var(--ink);border-radius:99px;min-height:34px;min-width:44px;padding:4px 10px;font-size:15px;cursor:pointer}
 .dm b{font-size:13px;min-width:0}.dm.on{background:var(--gelb);color:var(--on-accent);box-shadow:0 0 0 2px var(--gelb3)}.dm:disabled{opacity:.7;cursor:default}
-#mini{position:fixed;inset:0;z-index:58;background:radial-gradient(120% 80% at 50% 20%,#2a2f3a,#0b0c10);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;animation:ghIn .2s ease-out}
-#mini canvas{position:absolute;inset:0;width:100%;height:100%}#mini.aus{opacity:0;transition:opacity .25s}
-#mini .mi-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
-#mini .mi-top b{flex:1;font-size:17px}#mini .mi-skip{border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;border-radius:99px;padding:10px 16px;min-height:44px;cursor:pointer}
-#mini .mi-hint{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font-size:14px;font-weight:600;padding:0 20px;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
-#mini .mi-top{pointer-events:none}#mini .mi-top button{pointer-events:auto}#mini .mi-ton{min-width:44px;padding:10px 12px}
-#mini .mi-stufe{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top));display:flex;justify-content:center}
-#mini .mi-stufe>div{display:flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px;gap:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#mini .mi-stufe button{border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:700;border-radius:99px;padding:9px 14px;min-height:40px;cursor:pointer;opacity:.75}
-#mini .mi-stufe button.an{background:var(--gelb);color:var(--on-accent);opacity:1}#mini [hidden]{display:none!important}
-#mini .mi-bil{position:absolute;left:14px;right:14px;top:calc(116px + env(safe-area-inset-top));text-align:center;font-size:12.5px;opacity:.85;pointer-events:none;text-shadow:0 1px 3px #000}
-#mini .mi-erg .row .btn{min-height:48px}#mini .mi-erg .mi-nochmal{background:rgba(255,255,255,.16);color:#fff;border:0}
-#mini .mi-erg{position:absolute;left:0;right:0;margin:0 auto;top:28%;width:min(88vw,360px);background:rgba(20,22,28,.97);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:ghT .35s ease-out both}
-#mini .mi-erg[hidden]{display:none}#mini .mi-erg .mi-i{font-size:46px;line-height:1}#mini .mi-erg b{font-size:28px}#mini .mi-erg span{font-size:15px;opacity:.9}#mini .mi-erg small{opacity:.7;font-size:12.5px;margin:4px 0 8px}
-#mini .mi-erg.gut{box-shadow:0 0 0 3px var(--gelb),0 20px 60px rgba(0,0,0,.5)}#mini .mi-erg.gut b{color:var(--gelb)}#mini .mi-erg.schlecht b{color:#ff8a80}
+#mini{position:fixed;inset:0;z-index:58;background:#0b0a09;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:ghIn .25s ease-out both}
+#mini canvas{position:absolute;inset:0;display:block}#mini.aus{opacity:0;transition:opacity .25s}#mini [hidden]{display:none!important}
+#mini .mi-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px;pointer-events:none}
+#mini .mi-top>*{pointer-events:auto}#mini .mi-top .f{flex:1;pointer-events:none}
+#mini .mi-rund{border:0;background:rgba(20,14,10,.55);color:#fff;font-weight:700;border-radius:99px;min-height:44px;min-width:44px;font-size:17px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#mini .mi-modus{border:0;background:rgba(20,14,10,.55);color:#fff;font:inherit;font-size:13.5px;font-weight:700;border-radius:99px;padding:0 14px;min-height:44px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,212,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+#mini .mi-hint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:14px;font-weight:600;padding:0 20px;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000}
+#mini .mi-karte{position:absolute;left:0;right:0;margin:0 auto;top:24%;width:min(88vw,360px);background:rgba(22,16,12,.97);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.6);animation:miRein .35s ease-out both}
+#mini .mi-karte .i{font-size:44px;line-height:1}#mini .mi-karte b{font-size:28px}#mini .mi-karte b.haus{font-size:44px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em}#mini .mi-karte span{font-size:15px;opacity:.9}#mini .mi-karte small{font-size:12.5px;opacity:.7}
+#mini .mi-karte.gut{box-shadow:0 0 0 3px var(--gelb),0 20px 60px rgba(0,0,0,.6)}#mini .mi-karte.gut b{color:var(--gelb)}#mini .mi-karte.schlecht b{color:#ff8a80}
+#mini .wl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}#mini .wl i{font-style:normal;min-width:34px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:800;font-size:15px}#mini .wl i.g{background:var(--gelb);color:var(--on-accent)}
+#mini .knr{display:flex;gap:8px;margin-top:10px}#mini .knr button{flex:1;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:16px;min-height:50px;cursor:pointer}
+#mini .knr .p{background:var(--gelb);color:var(--on-accent)}#mini .knr .s{background:rgba(255,255,255,.14);color:#fff}
+#mini .mi-einst .dunkel{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#mini .blatt{position:absolute;left:0;right:0;bottom:0;background:#17110d;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.6);animation:miHoch .3s ease-out both;max-height:82vh;overflow:auto;touch-action:pan-y}
+#mini .blatt h3{margin:2px 0 10px;font-size:18px;color:#fff}#mini .blatt .lbl{font-size:12.5px;font-weight:700;opacity:.65;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+#mini .seg{display:flex;gap:6px;flex-wrap:wrap}#mini .seg button{flex:1 1 auto;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-weight:700;font-size:14.5px;min-height:44px;padding:0 10px;cursor:pointer}#mini .seg button.an{background:var(--gelb);color:var(--on-accent)}
+#mini .spiele{display:flex;flex-direction:column;gap:8px}#mini .spiele button{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font:inherit;padding:12px 14px;cursor:pointer}
+#mini .spiele button.an{background:rgba(255,212,0,.16);box-shadow:inset 0 0 0 2px var(--gelb)}#mini .spiele i{font-style:normal;font-size:26px}#mini .spiele b{display:block;font-size:15.5px}#mini .spiele small{display:block;font-size:12.5px;opacity:.75;margin-top:2px;line-height:1.3}
+#mini .mi-wahl{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));padding:0 14px;display:flex;flex-direction:column;gap:8px;animation:miHoch .3s ease-out both}
+#mini .mi-wahl p{margin:0;text-align:center;font-weight:800;font-size:17px;text-shadow:0 1px 4px #000}#mini .mi-wahl div{display:flex;gap:8px}
+#mini .mi-wahl button{flex:1;border:0;border-radius:14px;background:rgba(22,16,12,.92);color:#fff;font:inherit;min-height:64px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--gelb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#mini .mi-wahl button b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.12em;color:var(--gelb)}#mini .mi-wahl button span{font-size:13px;font-weight:700;opacity:.85}#mini .mi-wahl button:disabled{box-shadow:none;opacity:.3}
+#mini .mi-toast{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(0,0,0,.8);padding:10px 14px;border-radius:12px;font-size:14px;white-space:nowrap}
+@keyframes miRein{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}@keyframes miHoch{from{transform:translateY(100%)}to{transform:none}}
 .mini-k{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);padding:12px 14px;margin:4px 0 6px;text-align:left;cursor:pointer;box-shadow:0 0 0 1px var(--linie)}
 .mini-k .mi-ic{font-size:28px}.mini-k .g{flex:1;display:flex;flex-direction:column;min-width:0}.mini-k .go{background:var(--gelb);color:var(--on-accent);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
 /* ---------- Stil-Details ---------- */
@@ -311,11 +321,11 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.9.1';
+const APP_VERSION='1.10.0';
 /* Kein Zoomen in der App: Doppeltippen (CSS touch-action), Zwei-Finger-Zoom auf dem iPhone (gesture*), Zoom beim Antippen von Feldern (maximum-scale) */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
-const APP_NEU='📲 WhatsApp-Bericht zeigt jetzt, wer nichts gegessen hat';
+const APP_NEU='🎳 Minispiel mit 4 Spielen: Hausnummer groß & klein, Abräumen, freies Werfen – plus Anzeigetafel';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -419,6 +429,7 @@ const offErr=()=>{const e=new Error('Keine Internetverbindung');e.offline=true;r
 const OUT={list:(()=>{try{return JSON.parse(lsGet('kt_outbox')||'[]')}catch(_){return[]}})(),timer:null,busy:null};
 const OPS={
  miniWurf:(d,o)=>{d.personen=d.personen||{};const q=d.personen[o.who]=d.personen[o.who]||{},p=q[o.stufe==='samos'?'samos':'locker']=q[o.stufe==='samos'?'samos':'locker']||{w:0,holz:0,neun:0,kranz:0,pudel:0};p.w++;p.holz+=o.holz;if(o.typ==='neun')p.neun++;if(o.typ==='kranz')p.kranz++;if(o.typ==='pudel')p.pudel++;p.zuletzt=o.ts},
+ miniRunde:(d,o)=>{d.personen=d.personen||{};const q=d.personen[o.who]=d.personen[o.who]||{},b=q.best=q.best||{},alt=b[o.key];if(alt===undefined||(o.tief?o.wert<alt:o.wert>alt))b[o.key]=o.wert},
  invAdd:(d,o)=>{d.gegenstaende=d.gegenstaende||[];if(!d.gegenstaende.some(x=>x.id===o.g.id))d.gegenstaende.push(o.g)},
  invEdit:(d,o)=>{const g=d.gegenstaende?.find(x=>x.id===o.id);if(g)Object.assign(g,o.patch)},
  invDel:(d,o)=>{d.gegenstaende=(d.gegenstaende||[]).filter(x=>x.id!==o.id)},
@@ -1355,20 +1366,24 @@ function verschiebe(t,neu){const plan=t.planDatum||t.datum;t.datum=neu;if(neu===
 act.terminLoeschen=id=>{closeSheet();ask('Diesen Termin löschen?','Löschen',()=>save('termine.json',d=>{d.termine=d.termine.filter(t=>t.id!==id||isKegeln(t));return d},'Termin gelöscht').then(d=>{S.termine=d;S.selT=null;rerender()}),true)};
 
 /* ---------------- STARTSEITE ---------------- */
-/* ---------------- MINISPIEL „Ein Wurf“ (ab 1.9.0: echtes Wischspiel) ----------------
-   Draufsicht-Physik (kp*) + Darstellung mit Tiefenwirkung (kegelSpiel) + Töne (KT, abschaltbar kt_mini_ton).
+/* ---------------- MINISPIEL „Kegelbahn“ (ab 1.10.0: vier Spiele, Anzeigetafel) ----------------
+   Draufsicht-Physik (kp*, kpNeu(cfg, stehen) für Abräumen) + Darstellung mit Tiefenwirkung (kegelSpiel: Holzwände, Lampen,
+   Rückwand mit Logo + Anzeigetafel im Breitformat) + Töne (KT, abschaltbar kt_mini_ton).
    Kugel greifen, nach oben wischen: Richtung = Ziel, Tempo = Wucht, Bogen = Drall; Antippen = gerader Wurf.
-   Zwei Stufen (KSTUFE, gespeichert kt_mini_stufe): locker | samos („Samos-Modus“ = auf die Vereinsstatistik abgestimmt, bewusst hart).
-   Statistik ab 1.9.0 neu in kegelspiel.json {personen:{id:{locker:{w,holz,neun,kranz,pudel,zuletzt},samos:{…}}}};
-   die alte minispiel.json (Zufallsspiel) wird nicht mehr gelesen. Beim Start höchstens alle 3 Std., abschaltbar im Profil. */
-/* Kegel-Physik (Draufsicht, Einheiten ≈ Bahnbreite 1). Ohne DOM, damit sie auch in node getestet werden kann. */
+   Spiele (MINI_SPIELE): frei (1–3 Würfe, Getroffene bleiben weg) · gross/klein (Hausnummer, 3 Würfe in die Vollen, Platz wählen;
+   Pudel = 0 bei groß, 9 bei klein) · abr (Abräumen, 3 Würfe, Rest bleibt stehen, neu aufstellen wenn alle 9 gefallen, max. 27).
+   Stufen KSTUFE locker | samos. Einstellungen je Gerät in kt_mini_cfg2.
+   Statistik kegelspiel.json {personen:{id:{locker:{w,holz,neun,kranz,pudel,zuletzt},samos:{…},best:{'gross_locker':975,…}}}}:
+   jeder Wurf zählt (Op miniWurf; Neune/Kranz nur, wenn alle 9 standen), Runden-Bestleistung je Spiel+Stufe (Op miniRunde). */
 const KP={HW:.5,G:.13,L:4.3,PY:3.1,S:.165,PR:.05,BR:.085,FALL:.36};
 /* Schwierigkeitsgrade: streu = Zitterhand (Abweichung beim Abwurf), drift = Unruhe der Bahn, kette = Chance, dass ein fallender
    Kegel den nächsten mitnimmt, koenig = dasselbe für den König (Mitte), reich = Reichweite eines fallenden Kegels */
 const KSTUFE={locker:{name:'Locker',streu:0,drift:0,kette:.85,koenig:.8,reich:.36,masse:5,fest:.05,streif:0,kegel:0},
  samos:{name:'Samos-Modus',streu:.24,drift:.25,kette:.4,koenig:.1,reich:.28,masse:1.8,fest:.55,streif:1.5,kegel:.35}};
-function kpNeu(cfg){cfg=cfg||KSTUFE.locker;const pins=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)pins.push({x:(c-r)*KP.S,y:KP.PY+(c+r)*KP.S,vx:0,vy:0,down:false,fall:0,dir:0,kopf:-1,weg:false,koenig:r===1&&c===1});
- return{pins,ball:null,t:0,fertig:false,cfg}}
+/* stehen: optional Liste der Kegel-Nummern (0–8), die noch stehen – für Abräumen. Die anderen sind schon weg. */
+function kpNeu(cfg,stehen){cfg=cfg||KSTUFE.locker;const pins=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)pins.push({x:(c-r)*KP.S,y:KP.PY+(c+r)*KP.S,vx:0,vy:0,down:false,fall:0,dir:0,kopf:-1,weg:false,koenig:r===1&&c===1});
+ if(stehen)pins.forEach((p,i)=>{if(!stehen.includes(i)){p.vorher=p.weg=p.down=true;p.fall=1}});
+ return{pins,ball:null,t:0,fertig:false,cfg,start:pins.filter(p=>!p.vorher).length}}
 function kpWurf(st,w,rnd){rnd=rnd||Math.random;const c=st.cfg,z=()=>(rnd()+rnd()+rnd()-1.5)*1.4;st.ball={x:w.x,y:.25,vx:w.vx+z()*c.streu,vy:w.vy*(1+z()*c.streu*.6),dr:z()*c.drift,spin:w.spin||0,rinne:0,hit:false,aktiv:true,rot:0};st.t=0}
 function kpUm(st,p,vx,vy,ev){if(p.down)return;p.down=true;p.kopf=.11;const v=Math.hypot(vx,vy)||1;p.dir=Math.atan2(vy/v,vx/v);ev&&ev('fall',Math.min(1,v/2))}
 function kpSchritt(st,dt,rnd,ev){const b=st.ball,P=st.pins,K=KP;st.t+=dt;
@@ -1397,8 +1412,9 @@ function kpSchritt(st,dt,rnd,ev){const b=st.ball,P=st.pins,K=KP;st.t+=dt;
  const ruhe=P.every(p=>p.weg||(Math.hypot(p.vx,p.vy)<.03&&(!p.down||(p.fall>=1&&p.kopf<=0))));
  if(b&&!b.aktiv&&ruhe&&!st.fertig){st.fertig=true}
  if(st.t>9)st.fertig=true;return st.fertig}
-function kpErgebnis(st){const n=st.pins.filter(p=>p.down||p.weg).length,k=st.pins.find(p=>p.koenig);
- if(st.ball.rinne&&!st.ball.hit)return{typ:'pudel',holz:0};if(n===9)return{typ:'neun',holz:9};if(n===8&&!k.down&&!k.weg)return{typ:'kranz',holz:8};return{typ:'holz',holz:n}}
+function kpErgebnis(st){const P=st.pins,n=P.filter(p=>!p.vorher&&(p.down||p.weg)).length,k=P.find(p=>p.koenig),stehen=P.map((p,i)=>(!p.down&&!p.weg)?i:-1).filter(i=>i>=0),voll=st.start===9;
+ const e=st.ball.rinne&&!st.ball.hit?{typ:'pudel',holz:0}:voll&&n===9?{typ:'neun',holz:9}:voll&&n===8&&!k.down&&!k.weg?{typ:'kranz',holz:8}:{typ:'holz',holz:n};
+ e.stehen=e.typ==='pudel'?P.map((p,i)=>p.vorher?-1:i).filter(i=>i>=0):stehen;e.abgeraeumt=!voll&&e.stehen.length===0;return e}
 /* Darstellung, Wischsteuerung und Töne. kegelSpiel(box,{onErgebnis(erg),ende}) – box ist ein leeres, bildschirmfüllendes Element. */
 const KT={ctx:null,noise:null,roll:null,rollG:null,an(){try{return localStorage.getItem('kt_mini_ton')!=='0'}catch(e){return true}},
  start(){if(!this.an())return;try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();const n=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n;const k=this.ctx.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;k.connect(this.ctx.destination);this.out=k}
@@ -1430,23 +1446,51 @@ function kegelSpiel(box,opt){
  const reduziert=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let W,H,dpr,Wl,base,hor;const groesse=()=>{dpr=Math.min(2,devicePixelRatio||1);W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   Wl=Math.min(W*.92,H*.5);base=H*.9;hor=H*.12};groesse();addEventListener('resize',groesse);
- const K=KP,D0=1.5;const cfg=()=>KSTUFE[opt.stufe&&opt.stufe()]||KSTUFE.locker;let st=kpNeu(cfg()),camY=0,phase='warten',bx=0,zeit=0,lupe=0,konf=[],raf,last=performance.now(),meldung='',meldT=0;
+ const K=KP,D0=1.5;const cfg=()=>KSTUFE[opt.stufe&&opt.stufe()]||KSTUFE.locker;let aufbau=1,st=kpNeu(cfg()),camY=0,phase='warten',bx=0,zeit=0,lupe=0,konf=[],raf,last=performance.now(),meldung='',meldT=0,meldGross=false,meldMax=2;
  const P=(x,y,z)=>{const s=D0/Math.max(.05,y-camY+D0);return{X:W/2+x*Wl*s,Y:hor+(base-hor)*s-(z||0)*Wl*s,s}};
  const quad=(x1,x2,y1,y2,f)=>{const a=P(x1,y1),b=P(x2,y1),c=P(x2,y2),d=P(x1,y2);ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(a.X,a.Y);ctx.lineTo(b.X,b.Y);ctx.lineTo(c.X,c.Y);ctx.lineTo(d.X,d.Y);ctx.fill()};
- function bahn(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07080b');g.addColorStop(1,'#1a1d24');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  const y1=camY-.4,y2=K.L+.35,R=K.HW+K.G;
-  const w=P(0,K.L+.35),wl=P(-R-.1,K.L+.35),wr=P(R+.1,K.L+.35);const hw=1.1*Wl*w.s;ctx.fillStyle='#111317';ctx.fillRect(wl.X,w.Y-hw,wr.X-wl.X,hw);
-  ctx.fillStyle=akz;ctx.fillRect(wl.X,w.Y-hw*.62,wr.X-wl.X,Math.max(2,hw*.05));
-  ctx.font=`800 ${Math.max(9,hw*.22)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle=akz;ctx.globalAlpha=.9;ctx.fillText('GUT HOLZ',W/2,w.Y-hw*.25);ctx.globalAlpha=1;
-  quad(-R-.1,R+.1,K.L,y2,'#0c0d10');
-  quad(-R-.1,-R,y1,K.L,'#1b1b1f');quad(R,R+.1,y1,K.L,'#1b1b1f');
-  quad(-R,-K.HW,y1,K.L+.35,'#2a2c33');quad(K.HW,R,y1,K.L+.35,'#2a2c33');
+ /* Umgebung: Holzwände mit gelbem Lichtband, Deckenlampen, Rückwand mit Anzeigetafel, Lichtkegel auf der Bahn */
+ const RX=()=>K.HW+K.G+.42,WH=1.65,YE=K.L+.35;const logo=new Image();logo.src=opt.logo||'logo.png';
+ const poly=(pts,f)=>{ctx.fillStyle=f;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.X,q.Y):ctx.moveTo(q.X,q.Y));ctx.closePath();ctx.fill()};
+ function glow(x,y,r,farbe){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,farbe);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+ function bahn(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#120c08');g.addColorStop(1,'#07070a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const y1=camY-.4,R=K.HW+K.G,X=RX();
+  poly([P(-X,y1,WH),P(X,y1,WH),P(X,YE,WH),P(-X,YE,WH)],'#0e0b09');
+  for(const sd of[-1,1]){const x=sd*X,a=P(x,y1,0),b=P(x,YE,0),c=P(x,YE,WH),d=P(x,y1,WH),wg=ctx.createLinearGradient(a.X,0,b.X,0);
+   wg.addColorStop(0,'#1c120b');wg.addColorStop(1,'#4b2f1b');poly([a,b,c,d],wg);
+   ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;for(let y=Math.ceil(Math.max(0,y1)*2)/2;y<YE;y+=.5){const p=P(x,y,0),q=P(x,y,WH);ctx.beginPath();ctx.moveTo(p.X,p.Y);ctx.lineTo(q.X,q.Y);ctx.stroke()}
+   ctx.save();ctx.shadowColor=akz;ctx.shadowBlur=12;ctx.globalAlpha=.75;poly([P(x,y1,.2),P(x,YE,.2),P(x,YE,.24),P(x,y1,.24)],akz);ctx.restore()}
+  for(const y of[.5,1.5,2.5])if(y>camY-.1){const q=P(0,y,WH-.02);if(q.Y<-20)continue;ctx.fillStyle='rgba(255,236,190,.9)';ctx.beginPath();ctx.ellipse(q.X,q.Y,.1*Wl*q.s,.025*Wl*q.s,0,0,7);ctx.fill();glow(q.X,q.Y,.32*Wl*q.s,'rgba(255,220,150,.22)')}
+  const bw=P(-X,YE,0),bw2=P(X,YE,WH),rg=ctx.createLinearGradient(0,bw2.Y,0,bw.Y);rg.addColorStop(0,'#2a1a10');rg.addColorStop(1,'#3d2615');ctx.fillStyle=rg;ctx.fillRect(bw.X,bw2.Y,bw2.X-bw.X,bw.Y-bw2.Y);
+  tafel();
+  poly([P(-X,K.L,0),P(X,K.L,0),P(X,YE,0),P(-X,YE,0)],'#0a0807');
+  poly([P(-X,y1,0),P(-R,y1,0),P(-R,K.L,0),P(-X,K.L,0)],'#17110d');poly([P(R,y1,0),P(X,y1,0),P(X,K.L,0),P(R,K.L,0)],'#17110d');
+  const rin='#26211d';poly([P(-R,y1),P(-K.HW,y1),P(-K.HW,YE),P(-R,YE)],rin);poly([P(K.HW,y1),P(R,y1),P(R,YE),P(K.HW,YE)],rin);
   const a=P(-K.HW,y1),b=P(-K.HW,K.L),lg=ctx.createLinearGradient(0,a.Y,0,b.Y);lg.addColorStop(0,'#d9c6a1');lg.addColorStop(1,'#a8926a');quad(-K.HW,K.HW,y1,K.L,lg);
   ctx.strokeStyle='rgba(90,60,30,.18)';ctx.lineWidth=1;for(let x=-.4;x<.41;x+=.1){const p=P(x,y1),q=P(x,K.L);ctx.beginPath();ctx.moveTo(p.X,p.Y);ctx.lineTo(q.X,q.Y);ctx.stroke()}
+  ctx.globalCompositeOperation='lighter';for(const y of[.5,1.5,2.5]){if(y<camY-.3)continue;const q=P(0,y);glow(q.X,q.Y,.5*Wl*q.s,'rgba(255,215,140,.10)')}
+  const sp=P(0,K.PY+2*K.S);glow(sp.X,sp.Y,.75*Wl*sp.s,'rgba(255,240,200,.16)');ctx.globalCompositeOperation='source-over';
   if(camY<.2){const fl=P(-K.HW,.05),fr=P(K.HW,.05);ctx.fillStyle=akz;ctx.globalAlpha=.85;ctx.fillRect(fl.X,fl.Y-1,fr.X-fl.X,Math.max(2,3*fl.s));ctx.globalAlpha=1}
-  if(camY<1.3)for(const x of[-.3,-.15,0,.15,.3]){const p=P(x,1.5),q=P(x,1.62),r=P(x-.035,1.5),t=P(x+.035,1.5);ctx.fillStyle=akz;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(q.X,q.Y);ctx.lineTo(r.X,r.Y);ctx.lineTo(t.X,t.Y);ctx.fill();ctx.globalAlpha=1}
-  ctx.fillStyle='rgba(60,40,20,.35)';kpNeu().pins.forEach(p=>{const q=P(p.x,p.y);ctx.beginPath();ctx.ellipse(q.X,q.Y,K.PR*Wl*q.s,K.PR*Wl*q.s*.4,0,0,7);ctx.fill()})}
- function kegel(p){const q=P(p.x,p.y),h=.34*Wl*q.s;
+  if(camY<1.3)for(const x of[-.3,-.15,0,.15,.3]){const q=P(x,1.62),r=P(x-.035,1.5),t=P(x+.035,1.5);ctx.fillStyle=akz;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(q.X,q.Y);ctx.lineTo(r.X,r.Y);ctx.lineTo(t.X,t.Y);ctx.fill();ctx.globalAlpha=1}
+  ctx.fillStyle='rgba(60,40,20,.35)';KPOS.forEach(p=>{const q=P(p.x,p.y);ctx.beginPath();ctx.ellipse(q.X,q.Y,K.PR*Wl*q.s,K.PR*Wl*q.s*.4,0,0,7);ctx.fill()})}
+ const KPOS=kpNeu().pins.map(p=>({x:p.x,y:p.y}));
+ /* Anzeigetafel an der Rückwand: links das Kegelbild (leuchtend = steht), rechts Wurf, Holz, Gesamt */
+ /* Rückwand: dezente Logo-Leiste, darunter die Anzeigetafel im Breitformat (Kegelbild | große Zahl | Infos) */
+ function tafel(){const l=P(-.98,YE,1.22),r=P(.98,YE,.46),x0=l.X,y0=l.Y,w=r.X-l.X,h=r.Y-l.Y;if(w<30)return;
+  const lo=P(0,YE,1.55),lu=P(0,YE,1.29),lh=lu.Y-lo.Y,txt='SCHWELMER KEGELTREFF';ctx.save();ctx.globalAlpha=.8;ctx.font=`700 ${lh*.42}px Georgia,"Times New Roman",serif`;ctx.textAlign='left';ctx.textBaseline='middle';
+  const tw=ctx.measureText(txt).width,lw=logo.complete&&logo.naturalWidth?lh*logo.naturalWidth/logo.naturalHeight:0,gx=W/2-(lw+(lw?lh*.25:0)+tw)/2;
+  if(lw)ctx.drawImage(logo,gx,lo.Y,lw,lh);ctx.fillStyle=akz;ctx.fillText(txt,gx+lw+(lw?lh*.25:0),lo.Y+lh*.55);ctx.restore();
+  ctx.fillStyle='#050403';ctx.fillRect(x0-3,y0-3,w+6,h+6);ctx.save();ctx.shadowColor=akz;ctx.shadowBlur=10;ctx.strokeStyle=akz;ctx.globalAlpha=.8;ctx.lineWidth=Math.max(1,h*.025);ctx.strokeRect(x0,y0,w,h);ctx.restore();
+  const T=(opt.tafel&&opt.tafel(lauf(),phase))||{titel:'GUT HOLZ',zahl:'',z1:'',z2:''},d=h*.16,cx=x0+h*.58,cy=y0+h*.5;
+  st.pins.forEach((p,i)=>{const r=Math.floor(i/3),c=i%3,an=!p.down&&!p.weg,px=cx+(c-r)*d,py=cy-(c+r-2)*d;ctx.save();if(an){ctx.shadowColor=akz;ctx.shadowBlur=h*.08}
+   ctx.fillStyle=an?(p.koenig?'#fff3b0':akz):'#2c2516';ctx.beginPath();ctx.arc(px,py,h*.058,0,7);ctx.fill();ctx.restore()});
+  const M='ui-monospace,Menlo,Consolas,monospace';ctx.save();ctx.shadowColor=akz;ctx.shadowBlur=h*.06;ctx.fillStyle=akz;ctx.textBaseline='alphabetic';
+  const ax=x0+h*1.2,bx2=x0+w-h*.12,mx=(ax+bx2)/2,zl=String(T.zahl).length,zg=Math.min(h*.56,(bx2-ax)/(Math.max(2,zl)*.64));
+  ctx.font=`700 ${h*.12}px ${M}`;ctx.textAlign='left';ctx.fillText(T.titel,ax,y0+h*.2);
+  ctx.textAlign='center';ctx.font=`800 ${zg}px ${M}`;ctx.fillText(T.zahl,mx,y0+h*.62+zg*.2);ctx.globalAlpha=.9;ctx.font=`700 ${h*.11}px ${M}`;ctx.fillText([T.z1,T.z2].filter(Boolean).join('  '),mx,y0+h*.92);ctx.restore();
+  ctx.fillStyle='rgba(255,212,0,.25)';ctx.fillRect(x0+h*1.12,y0+h*.15,Math.max(1,h*.012),h*.7)}
+ const lauf=()=>st.pins.filter(p=>!p.vorher&&(p.down||p.weg)).length;
+ function kegel(p){const ab=p.neu?aufbau:1,q0=P(p.x,p.y),h=.34*Wl*q0.s,q={X:q0.X,Y:q0.Y-(1-ab)*(1-ab)*.6*Wl*q0.s,s:q0.s};ctx.globalAlpha=Math.min(1,ab*1.5);
   let vx=0,vy=-h;if(p.down){const e=P(p.x+Math.cos(p.dir)*K.FALL,p.y+Math.sin(p.dir)*K.FALL,.03),lx=e.X-q.X,ly=e.Y-q.Y,f=p.fall*p.fall;vx=lx*f;vy=-h*(1-f)+ly*f}
   const len=Math.hypot(vx,vy)||1,ang=Math.atan2(vx,-vy)+(p.wack?Math.sin(performance.now()/38)*p.wack*.22:0),sc=len/(.95*h)||1;
   ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(q.X+vx*.35,q.Y+vy*.1+2,h*.16+Math.abs(vx)*.4,h*.06+Math.abs(vy)*.05*(p.down?1:0),0,0,7);ctx.fill();
@@ -1455,7 +1499,7 @@ function kegelSpiel(box,opt){
   ctx.arc(0,-s*.9,s*.09,Math.PI*1.1,Math.PI*1.9);ctx.bezierCurveTo(s*.13,-s*.8,s*.03,-s*.66,s*.07,-s*.6);ctx.bezierCurveTo(s*.2,-s*.46,s*.24,-s*.22,s*.13,0);ctx.closePath();
   const g=ctx.createLinearGradient(-s*.2,0,s*.2,0);g.addColorStop(0,'#cfcfcf');g.addColorStop(.4,'#fff');g.addColorStop(1,'#bdbdbd');ctx.fillStyle=g;ctx.fill();
   ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=Math.max(.7,s*.015);ctx.stroke();
-  ctx.fillStyle=p.koenig?akz:'#d7263d';ctx.fillRect(-s*.075,-s*.72,s*.15,s*.04);ctx.fillRect(-s*.07,-s*.66,s*.14,s*.028);ctx.restore()}
+  ctx.fillStyle=p.koenig?akz:'#d7263d';ctx.fillRect(-s*.075,-s*.72,s*.15,s*.04);ctx.fillRect(-s*.07,-s*.66,s*.14,s*.028);ctx.restore();ctx.globalAlpha=1}
  function kugel(b){const q=P(b.x,b.y),r=K.BR*Wl*q.s,cy=q.Y-r*(b.rinne?.55:.95);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(q.X,q.Y,r*.95,r*.3,0,0,7);ctx.fill();
   const g=ctx.createRadialGradient(q.X-r*.35,cy-r*.4,r*.08,q.X,cy,r);g.addColorStop(0,'#6b7280');g.addColorStop(.5,'#22252c');g.addColorStop(1,'#08090b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.X,cy,r,0,7);ctx.fill();
@@ -1468,11 +1512,12 @@ function kegelSpiel(box,opt){
    const b=st.ball;KT.rollen(b.aktiv&&b.y<K.L?Math.min(1,b.vy/4)*(b.rinne?.6:1):0);
    if(!reduziert){const ziel=Math.max(0,Math.min(K.PY-1.45,b.y-.45));camY+=(ziel-camY)*Math.min(1,rdt*2.5)}
    if(phase==='ende'){KT.stop();fertig()}}
+  if(aufbau<1)aufbau=Math.min(1,aufbau+rdt*2.2);if(phase==='warten'&&!reduziert)camY+=(0-camY)*Math.min(1,rdt*5);
   bahn();const liste=[...st.pins.filter(p=>!p.weg).map(p=>({y:p.y+(p.down?.08:0),f:()=>kegel(p)}))];const b=st.ball||wb();
   if(b.y<K.L+.2)liste.push({y:b.y-.01,f:()=>kugel(b)});liste.sort((a,c)=>c.y-a.y).forEach(o=>o.f());
-  if(phase==='warten'){const q=P(bx,.25),r=K.BR*Wl*q.s;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([3,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q.X,q.Y-r*2.2);const z=P(bx*.6,K.PY-.2);ctx.lineTo(z.X,z.Y);ctx.stroke();ctx.setLineDash([])}
+  if(phase==='warten'&&(!opt.zielhilfe||opt.zielhilfe())){const q=P(bx,.25),r=K.BR*Wl*q.s;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([3,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q.X,q.Y-r*2.2);const z=P(bx*.6,K.PY-.2);ctx.lineTo(z.X,z.Y);ctx.stroke();ctx.setLineDash([])}
   if(zug&&zug.pts.length>1){ctx.strokeStyle=akz;ctx.globalAlpha=.5;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();zug.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.globalAlpha=1}
-  if(meldT>0){meldT-=rdt;ctx.globalAlpha=Math.min(1,meldT*2);ctx.fillStyle='#fff';ctx.font='700 16px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(meldung,W/2,H*.62);ctx.globalAlpha=1}
+  if(meldT>0){meldT-=rdt;const gr=meldGross?Math.min(W*.13,54):16,sk=meldGross?1+Math.max(0,meldT-meldMax+.25)*1.6:1;ctx.save();ctx.globalAlpha=Math.min(1,meldT*2);ctx.translate(W/2,H*(meldGross?.5:.62));ctx.scale(sk,sk);ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=12;ctx.font=`800 ${gr}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillText(meldung,0,0);ctx.restore()}
   konf.forEach(k=>{k.vy+=200*rdt;k.x+=k.vx*rdt;k.y+=k.vy*rdt;k.r+=k.vr*rdt;ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.r);ctx.fillStyle=k.c;ctx.fillRect(-k.s/2,-k.s/4,k.s,k.s/2);ctx.restore()});konf=konf.filter(k=>k.y<H+20);
   raf=requestAnimationFrame(zeichne)}
  function fertig(){const e=kpErgebnis(st);
@@ -1480,13 +1525,13 @@ function kegelSpiel(box,opt){
   else if(e.typ==='pudel')KT.pudel();
   setTimeout(()=>opt.onErgebnis&&opt.onErgebnis(e),e.typ==='pudel'?200:450)}
  const zuWelt=X=>{const q=P(0,.25);return Math.max(-K.HW+K.BR,Math.min(K.HW-K.BR,(X-W/2)/(Wl*q.s)))};
- const hinweis=t=>{meldung=t;meldT=2};
- function werfen(w){if(phase!=='warten')return;st=kpNeu(cfg());kpWurf(st,w);phase='rollt';zeit=0;opt.onWurf&&opt.onWurf()}
- cv.addEventListener('pointerdown',e=>{KT.start();if(phase!=='warten')return;e.preventDefault();cv.setPointerCapture(e.pointerId);zug={pts:[{x:e.clientX,y:e.clientY,t:e.timeStamp}],t0:e.timeStamp};if(e.clientY>H*.45)bx=zuWelt(e.clientX)});
+ const hinweis=(t,gross,dauer)=>{meldung=t;meldGross=!!gross;meldMax=meldT=dauer||2};
+ function werfen(w){if(phase!=='warten')return;if(st.ball)st=kpNeu(cfg());aufbau=1;kpWurf(st,w);phase='rollt';zeit=0;opt.onWurf&&opt.onWurf()}
+ cv.addEventListener('pointerdown',e=>{KT.start();if(opt.darf&&!opt.darf()){opt.gesperrt&&opt.gesperrt();return}if(phase!=='warten')return;e.preventDefault();cv.setPointerCapture(e.pointerId);zug={pts:[{x:e.clientX,y:e.clientY,t:e.timeStamp}],t0:e.timeStamp};if(e.clientY>H*.45)bx=zuWelt(e.clientX)});
  cv.addEventListener('pointermove',e=>{if(!zug)return;zug.pts.push({x:e.clientX,y:e.clientY,t:e.timeStamp});if(zug.pts.length>60)zug.pts.shift();const p0=zug.pts[0];if(p0.y>H*.45&&p0.y-e.clientY<30)bx=zuWelt(e.clientX)});
  cv.addEventListener('pointerup',e=>{if(!zug)return;const z=zug;zug=null;z.pts.push({x:e.clientX,y:e.clientY,t:e.timeStamp});const a=z.pts[0],o=z.pts[z.pts.length-1];
   if(Math.hypot(o.x-a.x,o.y-a.y)<12&&o.t-z.t0<350){werfen({x:bx,vx:(Math.random()-.5)*.1,vy:3+Math.random()*.6,spin:(Math.random()-.5)*.3});return}
-  const r=z.pts.filter(p=>o.t-p.t<110);const f=r[0]||a,dtm=Math.max(16,o.t-f.t),hoch=(f.y-o.y)/dtm,seit=(o.x-f.x)/dtm;
+  const r=z.pts.filter(p=>o.t-p.t<110);const f=r.length>1?r[0]:(z.pts[z.pts.length-2]||a),dtm=Math.max(16,o.t-f.t),hoch=(f.y-o.y)/dtm,seit=(o.x-f.x)/dtm;
   if(hoch<.25||a.y-o.y<40){hinweis('Kräftiger nach oben wischen!');return}
   const vy=Math.max(1.7,Math.min(4.8,1.4+hoch*1.25)),vx=Math.max(-.6,Math.min(.6,seit/hoch*vy*.42));
   const auf=z.pts.filter(p=>p.y<a.y-8),h=Math.floor(auf.length/2);let spin=0;
@@ -1494,34 +1539,81 @@ function kegelSpiel(box,opt){
   werfen({x:bx,vx,vy,spin})});
  cv.addEventListener('pointercancel',()=>{zug=null});
  raf=requestAnimationFrame(zeichne);
- return{neu(){st=kpNeu(cfg());phase='warten';camY=0;zeit=0;konf=[]},stop(){cancelAnimationFrame(raf);KT.stop();removeEventListener('resize',groesse)}}}
+ return{neu(stehen){st=kpNeu(cfg(),stehen);if(!stehen||stehen.length===9){st.pins.forEach(p=>p.neu=true);aufbau=0}phase='warten';zeit=0;if(reduziert)camY=0},melde:hinweis,stop(){cancelAnimationFrame(raf);KT.stop();removeEventListener('resize',groesse)}}}
 const MINI_AN=()=>lsGet('kt_mini')!=='0',MINI_DATEI='kegelspiel.json';
-const miniStufe=()=>lsGet('kt_mini_stufe')==='samos'?'samos':'locker';
-const MINI_STUFEN=[['locker','😎 Locker'],['samos','🎳 Samos-Modus 🇬🇷']];
-const MINI_TXT={neun:['🎉','Alle Neune!','Gut Holz – alles abgeräumt!'],kranz:['👑','Kranz!','Acht um den König – der bleibt stehen.'],pudel:['🐩','Haha – ein Pudel!','0,10 € in die Kasse … war nur Spaß.']};
-const miniHolzTxt=h=>h===0?['🙈','Daneben!','Durchgerutscht – kein Holz.']:h>=7?['💪',h+' Holz','Stark geworfen!']:h>=4?['👍',h+' Holz','Solide – da geht noch was.']:['😬',h+' Holz','Naja … nächstes Mal mehr.'];
+const MINI_SPIELE={
+ frei:{i:'🎳',name:'Freies Werfen',tafel:'FREIES WERFEN',erkl:'1, 2 oder 3 Würfe. Getroffene Kegel bleiben weg, die restlichen müssen fallen.'},
+ gross:{i:'🏠',name:'Große Hausnummer',tafel:'GROSSE HAUSNUMMER',erkl:'3 Würfe in die Vollen. Jedes Holz kommt nach vorne, in die Mitte oder nach hinten – die größte Zahl gewinnt (999). Ein Pudel zählt als 0.'},
+ klein:{i:'🏡',name:'Kleine Hausnummer',tafel:'KLEINE HAUSNUMMER',erkl:'Wie die große – nur die kleinste Zahl gewinnt (000). Achtung: Ein Pudel zählt hier als 9!'},
+ abr:{i:'🧹',name:'Abräumen',tafel:'ABRÄUMEN',erkl:'3 Würfe. Getroffene Kegel bleiben weg, die restlichen bleiben stehen. Alle 9 gefallen und noch ein Wurf übrig? Dann wird neu aufgestellt. Höchstens 27 Holz.'}};
+const MINI_STUFEN=[['locker','😎 Locker'],['samos','🎳 Samos-Modus 🇬🇷']],MINI_STUFE_N=Object.fromEntries(MINI_STUFEN),MINI_PLATZ=['Vorne','Mitte','Hinten'];
+/* Einstellungen pro Gerät (kt_mini_cfg2): spiel frei|gross|klein|abr, wuerfe 1–3 (nur frei), stufe locker|samos */
+function miniCfg(neu){if(neu){lsSet('kt_mini_cfg2',JSON.stringify(neu));lsSet('kt_mini_stufe',neu.stufe);return neu}
+ let c={};try{c=JSON.parse(lsGet('kt_mini_cfg2')||'{}')||{}}catch(e){}
+ c=Object.assign({spiel:'frei',wuerfe:1,stufe:lsGet('kt_mini_stufe')==='samos'?'samos':'locker'},c);if(!MINI_SPIELE[c.spiel])c.spiel='frei';
+ c.wuerfe=Math.min(3,Math.max(1,+c.wuerfe||1));if(c.stufe!=='samos')c.stufe='locker';return c}
+const miniStufe=()=>miniCfg().stufe;
+const miniKey=E=>E.spiel+(E.spiel==='frei'?E.wuerfe:'')+'_'+E.stufe;
+const miniBest=(id,key)=>(((S.mini?.personen||{})[id]||{}).best||{})[key];
 const miniBilTxt=(st,stufe)=>st.w?`${st.w} ${st.w===1?'Wurf':'Würfe'} · Ø ${fmtN(st.holz/st.w)} Holz · ${st.neun}× Neune · ${st.kranz}× Kranz · ${st.pudel}× Pudel`:stufe==='samos'?'So wie bei uns im Samos: selten Neune, oft Pudel 😉':'Noch kein Wurf in dieser Stufe';
 let MINI_SPIEL=null;
 function minispiel(manuell){if($('#mini'))return;lsSet('kt_mini_ts',String(Date.now()));
  if(S.mini===undefined)S.mini=overlay(MINI_DATEI,{personen:{}});
+ let E=miniCfg(),R={nr:1,holz:0,liste:[],stehen:null,letzt:null,slots:[null,null,null],wahl:false};
  const box=document.createElement('div');box.id='mini';box.setAttribute('role','dialog');box.setAttribute('aria-label','Minispiel');
- box.innerHTML=`<div class="mi-top"><b>🎳 Ein Wurf</b><button class="mi-skip mi-ton" aria-label="Töne an/aus" onclick="miniTon(this)">${KT.an()?'🔊':'🔇'}</button><button class="mi-skip" onclick="miniZu()">${manuell?'Schließen':'Überspringen'}</button></div>
-  <div class="mi-stufe"><div>${MINI_STUFEN.map(([k,t])=>`<button data-s="${k}">${t}</button>`).join('')}</div></div><div class="mi-bil"></div>
-  <div class="mi-hint">Kugel greifen und nach oben wischen · Bogen = Drall · Antippen = gerader Wurf</div><div class="mi-erg" hidden></div>`;
+ box.innerHTML=`<div class="mi-top"><button class="mi-rund" data-a="zu" aria-label="Spiel verlassen">✕</button><span class="f"></span><button class="mi-modus" data-a="einst" aria-label="Spiel wählen"></button><button class="mi-rund" data-a="ton" aria-label="Töne an/aus">${KT.an()?'🔊':'🔇'}</button></div>
+  <div class="mi-hint">Kugel greifen und nach oben wischen · Bogen = Drall · Antippen = gerader Wurf</div><div class="mi-wahl" hidden></div><div class="mi-karte" hidden></div><div class="mi-einst" hidden></div><div class="mi-toast" hidden></div>`;
  document.body.appendChild(box);modalSperre();
- const zeig=()=>{const s=miniStufe();box.querySelectorAll('.mi-stufe button').forEach(b=>b.classList.toggle('an',b.dataset.s===s));box.querySelector('.mi-bil').textContent=miniBilTxt(miniStat(S.me,s),s)};
- const bereit=an=>{box.querySelector('.mi-stufe').hidden=!an;box.querySelector('.mi-hint').hidden=!an;box.querySelector('.mi-bil').hidden=!an};
- box.querySelectorAll('.mi-stufe button').forEach(b=>b.onclick=()=>{lsSet('kt_mini_stufe',b.dataset.s);MINI_SPIEL&&MINI_SPIEL.neu();zeig()});
+ const q=s=>box.querySelector(s),haus=()=>E.spiel==='gross'||E.spiel==='klein',anz=()=>E.spiel==='frei'?E.wuerfe:3;
+ const nrTxt=(sl,l)=>sl.map(x=>x===null?(l||'_'):x).join('');
+ const modusTxt=()=>`${MINI_SPIELE[E.spiel].i} ${MINI_SPIELE[E.spiel].name}${E.spiel==='frei'?` · ${E.wuerfe} ${E.wuerfe===1?'Wurf':'Würfe'}`:''} · ${MINI_STUFE_N[E.stufe].split(' ')[0]}`;
+ const mtoast=t=>{const el=q('.mi-toast');el.textContent=t;el.hidden=false;clearTimeout(mtoast.t);mtoast.t=setTimeout(()=>el.hidden=true,2200)};
+ const kurz=e=>e.typ==='pudel'?'🐩':e.typ==='neun'?'9️⃣':e.typ==='kranz'?'👑':String(e.holz);
+ function neueRunde(){R={nr:1,holz:0,liste:[],stehen:null,letzt:null,slots:[null,null,null],wahl:false};q('.mi-karte').hidden=true;q('.mi-wahl').hidden=true;q('.mi-modus').textContent=modusTxt();MINI_SPIEL&&MINI_SPIEL.neu();q('.mi-hint').hidden=false}
+ function tafel(lauf,phase){const sp=MINI_SPIELE[E.spiel],holz=phase==='warten'?(R.letzt?R.letzt.holz:'–'):lauf,w=`WURF ${Math.min(R.nr,anz())}/${anz()}`;
+  if(haus())return{titel:sp.tafel,zahl:nrTxt(R.slots,'·'),z1:w,z2:`HOLZ ${holz}`};
+  return{titel:anz()===1?'EIN WURF':sp.tafel,zahl:String(holz),z1:anz()>1?w:'',z2:anz()>1?`GESAMT ${R.holz+(phase==='warten'?0:lauf)}${E.spiel==='abr'?'/27':''}`:''}}
+ function platzWahl(z,pudel){R.wahl=true;const el=q('.mi-wahl');
+  el.innerHTML=`<p>${pudel?`Pudel – zählt als ${z}. Wohin damit?`:`Wohin mit der ${z}?`}</p><div>${MINI_PLATZ.map((p,i)=>{const sl=[...R.slots],frei=sl[i]===null;if(frei)sl[i]=z;return`<button ${frei?'':'disabled'} data-i="${i}"><b>${nrTxt(sl,'·')}</b><span>${frei?p:p+' (belegt)'}</span></button>`}).join('')}</div>`;el.hidden=false;
+  el.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;R.slots[+b.dataset.i]=z;R.wahl=false;el.hidden=true;R.nr++;MINI_SPIEL.neu()}}
+ function ende(){if(!$('#mini'))return;const k=q('.mi-karte'),sp=MINI_SPIELE[E.spiel],key=miniKey(E),tief=E.spiel==='klein';let wert,kopf;
+  if(haus())wert=+nrTxt(R.slots);else if(anz()>1)wert=R.holz;
+  const alt=miniBest(S.me,key),neuB=wert!==undefined&&(alt===undefined||(tief?wert<alt:wert>alt)),fmt=v=>haus()?String(v).padStart(3,'0'):v;
+  if(wert!==undefined)enqueue(MINI_DATEI,{t:'miniRunde',who:S.me,key,wert,tief,ts:new Date().toISOString()},'Minispiel',15000);
+  const bestTxt=neuB?(alt===undefined?' · erste Bestleistung!':' · neue Bestleistung!'):` · Bestleistung ${fmt(alt)}`;
+  if(haus())kopf=[neuB?'🏆':sp.i,nrTxt(R.slots),sp.name+bestTxt];
+  else if(anz()===1){const e=R.liste[0];kopf=e.typ==='neun'?['🎉','Alle Neune!','Gut Holz – alles abgeräumt!']:e.typ==='kranz'?['👑','Kranz!','Acht um den König – der bleibt stehen.']:e.typ==='pudel'?['🐩','Haha – ein Pudel!','0,10 € in die Kasse … war nur Spaß.']:e.holz===0?['🙈','Daneben!','Durchgerutscht – kein Holz.']:[e.holz>=7?'💪':e.holz>=4?'👍':'😬',e.holz+' Holz',e.holz>=7?'Stark geworfen!':e.holz>=4?'Solide – da geht noch was.':'Naja … nächstes Mal mehr.']}
+  else kopf=[neuB?'🏆':sp.i,`${wert} Holz`,`${sp.name}${E.spiel==='abr'?' · max. 27':` · ${anz()} Würfe`}${bestTxt}`];
+  const gut=R.liste.some(e=>e.typ==='neun'||e.typ==='kranz')||neuB;k.className='mi-karte'+(gut?' gut':'')+(anz()===1&&R.liste[0].typ==='pudel'?' schlecht':'');
+  k.innerHTML=`<div class="i">${kopf[0]}</div><b class="${haus()?'haus':''}">${kopf[1]}</b><span>${kopf[2]}</span>${anz()>1?`<div class="wl">${R.liste.map(e=>`<i class="${e.typ==='neun'||e.typ==='kranz'?'g':''}">${kurz(e)}</i>`).join('')}</div>`:''}<small>${MINI_STUFE_N[E.stufe]}</small>
+   <div class="knr"><button class="s" data-a="neu">🔁 ${anz()>1?'Neue Runde':'Nochmal'}</button><button class="p" data-a="fertig">${manuell?'Fertig':'Weiter zur App'}</button></div>`;k.hidden=false;box.dataset.tippt='';
+  if(!manuell)setTimeout(()=>{if($('#mini')&&!box.dataset.tippt&&!k.hidden)miniZu()},5000)}
+ function einst(){const el=q('.mi-einst'),z={...E};
+  const seg=(lbl,key,opts)=>`<div class="lbl">${lbl}</div><div class="seg" data-k="${key}">${opts.map(([v,t])=>`<button data-v="${v}" class="${String(z[key])===String(v)?'an':''}">${t}</button>`).join('')}</div>`;
+  const zeig=()=>{el.innerHTML=`<div class="dunkel" data-zu="1"></div><div class="blatt"><h3>⚙️ Spiel wählen</h3>
+   <div class="spiele" data-k="spiel">${Object.entries(MINI_SPIELE).map(([k,s])=>`<button data-v="${k}" class="${z.spiel===k?'an':''}"><i>${s.i}</i><span><b>${s.name}</b><small>${s.erkl}</small></span></button>`).join('')}</div>
+   ${z.spiel==='frei'?seg('Würfe','wuerfe',[[1,'Ein Wurf'],[2,'Zwei Würfe'],[3,'Drei Würfe']]):''}
+   ${seg('Schwierigkeit','stufe',MINI_STUFEN)}
+   <div class="knr"><button class="p" data-los="1">Los geht's</button></div></div>`};zeig();el.hidden=false;
+  el.onclick=ev=>{ev.stopPropagation();if(ev.target.dataset.zu){el.hidden=true;return}const b=ev.target.closest('button');if(!b)return;
+   if(b.dataset.los){E=miniCfg(Object.assign({},z));el.hidden=true;neueRunde();return}
+   const key=b.parentElement.dataset.k;if(!key)return;z[key]=key==='wuerfe'?+b.dataset.v:b.dataset.v;zeig()}}
  box.addEventListener('pointerdown',()=>{box.dataset.tippt='1'});
- MINI_SPIEL=kegelSpiel(box,{stufe:miniStufe,onWurf(){bereit(false)},onErgebnis(erg){if(!$('#mini'))return;const stufe=miniStufe();
-  enqueue(MINI_DATEI,{t:'miniWurf',who:S.me,stufe,typ:erg.typ,holz:erg.holz,ts:new Date().toISOString()},'Minispiel',15000);
-  const [i,t,u]=MINI_TXT[erg.typ]||miniHolzTxt(erg.holz),gut=erg.typ==='neun'||erg.typ==='kranz'||erg.holz>=7,el=box.querySelector('.mi-erg');
-  el.className='mi-erg '+(erg.typ==='pudel'?'schlecht':gut?'gut':'');el.hidden=false;box.dataset.tippt='';
-  el.innerHTML=`<div class="mi-i">${i}</div><b>${t}</b><span>${u}</span><small>${esc(KSTUFE[stufe].name)} · ${miniBilTxt(miniStat(S.me,stufe),stufe)}</small><div class="row" style="gap:8px"><button class="btn mi-nochmal" style="flex:1" onclick="miniNochmal()">🔁 Nochmal</button><button class="btn p" style="flex:1" onclick="miniZu()">${manuell?'Fertig':'Weiter zur App'}</button></div>`;
-  if(!manuell)setTimeout(()=>{if($('#mini')&&!box.dataset.tippt&&!el.hidden)miniZu()},5000)}});
- box.miniBereit=()=>{bereit(true);zeig()};zeig()}
-function miniNochmal(){const b=$('#mini');if(!b||!MINI_SPIEL)return;b.querySelector('.mi-erg').hidden=true;MINI_SPIEL.neu();b.miniBereit()}
-function miniTon(btn){lsSet('kt_mini_ton',KT.an()?'0':'1');if(KT.an())KT.start();else KT.stop();btn.textContent=KT.an()?'🔊':'🔇'}
+ box.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='zu'||a==='fertig')miniZu();else if(a==='einst')einst();else if(a==='neu')neueRunde();
+  else if(a==='ton'){lsSet('kt_mini_ton',KT.an()?'0':'1');if(KT.an())KT.start();else KT.stop();ev.target.closest('button').textContent=KT.an()?'🔊':'🔇'}});
+ MINI_SPIEL=kegelSpiel(box,{stufe:()=>E.stufe,tafel,darf:()=>!R.wahl,gesperrt:()=>mtoast('Erst wählen: vorne, Mitte oder hinten'),
+  onWurf(){q('.mi-hint').hidden=true;R.letzt=null},onErgebnis(e){if(!$('#mini'))return;
+  enqueue(MINI_DATEI,{t:'miniWurf',who:S.me,stufe:E.stufe,typ:e.typ,holz:e.holz,ts:new Date().toISOString()},'Minispiel',15000);
+  R.liste.push(e);R.holz+=e.holz;R.letzt=e;
+  const txt=e.typ==='pudel'?'Pudel! 🐩':e.typ==='neun'?'Alle Neune! 🎉':e.typ==='kranz'?'Kranz! 👑':e.abgeraeumt?'Abgeräumt! 🧹':e.holz===0?'Daneben 🙈':e.holz+' Holz';
+  if(haus()){/* Pudel: kleine Hausnummer = 9, große Hausnummer = 0 */const zf=e.typ==='pudel'?(E.spiel==='klein'?9:0):e.holz,frei=R.slots.map((x,i)=>x===null?i:-1).filter(i=>i>=0);
+   MINI_SPIEL.melde(e.typ==='pudel'?`Pudel = ${zf}! 🐩`:txt,true,1.1);
+   if(frei.length===1){R.slots[frei[0]]=zf;setTimeout(ende,900);return}
+   setTimeout(()=>{if($('#mini'))platzWahl(zf,e.typ==='pudel')},700);return}
+  if(R.nr<anz()){MINI_SPIEL.melde(txt,true,1.1);R.stehen=e.typ==='neun'||e.abgeraeumt?null:e.stehen;setTimeout(()=>{if(!$('#mini'))return;R.nr++;MINI_SPIEL.neu(R.stehen)},1100)}
+  else setTimeout(ende,e.typ==='pudel'?300:700)}});
+ neueRunde()}
 function miniZu(){const b=$('#mini');if(!b)return;if(MINI_SPIEL){MINI_SPIEL.stop();MINI_SPIEL=null}b.classList.add('aus');setTimeout(()=>{b.remove();modalSperre();if(S.tab==='start'||S.sub==='profil')rerender()},250)}
 /* Statistik aus kegelspiel.json + noch nicht hochgeladene Würfe dieses Geräts; stufe weglassen = beide zusammen */
 function miniStat(id,stufe){const P=(S.mini?.personen||{})[id]||{},z={w:0,holz:0,neun:0,kranz:0,pudel:0};
@@ -1529,16 +1621,22 @@ function miniStat(id,stufe){const P=(S.mini?.personen||{})[id]||{},z={w:0,holz:0
 function miniLaden(){if(S.mini===undefined&&!S.miniLaden){S.miniLaden=true;Store.get(MINI_DATEI).then(r=>{S.mini=overlay(MINI_DATEI,r.data||{personen:{}})}).catch(()=>{S.mini=S.mini||overlay(MINI_DATEI,{personen:{}})}).finally(()=>{S.miniLaden=false;if(!$('#mini')&&(S.tab==='start'||S.sub==='profil'))rerender()})}}
 function miniBeimStart(){if(!S.me||!MINI_AN()||!lsGet('kt_tour')||/[?&]u=/.test(location.search))return;if(Date.now()-(+lsGet('kt_mini_ts')||0)<3*3600e3)return;if(S.tab==='abend')return;setTimeout(()=>minispiel(false),350)}
 function miniKarte(){const st=miniStat(S.me);
- return`<button class="mini-k" onclick="minispiel(true)"><span class="mi-ic">🎳</span><span class="g"><b>Minispiel: Ein Wurf</b><span class="small muted">${st.w?`${st.w} Würfe · ${st.neun}× Alle Neune · ${st.pudel}× Pudel`:'Kugel greifen, wischen – Alle Neune oder Pudel?'}</span></span><span class="go">Werfen</span></button>`}
-act.miniProfilStufe=s=>{lsSet('kt_mini_stufe',s);rerender()};
+ return`<button class="mini-k" onclick="minispiel(true)"><span class="mi-ic">🎳</span><span class="g"><b>Minispiel: Kegelbahn</b><span class="small muted">${st.w?`${st.w} Würfe · ${st.neun}× Alle Neune · ${st.pudel}× Pudel`:'Hausnummer, Abräumen oder einfach werfen'}</span></span><span class="go">Spielen</span></button>`}
+act.miniProfilStufe=s=>{const c=miniCfg();c.stufe=s;miniCfg(c);rerender()};
+/* Vereinsrekord und eigene Bestleistung je Spiel für eine Stufe */
+function miniRekorde(s){const P=S.mini?.personen||{};
+ return[['gross','🏠 Große Hausnummer',false,true],['klein','🏡 Kleine Hausnummer',true,true],['abr','🧹 Abräumen',false,false]].map(([sp,t,tief,h])=>{const key=sp+'_'+s;let bw,bid;
+  for(const[id,v]of Object.entries(P)){const x=(v.best||{})[key];if(x===undefined||!M(id))continue;if(bw===undefined||(tief?x<bw:x>bw)){bw=x;bid=id}}
+  const f=v=>v===undefined?'–':h?String(v).padStart(3,'0'):v+' Holz';return{t,rek:bw===undefined?null:`${f(bw)} · ${nameOf(bid)}`,mein:f(miniBest(S.me,key))}})}
 function miniProfil(){const s=miniStufe(),st=miniStat(S.me,s),P=S.mini?.personen||{};
- const top=Object.entries(P).map(([k,v])=>[k,v[s]||{}]).filter(([k,v])=>M(k)&&v.w).sort((a,b)=>(b[1].neun-a[1].neun)||(b[1].holz/b[1].w-a[1].holz/a[1].w)).slice(0,5);
+ const top=Object.entries(P).map(([k,v])=>[k,v[s]||{}]).filter(([k,v])=>M(k)&&v.w).sort((a,b)=>(b[1].neun-a[1].neun)||(b[1].holz/b[1].w-a[1].holz/a[1].w)).slice(0,5),rek=miniRekorde(s);
  return`<div class="card"><h3>🎳 Minispiel</h3>
   <label class="row" style="margin:0;gap:10px;cursor:pointer"><input type="checkbox" ${MINI_AN()?'checked':''} onchange="lsSet('kt_mini',this.checked?'1':'0');toast(this.checked?'Minispiel beim Start an':'Minispiel beim Start aus')" style="width:auto;min-height:0"><span class="f">Beim Öffnen der App einen Wurf anbieten <span class="muted small">(höchstens alle 3 Std.)</span></span></label>
   <div class="chips wrap" style="margin-top:12px">${MINI_STUFEN.map(([k,t])=>`<button class="chip ${k===s?'on':''}" onclick="act.miniProfilStufe('${k}')">${t}</button>`).join('')}</div>
   <div class="tiles" style="margin-top:12px"><div class="tile"><div class="k">Würfe</div><div class="v">${st.w}</div><div class="s">Ø ${st.w?fmtN(st.holz/st.w):'–'} Holz</div></div><div class="tile"><div class="k">🎉 Alle Neune</div><div class="v">${st.neun}</div><div class="s">👑 Kranz: ${st.kranz}</div></div><div class="tile"><div class="k">🐩 Pudel</div><div class="v">${st.pudel}</div><div class="s">${st.w?Math.round(st.pudel/st.w*100)+' %':'–'}</div></div></div>
+  <div class="sec" style="margin-top:12px">Rekorde ${esc(KSTUFE[s].name)}</div><ul class="l">${rek.map(r=>`<li><div class="g"><b>${r.t}</b><div class="muted small">Vereinsrekord: ${r.rek?esc(r.rek):'noch keiner'} · Deine Bestleistung: ${r.mein}</div></div></li>`).join('')}</ul>
   ${top.length?`<div class="sec" style="margin-top:12px">Bestenliste ${esc(KSTUFE[s].name)} (meiste Alle Neune)</div><ul class="l">${top.map(([k,v],i)=>`<li><span class="av">${i+1}</span><div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.neun}× Alle Neune · Ø ${fmtN(v.holz/v.w)} Holz · ${v.w} Würfe</div></div></li>`).join('')}</ul>`:''}
-  <button class="btn w" style="margin-top:12px" onclick="minispiel(true)">🎳 Jetzt einen Wurf wagen</button></div>`}
+  <button class="btn w" style="margin-top:12px" onclick="minispiel(true)">🎳 Jetzt spielen</button></div>`}
 
 /* ---------- Vereinsgegenstände & Verleih (inventar.json) ---------- */
 const INV_START=()=>({gegenstaende:[{id:'beamer',emoji:'📽️',name:'Beamer (groß)',lager:'bei Ortelt',ort:'bei Ortelt',leihe:null,verlauf:[]},{id:'soundbox',emoji:'🔊',name:'Soundbox (Musikbox)',lager:'bei Ortelt',ort:'bei Ortelt',leihe:null,verlauf:[]},{id:'starlink',emoji:'🛰️',name:'Starlink-Antenne',lager:'bei Ortelt',ort:'bei Ortelt',leihe:null,verlauf:[]}]});
@@ -2228,7 +2326,7 @@ const ANL=[
  ['pinnwand','📌','Pinnwand',`<ol class="steps"><li>Auf <b>Start</b> unter 📌 Pinnwand auf <b>+ Bemerkung anpinnen</b> tippen.</li><li>Art wählen: <b>💡 App-Wunsch</b>, <b>💬 Allgemein</b> oder <b>📢 Hinweis</b>.</li><li>Wie lange sichtbar: <b>24 Std.</b>, <b>1 Woche</b> oder <b>1 Monat</b> – danach verschwindet sie von selbst.</li><li>Bemerkungen der anderen mit <b>👍</b> oder <b>👎</b> bewerten – nochmal tippen nimmt die Bewertung zurück.</li><li>Eigene Bemerkungen mit ✕ wieder entfernen.</li></ol>`],
  ['mitteilungen','🔔','Mitteilungen aufs Handy',`<ol class="steps"><li><b>iPhone:</b> die App zuerst über Safari → Teilen → <b>„Zum Home-Bildschirm“</b> installieren und über das neue Symbol öffnen (iOS 16.4 oder neuer). <b>Android:</b> geht direkt.</li><li><b>Mehr → Profil → 🔔 Mitteilungen erlauben</b> antippen und die Frage des Handys mit „Erlauben“ bestätigen.</li><li>Darunter wählst du, worüber du informiert werden willst – z. B. Erinnerung, wenn du noch nicht abgestimmt hast, oder wenn dich jemand im Auto mitnimmt.</li><li><b>📨 Test-Mitteilung an mich</b> zeigt sofort, ob alles klappt (die echte kommt nach 1–2 Minuten).</li><li>Antippen einer Mitteilung öffnet die App an der passenden Stelle. Ton und Zahl am App-Symbol stellst du in den Handy-Einstellungen ein.</li></ol>`],
  ['inventar','📦','Vereinsgegenstände ausleihen',`<ol class="steps"><li><b>Mehr → Vereinsgegenstände & Verleih</b>: Beamer, Soundbox, Starlink-Antenne & Co. – mit Lagerort.</li><li><b>Ausleihen</b> antippen, Person und Rückgabe (1 Tag bis 1 Monat) wählen.</li><li>Wer etwas hat, sieht es auf seiner <b>Startseite</b> – kurz vor Ablauf mit „Bring die Sachen zurück!“.</li><li>Zurückgebracht? <b>✓ Zurückgegeben</b> tippen und sagen, wo es jetzt liegt.</li></ol>`],
- ['minispiel','🎳','Minispiel „Ein Wurf“',`<ol class="steps"><li>Beim Öffnen der App (höchstens alle 3 Std.) oder jederzeit über <b>🎳 Minispiel</b> unten auf der Startseite.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Oben die Stufe wählen: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b> – so treffsicher wie wir im Samos. Also selten Neune, oft Pudel.</li><li>🔊/🔇 oben schaltet die Töne. Keine Lust? <b>Überspringen</b>. Ganz abschalten: <b>Mehr → Profil → Minispiel</b>.</li><li>Bilanz und Bestenliste (je Stufe) stehen im Profil.</li></ol>`],
+ ['minispiel','🎳','Minispiel „Kegelbahn“',`<ol class="steps"><li>Beim Öffnen der App (höchstens alle 3 Std.) oder jederzeit über <b>🎳 Minispiel</b> unten auf der Startseite.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Über den gelb umrandeten Knopf oben das <b>Spiel</b> wählen: 🎳 Freies Werfen (1–3 Würfe), 🏠 Große und 🏡 Kleine Hausnummer (nach jedem Wurf vorne, Mitte oder hinten wählen; Pudel = 0 bzw. 9) oder 🧹 Abräumen (3 Würfe, max. 27). Dazu die Stufe: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b>.</li><li>Die <b>Anzeigetafel</b> an der Rückwand zeigt, welche Kegel stehen, das Holz und den Stand der Runde.</li><li>🔊/🔇 schaltet die Töne, ✕ beendet das Spiel. Beim Start ganz abschalten: <b>Mehr → Profil → Minispiel</b>. Dort stehen auch deine Bilanz, die Bestenliste und die Rekorde je Spiel.</li></ol>`],
  ['spiele','🎲','Spiele',`<ol class="steps"><li>Reiter <b>Spiele</b>: Ideen und Regeln für Einzel- und Teamspiele.</li><li>Eigene Spiele über <b>Eigenes Spiel anlegen</b> eintragen – mit Regeln und Strafe.</li><li>Ergebnisse trägt man am Abend im Reiter <b>Abend</b> unter „Spiele heute“ ein.</li></ol>`],
  ['kasse','💶','Kasse & mein Konto',ILL.konto()+`<ol class="steps"><li>Dein Kontostand steht auf <b>Start</b>. Antippen öffnet die Kasse – dort deinen Namen antippen, dann siehst du jede einzelne Buchung.</li><li><b>Mehr → Kasse</b> zeigt alle Mitgliederkonten, <b>Kassenstand</b> das Vereinsvermögen.</li><li>Regeln: ${eur(S.verein?.wochenbeitrag??5)} pro Woche ohne Termin, ${eur(S.verein?.pauschaleAusfall??15)} wenn ein Termin ausfällt, wer fehlt, zahlt die höchste Strafe des Abends.</li></ol>`],
  ['statistik','📊','Statistiken',`<ol class="steps"><li><b>Mehr → Statistiken</b>: Pudelkönig, Kranzkönig, Treueste Seele & Co. – für jedes Jahr seit 2017.</li><li>Oben das Jahr wählen, Balken antippen für Details.</li></ol>`],

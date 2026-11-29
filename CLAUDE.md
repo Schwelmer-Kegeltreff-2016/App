@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.9.1** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.10.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -54,7 +54,7 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | `nutzung.json` | wer die App wann/mit welchem Gerät/welcher Version geöffnet hat (Admin-Übersicht) |
 | `bemerkungen.json` | Pinnwand-Einträge (kat app/allg/hinweis, `bis` max. 30 Tage, `votes{id:±1}`, `fotos[]` = Dateinamen auf Zweig `fotos`) |
 | `inventar.json` | Vereinsgegenstände (Beamer, Soundbox, Starlink …) mit `lager`, `ort`, `leihe{wer,seit,bis,tage,notiz}`, `verlauf[]` |
-| `kegelspiel.json` | Minispiel-Statistik ab 1.9.0 je Person und Stufe: `personen{id:{locker:{w,holz,neun,kranz,pudel,zuletzt},samos:{…}}}` (alte `minispiel.json` stillgelegt, darf gelöscht werden) |
+| `kegelspiel.json` | Minispiel-Statistik je Person und Stufe: `personen{id:{locker:{w,holz,neun,kranz,pudel,zuletzt},samos:{…},best:{'gross_locker':975,…}}}` (alte `minispiel.json` stillgelegt, darf gelöscht werden) |
 | `push.json` | Mitteilungen: `geraete{k:{who,sub,ua,ts}}` (Push-Abo je Gerät), `prefs{who:{thema:bool}}`, `tests[]` |
 | `profilbilder.json` | `personen{id:{mini,v,bytes}}`: `mini` = 96-px-Vorschau als data-URL (~4 KB), `v` = Zeitstempel (Cache-Schlüssel `pb:<id>:<v>`) |
 | `profilbilder/<id>.jpg` | großes Profilbild, quadratisch 600 px, JPEG ≤ ~60 KB, auf dem Hauptzweig (nicht im Zweig `fotos`!) |
@@ -84,7 +84,7 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - **Strichliste offline:** lokal in `kt_abend_backup`, „schmutzig“-Flag `kt_abend_dirty`; nur ein Gerät führt die
   Tafel (`act.uebernehmen`). Abschließen braucht kurz Netz.
 - **localStorage-Schlüssel:** kt_cfg, kt_me, kt_tab, kt_stil, kt_farbe (alt: kt_theme → wird migriert), kt_tafel_open,
-  kt_fold_*, kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini, kt_mini_ts, kt_mini_ton, kt_mini_stufe, kt_journal (Admin: Journal zuletzt gesehen).
+  kt_fold_*, kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini, kt_mini_ts, kt_mini_ton, kt_mini_stufe, kt_mini_cfg2, kt_journal (Admin: Journal zuletzt gesehen).
 
 ## 4. Fachliche Regeln (Kasse & Strafen)
 - Strafen (`verein.strafen`): Pudel 0,10 € · Glöckchen 0,10 € · **Alle Neune 0,50 € und Kranz 1 € zahlen die anderen**
@@ -186,11 +186,13 @@ Termine (Zusagen, Anreise/Fahrgemeinschaft, Sondertermine mit Emoji, ICS), Abend
 Spiele heute, Tafel, Samos-Rechnung, Abschluss mit „Gut Holz!“-Animation, WhatsApp-Bericht), Essen (Nummer +
 Sonderwunsch, Favoriten, Sammelliste), Spiele (Katalog + eigene), Kasse, Kassenstand, Statistiken (alle Excel-Jahre),
 Anleitung & Rundgang (Bilder aus echten UI-Bausteinen, keine Screenshots mit echten Daten), Vereinsgegenstände &
-Verleih, Minispiel „Ein Wurf“ (ab 1.9.0 echtes Wischspiel: Physik `kpNeu/kpWurf/kpSchritt/kpErgebnis`, Darstellung `kegelSpiel()`,
-Töne `KT` (abschaltbar `kt_mini_ton`), Stufen `KSTUFE` locker | samos („🎳 Samos-Modus 🇬🇷“, gespeichert `kt_mini_stufe`);
-Statistik in `kegelspiel.json` {personen:{id:{locker:{…},samos:{…}}}} – die alte `minispiel.json` ist stillgelegt.
-Samos-Modus ist bewusst hart (Simulation mit typischer Zielgenauigkeit: ≈18 % Pudel, 0,7 % Neune, 0,7 % Kranz, Ø 3,7 Holz).
-Nachstimmen: Werte in `KSTUFE.samos` ändern, Physik-Teil aus index.html in node per Monte-Carlo prüfen.
+Verleih, Minispiel „Kegelbahn“ (ab 1.10.0; Abschnitt `MINISPIEL` in index.html, Kopfkommentar beschreibt alles):
+Physik `kpNeu(cfg, stehen)/kpWurf/kpSchritt/kpErgebnis` (Ergebnis mit `stehen[]`, `abgeraeumt`), Darstellung `kegelSpiel()`
+(Holzwände, Lampen, Rückwand mit `logo.png` + Schriftzug, Anzeigetafel über `opt.tafel(lauf, phase)`), Töne `KT` (`kt_mini_ton`).
+Spiele `MINI_SPIELE`: frei (1–3 Würfe) · gross/klein (Hausnummer, Platzwahl; Pudel = 0 bzw. 9) · abr (Abräumen, max. 27).
+Stufen `KSTUFE` locker | samos (Samos bewusst hart: ≈18 % Pudel, 0,7 % Neune). Einstellungen je Gerät `kt_mini_cfg2`.
+Statistik `kegelspiel.json`: je Wurf Op `miniWurf` (pro Stufe), je Runde Op `miniRunde` → `best['<spiel>[wuerfe]_<stufe>']`
+(klein: niedriger ist besser). Profil: Bilanz, Rekorde (Vereinsrekord + eigene), Bestenliste (meiste Neune).
 Beim Start max. alle 3 Std., abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt die App?“, Kontakte-Import).
 
 ## 9. Arbeitsweise & Lieferung

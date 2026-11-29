@@ -1,5 +1,16 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.10.0 · 29.11.2026
+- **🎳 Minispiel „Kegelbahn“ mit vier Spielen** (Auswahl über den gelben Knopf oben im Spiel):
+  🎳 Freies Werfen (1–3 Würfe, getroffene Kegel bleiben weg) · 🏠 Große Hausnummer · 🏡 Kleine Hausnummer
+  (3 Würfe in die Vollen, nach jedem Wurf vorne/Mitte/hinten wählen; Pudel = 0 bei groß, 9 bei klein) ·
+  🧹 Abräumen (3 Würfe, Rest bleibt stehen, neu aufstellen wenn alle 9 gefallen, max. 27).
+- **Neuer Look:** Holzwände mit gelbem Lichtband, Deckenlampen, Vereinslogo und Schriftzug an der Rückwand,
+  **Anzeigetafel** im Breitformat (Kegelbild, Holz, Hausnummer, Wurf und Gesamt – zählt live mit).
+- Mehrere Würfe ohne Klicken: kurze Meldung, dann direkt weiterwerfen; ✕ beendet jederzeit.
+- **Statistik:** jeder Wurf zählt weiter (Alle Neune/Kranz nur, wenn alle 9 standen); neu: Bestleistung je Spiel und Stufe.
+  Im Profil „Rekorde“ mit Vereinsrekord und eigener Bestleistung.
+
 ## 1.9.1 · 29.11.2026
 - **📲 WhatsApp-Bericht:** Im Samos-Teil steht jetzt namentlich, wer **nichts gegessen** hat (zahlt kein Essen, nur Getränke & Co.),
   dazu die Anzahl der Esser. In „Wird aufs Konto gebucht“ steht bei diesen Personen (auch Gästen) „(ohne Essen)“.
