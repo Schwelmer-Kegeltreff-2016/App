@@ -1,5 +1,9 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.9.1 · 29.11.2026
+- **📲 WhatsApp-Bericht:** Im Samos-Teil steht jetzt namentlich, wer **nichts gegessen** hat (zahlt kein Essen, nur Getränke & Co.),
+  dazu die Anzahl der Esser. In „Wird aufs Konto gebucht“ steht bei diesen Personen (auch Gästen) „(ohne Essen)“.
+
 ## 1.9.0 · 29.11.2026
 - **🎳 Neues Minispiel „Ein Wurf“:** Statt Zufall jetzt echte Kegel-Physik. Kugel greifen und nach oben wischen –
   Richtung = Ziel, Tempo = Wucht, Bogen = Drall, Antippen = gerader Wurf. Kegel reißen sich gegenseitig um,
