@@ -1,5 +1,12 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.6.0 · 29.11.2026
+- **🙂 Profilbilder:** Mehr → Profil → „📷 Profilbild wählen“. Das Bild wird aus der Mitte quadratisch zugeschnitten und
+  zweimal gespeichert: groß (600 × 600 px, ca. 40–60 KB) in `data/profilbilder/<id>.jpg` für die Vollansicht, klein (96 px,
+  ca. 4 KB) in `data/profilbilder.json` für Listen. Liegt auf dem Hauptzweig, wird also nicht aufgeräumt.
+- Bild erscheint oben rechts in der Kopfzeile (Antippen → Profil), bei den Zusagen (Antippen → groß), Fahrgemeinschaften,
+  Kasse, Mitgliederliste und „Wer bist du?“. Entfernen: eigenes jeder, fremdes nur mit Admin-Passwort.
+
 ## 1.5.0 · 29.11.2026
 - **☀️ Tablet-Modus:** Solange das Gerät die Strichliste führt, bleibt der Bildschirm an (Screen Wake Lock). Abschaltbar
   über den Knopf unter „Anwesend“ (pro Gerät, `kt_wach_aus`).

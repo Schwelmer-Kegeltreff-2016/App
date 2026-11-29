@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.5.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.6.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -56,6 +56,8 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | `inventar.json` | Vereinsgegenstände (Beamer, Soundbox, Starlink …) mit `lager`, `ort`, `leihe{wer,seit,bis,tage,notiz}`, `verlauf[]` |
 | `minispiel.json` | Minispiel-Statistik je Person (w, holz, neun, kranz, pudel) |
 | `push.json` | Mitteilungen: `geraete{k:{who,sub,ua,ts}}` (Push-Abo je Gerät), `prefs{who:{thema:bool}}`, `tests[]` |
+| `profilbilder.json` | `personen{id:{mini,v,bytes}}`: `mini` = 96-px-Vorschau als data-URL (~4 KB), `v` = Zeitstempel (Cache-Schlüssel `pb:<id>:<v>`) |
+| `profilbilder/<id>.jpg` | großes Profilbild, quadratisch 600 px, JPEG ≤ ~60 KB, auf dem Hauptzweig (nicht im Zweig `fotos`!) |
 | `push-log.json` | nur vom GitHub-Ablauf geschrieben: bereits verschickte Erinnerungen (`gesendet{schlüssel:datum}`, 60 Tage) |
 
 Fehlende Dateien entstehen beim ersten Speichern von selbst (Standardinhalt in `defFor()`).
@@ -195,7 +197,6 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
 
 ## 11. Offene Punkte / Ideen
 - Vollständige 2025-Excel (Pudel Aug–Dez fehlen im Detail).
-- **Profilbild** (geplant, Paket 2): ca. 128 px, ~5 KB, eigene Ablage – **nicht** im Zweig `fotos` (der wird 2× täglich aufgeräumt).
 - **Auslagen teilen** (z. B. Taxi: Zahler Gutschrift, Mitfahrer Belastung) – geparkt, erst nach OK vom Kassenwart.
 - Laptop/Tablet-Ansicht: Seitenmenü und mehrspaltige Seiten (bisher eine Spalte in der Mitte).
 - Token-Ablaufdatum im Blick behalten; monatliche ZIP-Sicherung von `App-Daten` empfohlen.
@@ -232,7 +233,13 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
   Löschen des Eintrags → `fotoWeg()`. Upload nur online, vor dem Eintrag; Eintrag selbst über die Warteschlange.
 - Flutlicht: `.chip.on` gelb (Regel steht vor `.hero .chip.on`, damit der Kopfbereich seine Farbe behält).
 
-## 15. Speisekarte
+## 15. Profilbilder (ab 1.6)
+- Mehr → Profil: `pbKarte()`, `act.pbWahl` (Bildmitte quadratisch zuschneiden, groß 600 px/≤60 KB + mini 96 px), `act.pbWeg`
+  (eigenes jeder, fremdes nur Admin – auch in Verwaltung → Mitglied), `act.pbZeigen` (Vollansicht, lädt groß nach).
+- Anzeige über `av(id, name, cls, zoom)`: Bild oder Initialen. Kopfzeile oben rechts (→ Profil), Teilnehmerliste (antippen = groß),
+  Fahrgemeinschaften, Kasse, Mitglieder, „Wer bist du?“. Ein gelöschtes Bild bleibt im Git-Verlauf des privaten Repos.
+
+## 16. Speisekarte
 - `renderKarte()`: ohne Suche Gruppen als einklappbare Köpfe (`KARTE_OFFEN`, nur im Speicher → beim App-Start alles zu);
   erste Gruppe „⭐ Meine Favoriten“ = Sterne der eigenen Person; `getraenk`-Einträge ohne Stern und nicht antippbar.
   Mit Suche: flache Trefferliste.
