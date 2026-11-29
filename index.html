@@ -303,8 +303,8 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.8.0';
-const APP_NEU='🔔 Mitteilungen aufgeräumt: 4 Schalter statt 8 – neu: Kasse & mein Konto (Verrechnungen, Buchungen)';
+const APP_VERSION='1.8.1';
+const APP_NEU='➕ Buchungsfenster in der Kasse wieder da · 🧾 Kassenzettel wird mit der Bestellung abgeglichen';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -870,7 +870,7 @@ function renderRechnung(){const el=$('#rechnung');if(!el||!S.abend)return;const 
   <input style="width:96px" inputmode="decimal" placeholder="${ph}" value="${eu(e.betrag)}" onchange="S.abend.rechnung.${liste}[${i}].betrag=this.value.replace(',','.');${ch}"><button class="x" aria-label="Entfernen" onclick="S.abend.rechnung.${liste}.splice(${i},1);${ch}">✕</button></div>`;
  const nm=id=>esc(pres.find(p=>p.id===id)?.name||'?');
  el.innerHTML=`<label class="btn w" style="margin:6px 0 4px;cursor:pointer">📷 Kassenzettel fotografieren<input type="file" accept="image/*" hidden onchange="act.bonFoto(this)"></label>
- <div class="small muted" style="text-align:center">füllt Gesamt, Essen und teure Gerichte aus – das Foto bleibt auf dem Handy</div>
+ <div class="small muted" style="text-align:center">füllt Gesamt und Essen aus und gleicht mit der Essensbestellung ab (wer hat was, teures Essen je Person) – das Foto bleibt auf dem Handy</div>
  <div class="row" style="margin-top:6px;align-items:flex-end"><div class="f"><label>Gesamt €</label><input inputmode="decimal" placeholder="alles" value="${eu(R.gesamt)}" onchange="S.abend.rechnung.gesamt=this.value.replace(',','.');${ch}"></div>
  <div class="f"><label>davon Essen €</label><input inputmode="decimal" placeholder="nur Speisen" value="${eu(R.essen)}" onchange="S.abend.rechnung.essen=this.value.replace(',','.');${ch}"></div>
  <div class="f"><label>Trinkgeld €</label><input inputmode="decimal" value="${eu(R.trinkgeld)}" onchange="S.abend.rechnung.trinkgeld=this.value.replace(',','.');${ch}"></div></div>
@@ -947,23 +947,64 @@ async function bonErkennen(file,info){info('Bild wird aufbereitet …');const im
 act.bonFoto=async inp=>{const file=inp.files?.[0];inp.value='';if(!file)return;const tid=S.abend?.id;
  sheet(`<h3>🧾 Kassenzettel</h3><div class="row" style="gap:12px;padding:14px 0"><div class="spin" style="font-size:28px">🎳</div><div class="f" id="bon-info">Moment …</div></div><p class="small muted">Beim ersten Mal lädt die App die Texterkennung (ca. 10 MB) – am besten im WLAN. Danach geht es in wenigen Sekunden.</p>`);
  const info=t=>{const e=$('#bon-info');if(e)e.textContent=t};
- try{const e=await bonErkennen(file,info);if(!$('#sheet')||S.abend?.id!==tid)return;if(e.total==null&&e.essen==null)throw new Error('Auf dem Foto wurde keine Summe gefunden');S.bon=e;act.bonZeigen()}
+ try{const e=await bonErkennen(file,info);if(!$('#sheet')||S.abend?.id!==tid)return;if(e.total==null&&e.essen==null)throw new Error('Auf dem Foto wurde keine Summe gefunden');
+  try{const b=(await Store.get(`bestellungen/${tid}.json`)).data;e.abgl=bestellAbgleich(e,b?.positionen||[])}catch(_){e.abgl=null}S.bon=e;act.bonZeigen()}
  catch(err){if(!$('#sheet'))return;sheet(`<h3>🧾 Kassenzettel</h3><p>😕 ${esc(err.message||'Das hat nicht geklappt')}.</p><p class="small muted">Tipp: Zettel glatt hinlegen, von oben fotografieren, gutes Licht, der ganze Zettel inkl. „Total“ und MwSt-Zeilen im Bild. Oder die Beträge von Hand eintragen.</p><button class="btn w" onclick="closeSheet()">OK</button>`)}};
 act.bonZeigen=()=>{const e=S.bon,pres=S.abend.spieler.filter(p=>p.anwesend),schw=S.verein.teuerSchwelle??20,eu=v=>v==null?'':String(v.toFixed(2)).replace('.',',');
- const sicher=/^steuer(\+pos)?$/.test(e.quelle)||e.passt,teuer=e.teuer.filter(t=>t.preis>schw);
+ const sicher=/^steuer(\+pos)?$/.test(e.quelle)||e.passt,A=e.abgl,teuer=A?[]:e.teuer.filter(t=>t.preis>schw);
  sheet(`<h3>🧾 Kassenzettel erkannt</h3>
  <div class="banner" style="margin:0 0 4px;${sicher?'':'background:var(--rotbg);color:var(--rot)'}">${sicher?'✓ Summe und Essen sind über die Steuerzeilen des Zettels abgesichert.':'⚠ Bitte die Beträge kurz mit dem Zettel vergleichen.'}</div>
- <div class="row" style="align-items:flex-end"><div class="f"><label>Gesamt €</label><input id="bon-g" inputmode="decimal" value="${eu(e.total)}" oninput="act.bonRest()"></div><div class="f"><label>davon Essen €</label><input id="bon-e" inputmode="decimal" value="${eu(e.essen)}" oninput="act.bonRest()"></div></div>
+ <div class="row" style="align-items:flex-end"><div class="f"><label>Gesamt €</label><input id="bon-g" inputmode="decimal" value="${eu(e.total)}" oninput="act.bonRest()"></div><div class="f"><label>davon Essen €</label><input id="bon-e" inputmode="decimal" value="${eu(e.essen)}" oninput="act.bonRest()" onchange="if(S.bon?.abgl){S.bon.essen=num(this.value.replace(',','.'));$('#bon-abgl').innerHTML=abgleichHtml()}"></div></div>
  <div class="small muted" style="margin:6px 2px" id="bon-rest"></div>
+ ${A?`<div id="bon-abgl">${abgleichHtml()}</div>`:''}
  ${teuer.length?`<label>🍖 Gerichte über ${eur(schw)} – wer hatte das?</label>${teuer.map((t,i)=>`<div class="row" style="margin-bottom:6px"><div class="f small"><b>${esc(t.name)}</b><br>${eur(t.preis)}</div><select class="f" id="bon-t${i}"><option value="">– später –</option>${pres.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>`).join('')}`:''}
  ${e.pos.length?`<details class="faq" style="border:0"><summary class="small">Erkannte Positionen (${e.pos.length})</summary>${e.pos.map(p=>`<div class="small" style="display:flex;justify-content:space-between;padding:2px 0"><span>${p.kat==='B'?'🍽️':'🍺'} ${p.menge>1?p.menge+'× ':''}${esc(p.name)}</span><span>${eur(p.betrag)}</span></div>`).join('')}</details>`:''}
  <p class="small muted" style="margin-bottom:0">Schnapsrunden und Trinkgeld trägst du danach wie gewohnt ein.</p>
  <div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.bonUebernehmen()">Übernehmen</button></div>`);act.bonRest()};
 act.bonRest=()=>{const g=num(($('#bon-g')?.value||'').replace(',','.')),e=num(($('#bon-e')?.value||'').replace(',','.')),el=$('#bon-rest');if(el)el.innerHTML=g?`→ Getränke, Kegelbahn & Co.: <b>${eur(Math.max(0,g-e))}</b>`:''};
 act.bonUebernehmen=()=>{const e=S.bon,R=S.abend.rechnung,schw=S.verein.teuerSchwelle??20,v=id=>($(id)?.value||'').trim().replace(',','.');
+ if(e.abgl){const A=e.abgl,offen=A.fremd.filter(f=>f.pid==null).length;if(offen&&!e.trotzdem){e.trotzdem=true;return toast(`Bitte noch ${offen} Position${offen>1?'en':''} vom Zettel zuordnen (oder „alle Esser teilen“ wählen) – nochmal „Übernehmen“ = so lassen`,5000)}
+  R.v=2;R.gesamt=v('#bon-g');R.essen=v('#bon-e');const r=abgleichErgebnis(A,schw);
+  R.ohneEssen=S.abend.spieler.filter(p=>p.anwesend&&!r.esser.has(p.id)).map(p=>p.id);
+  R.extras=[...(R.extras||[]).filter(x=>x.pid&&num(x.betrag)&&!r.summe[x.pid]&&x.quelle!=='abgleich'),...Object.entries(r.summe).filter(([,b])=>b>schw).map(([pid,b])=>({pid,betrag:String(b),quelle:'abgleich'}))];
+  S.bon=null;closeSheet();abendChanged(false);renderRechnung();const t=Object.values(r.summe).filter(b=>b>schw).length;
+  return toast(`✓ Kassenzettel mit Bestellung abgeglichen · ${r.esser.size} Esser${t?` · ${t}× teures Essen (je Person zusammengerechnet)`:''}`,4500)}
  R.v=2;R.gesamt=v('#bon-g');R.essen=v('#bon-e');R.extras=(R.extras||[]).filter(x=>x.pid||num(x.betrag));let n=0;
  e.teuer.filter(t=>t.preis>schw).forEach((t,i)=>{const pid=v('#bon-t'+i);if(pid){R.extras.push({pid,betrag:String(t.preis),text:t.name});n++}});
  S.bon=null;closeSheet();abendChanged(false);renderRechnung();toast(`✓ Kassenzettel übernommen${n?` · ${n}× teures Essen zugeordnet`:''}`)};
+/* ---------- Abgleich Kassenzettel ↔ Essensbestellung ----------
+   Jede bestellte Position sucht ihr Gericht auf dem Zettel: zuerst gleicher Preis (bester Namenstreffer), sonst ähnlicher Name.
+   Gefunden → Preis vom Zettel. Nicht gefunden → Preis aus der Karte (Hinweis). Zettel-Gerichte ohne Bestellung → zuordnen.
+   Teures Essen wird JE PERSON zusammengerechnet (z. B. Hauptgericht + Beilage), Zuschlag = Summe − Grenze. */
+const nameNorm=x=>String(x||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+function nameAehnlich(a,b){a=nameNorm(a);b=nameNorm(b);if(!a||!b)return 0;if(a.includes(b)||b.includes(a))return 1;
+ const tri=x=>{const t=new Set();for(let i=0;i<x.length-2;i++)t.add(x.slice(i,i+3));return t},ta=tri(a),tb=tri(b);let n=0;ta.forEach(t=>{if(tb.has(t))n++});return ta.size&&tb.size?2*n/(ta.size+tb.size):0}
+function bestellAbgleich(e,positionen){const pres=S.abend.spieler.filter(p=>p.anwesend),pidVon=x=>(pres.find(p=>p.id===x.fuer||p.name===x.fuerName)||{}).id||'';
+ const pos=positionen.filter(x=>pidVon(x));if(!pos.length)return null;
+ const zettel=e.pos.filter(p=>p.kat==='B').flatMap(p=>Array.from({length:Math.min(p.menge,30)},()=>({name:p.name,preis:p.stueck,frei:true})));
+ const liste=pos.map(x=>{const preis=num(x.preis);let best=null,bs=-1;
+  for(const z of zettel)if(z.frei&&preis>0&&Math.abs(z.preis-preis)<0.01){const sc=nameAehnlich(x.gericht,z.name);if(sc>bs){bs=sc;best=z}}
+  if(!best){for(const z of zettel)if(z.frei){const sc=nameAehnlich(x.gericht,z.name);if(sc>=0.45&&sc>bs){bs=sc;best=z}}}
+  if(best)best.frei=false;
+  return{pid:pidVon(x),gericht:x.gericht,nr:x.nr,karte:preis||null,zettel:best?best.preis:null,zName:best?.name||'',status:best?(preis&&Math.abs(best.preis-preis)>=0.01?'preis':'ok'):'fehlt'}});
+ const fremd=zettel.filter(z=>z.frei).map(z=>({name:z.name,preis:z.preis,pid:null}));
+ return{liste,fremd}}
+function abgleichErgebnis(A,schw){const summe={},esser=new Set();
+ for(const x of A.liste){esser.add(x.pid);const b=x.zettel??x.karte??0;summe[x.pid]=r2((summe[x.pid]||0)+b)}
+ for(const f of A.fremd)if(f.pid&&f.pid!=='alle'){esser.add(f.pid);summe[f.pid]=r2((summe[f.pid]||0)+f.preis)}
+ return{summe,esser,bestellt:r2(Object.values(summe).reduce((a,b)=>a+b,0))}}
+function abgleichHtml(){const e=S.bon,A=e.abgl,schw=S.verein.teuerSchwelle??20,pres=S.abend.spieler.filter(p=>p.anwesend),r=abgleichErgebnis(A,schw);
+ const nm=id=>esc(pres.find(p=>p.id===id)?.name||'?'),ok=A.liste.filter(x=>x.status==='ok').length,fehlt=A.liste.filter(x=>x.status==='fehlt'),preis=A.liste.filter(x=>x.status==='preis');
+ const geteilt=r2(A.fremd.filter(f=>f.pid==='alle').reduce((a,f)=>a+f.preis,0)),essen=num(e.essen),diff=essen?r2(essen-r.bestellt-geteilt):0,offen=A.fremd.filter(f=>f.pid==null);
+ const alles=!fehlt.length&&!preis.length&&!offen.length&&Math.abs(diff)<0.05;
+ const pers=[...new Set(A.liste.map(x=>x.pid).concat(A.fremd.filter(f=>f.pid&&f.pid!=='alle').map(f=>f.pid)))];
+ return`<label>🍽️ Abgleich mit der Bestellung</label>
+ <div class="banner" style="margin:0 0 8px;${alles?'':'background:var(--rotbg);color:var(--rot)'}">${alles?`✓ Alle ${A.liste.length} bestellten Gerichte auf dem Zettel gefunden, die Essens-Summe passt.`
+  :`⚠ Bitte prüfen:${fehlt.length?`<br>· ${fehlt.length} bestellt, aber nicht auf dem Zettel gefunden (Preis laut Karte genommen)`:''}${preis.length?`<br>· ${preis.length}× anderer Preis auf dem Zettel (Zettel gilt)`:''}${offen.length?`<br>· ${offen.length} Gericht${offen.length>1?'e':''} auf dem Zettel ohne Bestellung – unten zuordnen`:''}${essen&&Math.abs(diff)>=0.05?`<br>· Essen laut Zettel ${eur(essen)}, zugeordnet ${eur(r2(r.bestellt+geteilt))} (Differenz ${eur(diff)})`:''}`}</div>
+ ${pers.map(pid=>{const l=A.liste.filter(x=>x.pid===pid),f=A.fremd.filter(x=>x.pid===pid),s=r.summe[pid]||0;
+  return`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))"><b>${nm(pid)}</b> · ${eur(s)}${s>schw?` → zahlt <b>${eur(r2(s-schw))}</b> extra`:''}
+  <div class="muted">${[...l.map(x=>`${x.status==='fehlt'?'⚠ ':x.status==='preis'?'≠ ':'✓ '}${x.nr?x.nr+' ':''}${esc(x.gericht)} ${eur(x.zettel??x.karte??0)}${x.status==='fehlt'?(x.karte?' (nicht auf dem Zettel)':' (kein Preis!)'):x.status==='preis'?` (Karte ${eur(x.karte)})`:''}`),...f.map(x=>`＋ ${esc(x.name)} ${eur(x.preis)} (vom Zettel)`)].join('<br>')}</div></div>`}).join('')}
+ ${A.fremd.length?`<label style="margin-top:10px">Auf dem Zettel, aber nicht bestellt – wer hatte das?</label>${A.fremd.map((f,i)=>`<div class="row" style="margin-bottom:6px"><div class="f small"><b>${esc(f.name)}</b><br>${eur(f.preis)}</div><select class="f" style="${f.pid==null?'box-shadow:0 0 0 2px var(--rot)':''}" onchange="S.bon.abgl.fremd[${i}].pid=this.value||null;S.bon.trotzdem=false;$('#bon-abgl').innerHTML=abgleichHtml()"><option value="">– bitte wählen –</option><option value="alle" ${f.pid==='alle'?'selected':''}>alle Esser teilen</option>${pres.map(p=>`<option value="${p.id}" ${f.pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`).join('')}`:''}`}
 act.rEsser=pid=>{const R=S.abend.rechnung;R.ohneEssen=R.ohneEssen||[];const i=R.ohneEssen.indexOf(pid);if(i<0)R.ohneEssen.push(pid);else R.ohneEssen.splice(i,1);abendChanged(false);renderRechnung()};
 act.teuerAusBestellung=async()=>{await loadKarte();const b=(await Store.get(`bestellungen/${S.abend.id}.json`)).data,schw=S.verein.teuerSchwelle??20;
  const pres=S.abend.spieler.filter(p=>p.anwesend),pos=b?.positionen||[],pidVon=x=>(pres.find(p=>p.id===x.fuer||p.name===x.fuerName)||{}).id||'';
@@ -972,7 +1013,8 @@ act.teuerAusBestellung=async()=>{await loadKarte();const b=(await Store.get(`bes
  const R=S.abend.rechnung,besteller=new Set(pos.map(pidVon).filter(Boolean));
  R.ohneEssen=pres.filter(p=>!besteller.has(p.id)).map(p=>p.id);
  const neu=Object.entries(summe).filter(([,v])=>v>schw);R.extras=(R.extras||[]).filter(e=>e.pid&&!summe[e.pid]&&num(e.betrag));for(const[pid,v]of neu)R.extras.push({pid,betrag:String(r2(v))});
- toast(`Übernommen: ${besteller.size} Esser${neu.length?`, ${neu.length}× teures Essen`:''}${Object.keys(summe).length?'':' (ohne Preise – teures Essen bitte von Hand)'}`,4000);abendChanged(false);renderRechnung()};
+ const bs=r2(Object.values(summe).reduce((a,b)=>a+b,0)),ohneP=pos.filter(x=>pidVon(x)&&!(num(x.preis)>0)).length,es=num(R.essen);
+ toast(`Übernommen: ${besteller.size} Esser${neu.length?`, ${neu.length}× teures Essen (je Person zusammengerechnet)`:''}${ohneP?` · ⚠ ${ohneP} Gericht${ohneP>1?'e':''} ohne Preis – bitte prüfen`:''}${es&&Math.abs(es-bs)>=0.05?` · ⚠ Bestellung ${eur(bs)} ≠ Essen laut Rechnung ${eur(es)}`:''}`,6000);abendChanged(false);renderRechnung()};
 act.abschliessen=async()=>{if(lsGet('kt_abend_dirty')){await speichereAbend();if(lsGet('kt_abend_dirty'))return toast('📴 Zum Abschließen braucht es kurz Internet – die Strichliste ist sicher auf diesem Gerät gespeichert.',5000)}
  await flushOutbox();const c=berechneAbend(S.abend,S.verein),ab=S.abend.spieler.filter(p=>c.res[p.id]?.abwesend),tp=S.abend.spieler.filter(p=>!p.gast&&c.res[p.id]&&!c.res[p.id].abwesend&&c.max>0&&c.res[p.id].strafe===c.max);ask(`Abend ${fmtD(tDat(S.abend.id))} abschließen? Höchste Strafe: ${eur(c.max)}${tp.length?' ('+tp.map(p=>p.name).join(', ')+')':''}.${ab.length?` ${ab.length} Abwesende bekommen je ${eur(c.max)}: ${ab.map(p=>p.name).join(', ')}.`:''} Danach wird auf die Konten gebucht.`,'Abschließen',async()=>{
  const a=S.abend;if(a.rechnung)a.rechnung.schw=S.verein.teuerSchwelle??20;const{res}=berechneAbend(a,S.verein);
@@ -1153,12 +1195,7 @@ function vKasse(){
  let h=`<div class="card hero"><div class="muted small">Dein Kontostand</div><div class="big" style="color:${mine.saldo>0.004?'#ff8a80':'#8be39f'}">${eur(Math.abs(mine.saldo))}</div><div>${mine.saldo>0.004?'noch zu überweisen':mine.saldo<-0.004?'Guthaben':'ausgeglichen'}</div>
  ${mine.saldo>200?'<div class="pill y" style="margin-top:8px">🎭 Über 200 € Rückstand – Kostüm fällig!</div>':''}
  <button class="btn s" style="margin-top:12px;background:rgba(255,255,255,.12);color:#fff" onclick="act.kontoSheet('${S.me}')">Buchungen anzeigen</button></div>`;
- h+=`<div class="card"><div class="row"><div class="f"><b>🤝 Interne Verrechnung</b><div class="muted small">Etwas für andere ausgelegt (Taxi, Geschenk …)? Über die Kegelkonten aufteilen.</div></div><button class="btn p s" onclick="act.vrNeu()">+ Erfassen</button></div></div>`;
- if(isKasse())h+=`<div class="card"><details><summary>➕ Buchung erfassen</summary><div class="row" style="margin-top:6px"><div class="f"><label>Mitglied</label><select id="b-m">${aktive().map(m=>`<option value="${m.id}">${esc(m.spitzname)}</option>`).join('')}<option value="gast">Gäste</option></select></div>
-  <div class="f"><label>Art</label><select id="b-a"><option value="einzahlung">Einzahlung</option><option value="belastung">Belastung (+ offen)</option><option value="gutschrift">Gutschrift (− offen)</option></select></div></div><p class="muted small" style="margin:6px 0 0">Ausgaben unter Mitgliedern aufteilen? Dafür oben „🤝 Interne Verrechnung“.</p>
-  <div class="row"><div class="f"><label>Betrag €</label><input id="b-b" inputmode="decimal"></div><div class="f" style="flex:1.4"><label>Datum</label><input id="b-d" type="date" value="${todayISO()}"></div></div>
-  <label>Text</label><input id="b-t" placeholder="z. B. Dauerauftrag November">
-  <button class="btn p w" style="margin-top:12px" onclick="act.buchen()">Buchen</button></details></div>`;
+ h+=buchungKarte();
  const vrl=[...(S.kasse.verrechnungen||[])].sort((a,b)=>b.datum.localeCompare(a.datum)||b.ts.localeCompare(a.ts));
  if(vrl.length)h+=`<div class="sec">🤝 Interne Verrechnungen</div><div class="card"><ul class="l">${vrl.slice(0,S.vrAlle?999:5).map(vrZeile).join('')}</ul>${vrl.length>5?`<button class="btn s w" style="margin-top:8px" onclick="S.vrAlle=!S.vrAlle;rerender()">${S.vrAlle?'Weniger anzeigen':'Alle '+vrl.length+' anzeigen'}</button>`:''}<p class="muted small" style="margin-bottom:0">Antippen zum Ändern oder Löschen (wer sie erfasst hat, wer bezahlt hat, oder Admin).</p></div>`;
  const sum=alle.reduce((a,x)=>a+x.k.saldo,0)+gastKonto().saldo;
@@ -1169,9 +1206,21 @@ function vKasse(){
 }
 act.kontoSheet=id=>{const k=id==='gast'?gastKonto():konto(id);sheet(`<h3>Konto ${id==='gast'?'Gäste':esc(nameOf(id))}</h3><table>${k.items.map(i=>`<tr><td class="small">${fmtD(i.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})} ${esc(i.text)}${isKasse()&&i.bid?` <button class="x" onclick="act.bLoeschen('${i.bid}')">✕</button>`:''}${i.vid?` <button class="x" style="font-size:13px" onclick="closeSheet();act.vrEdit('${i.vid}')" title="Verrechnung ansehen">✎</button>`:''}</td><td class="${i.betrag>0?'rot':'gruen'}" style="white-space:nowrap">${i.betrag>0?'+':''}${eur(i.betrag)}</td></tr>`).join('')}
  <tr class="sum"><td>Saldo (+ = offen)</td><td>${eur(k.saldo)}</td></tr></table><button class="btn w" style="margin-top:12px" onclick="closeSheet()">Schließen</button>`)};
+/* Ein Buchungsfenster für alles: Zubuchung / Abbuchung / Einzahlung (Admin) und interne Verrechnung (alle) */
+const BART=[['belastung','➕ Zubuchung','erhöht den offenen Betrag (z. B. nachträgliche Strafe, Korrektur)'],['gutschrift','➖ Abbuchung','verringert den offenen Betrag (Gutschrift, Korrektur)'],['einzahlung','💶 Einzahlung','Geld ist eingegangen (Überweisung, bar)'],['verrechnung','🤝 Interne Verrechnung','Ausgabe für andere aufteilen (Taxi, Geschenk …)']];
+function buchungKarte(){const art=S.bArt||'verrechnung',adm=isKasse(),info=BART.find(x=>x[0]===art);
+ return`<div class="card"><details ${S.bOffen?'open':''} ontoggle="S.bOffen=this.open"><summary><b>➕ Buchung erfassen</b></summary>
+ <div class="chips wrap" style="margin-top:10px">${BART.map(([k,l])=>`<button class="chip ${art===k?'on':''}" onclick="${k==='verrechnung'||adm?`S.bArt='${k}';rerender()`:`mitPasswort(()=>{S.bArt='${k}';S.bOffen=true;rerender()})`}">${l}${k!=='verrechnung'&&!adm?' 🔒':''}</button>`).join('')}</div>
+ <p class="muted small" style="margin:6px 0 0">${info[2]}</p>
+ ${art==='verrechnung'?`<button class="btn p w" style="margin-top:10px" onclick="act.vrNeu()">🤝 Verrechnung erfassen …</button><p class="muted small" style="margin-bottom:0">Kann jedes Mitglied für sich eintragen. Der Zahler bekommt die Anteile gutgeschrieben, die anderen werden belastet.</p>`
+ :`<div class="row" style="margin-top:8px"><div class="f"><label>Mitglied</label><select id="b-m">${aktive().map(m=>`<option value="${m.id}">${esc(m.spitzname)}</option>`).join('')}<option value="gast">Gäste</option></select></div>
+  <div class="f"><label>Betrag €</label><input id="b-b" inputmode="decimal" placeholder="0,00"></div></div>
+  <div class="row"><div class="f" style="flex:1.4"><label>Datum</label><input id="b-d" type="date" value="${todayISO()}"></div><div class="f" style="flex:2"><label>Text</label><input id="b-t" placeholder="${art==='einzahlung'?'z. B. Überweisung November':'z. B. Korrektur Abend 28.11.'}"></div></div>
+  <input type="hidden" id="b-a" value="${art}"><button class="btn p w" style="margin-top:12px" onclick="act.buchen()">${info[1]} buchen</button>
+  <p class="muted small" style="margin-bottom:0">Gebuchtes steht im Kontoblatt des Mitglieds (Name in der Liste antippen) und lässt sich dort mit ✕ wieder löschen.</p>`}</details></div>`}
 act.buchen=async()=>{const b={id:'b'+Date.now().toString(36),mitglied:$('#b-m').value,art:$('#b-a').value,betrag:r2(num($('#b-b').value)),datum:$('#b-d').value,text:$('#b-t').value.trim(),von:S.me,ts:new Date().toISOString()};
- if(!b.betrag)return toast('Bitte Betrag eingeben');
- S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen||[];d.buchungen.push(b);return d},`Buchung ${nameOf(b.mitglied)} ${b.art} ${b.betrag}`,{buchungen:[]});toast('Gebucht ✓');rerender()};
+ if(!(b.betrag>0))return toast('Bitte einen Betrag größer 0 eingeben');
+ S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen||[];d.buchungen.push(b);return d},`Buchung ${nameOf(b.mitglied)} ${b.art} ${b.betrag}`,{buchungen:[]});toast(`✓ ${BART.find(x=>x[0]===b.art)?.[1]||'Buchung'} für ${b.mitglied==='gast'?'Gäste':nameOf(b.mitglied)}: ${eur(b.betrag)}`);rerender()};
 act.bLoeschen=id=>ask('Buchung löschen?','Löschen',async()=>{S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen.filter(b=>b.id!==id);return d},'Buchung gelöscht');rerender()},true);
 /* ---------- Interne Verrechnung (wie Splitwise) ----------
    kasse.json → verrechnungen[]: {id, datum, text, zahler, betrag, mit:[ids ohne Zahler], selbst:bool, modus:'gleich'|'einzeln',

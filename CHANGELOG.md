@@ -1,5 +1,13 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.8.1 · 29.11.2026
+- **➕ Buchungsfenster in der Kasse:** aufklappbar „Buchung erfassen“ mit Zubuchung, Abbuchung, Einzahlung (Admin-Passwort, 🔒)
+  und interner Verrechnung (für alle). Vorher war das Einzelbuchungs-Formular nur bei entsperrtem Admin sichtbar.
+- **🧾 Kassenzettel wird immer mit der Essensbestellung abgeglichen:** welches Gericht auf dem Zettel zu welcher Bestellung
+  gehört, Zettelpreis gilt, Abweichungen werden rot gemeldet, Gerichte ohne Bestellung müssen zugeordnet werden.
+  Teures Essen wird je Person zusammengerechnet (z. B. Hauptgericht + Beilage über 20 € → Teil darüber zahlt die Person).
+- „Aus Bestellung übernehmen“ warnt jetzt, wenn Gerichte ohne Preis sind oder die Bestellsumme nicht zum Essen der Rechnung passt.
+
 ## 1.8.0 · 29.11.2026
 - **🔔 Mitteilungen aufgeräumt:** statt 8 Einzel-Schaltern 4 Gruppen, jede mit Liste, was drinsteckt: Termine & Erinnerungen ·
   Fahrgemeinschaften · Kasse & mein Konto · Pinnwand & Vereinsgegenstände. Alle Standard an; bisherige Einstellungen werden

@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.8.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.8.1** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -110,6 +110,11 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
   überschreibbar für Tests). Samos-Kasse: Speisen = Steuerklasse **B**, Getränke/Kegelbahn = **A**. Essen = Total − (NETTO 19 % +
   MWST 19 %), wenn MwSt zum Netto passt; sonst Summe der A-Positionen bzw. B-Positionen. Getestet mit echtem Zettel
   (Total 540,30 / Essen 167,30) inkl. schief/klein/dunkel. Foto wird nie hochgeladen.
+- **Abgleich Zettel ↔ Bestellung** (ab 1.8.1, `bestellAbgleich()`/`abgleichErgebnis()`/`abgleichHtml()`): nach dem Foto immer,
+  wenn es eine Essensbestellung gibt. Jede Bestellung sucht ihr Gericht auf dem Zettel (gleicher Preis + bester Name, sonst Name
+  ähnlich ≥ 0,45). Zettelpreis gilt; nicht gefunden → Kartenpreis + Hinweis; Zettel-Gericht ohne Bestellung → Person oder „alle
+  Esser teilen“ wählen (sonst Rückfrage). Teures Essen **je Person summiert** → `extras` mit `quelle:'abgleich'`, `ohneEssen` = wer
+  nichts hatte. Banner zeigt Abweichungen (fehlend, anderer Preis, Essens-Summe ≠ Zettel).
 - Kontostand: `startSaldo` (Excel-Stichtag 08.11.2026, positiv = offen) + Wochenbeiträge + Abende + Buchungen.
   Anzeige: grün = Guthaben, rot = zu überweisen.
 - Statistik: Pokale nach Schnitt pro Abend (mind. 2 Abende, wenn N ≥ 4); „Pudelkönig“ = **wenigste** Pudel;
@@ -258,5 +263,7 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
   Beträge, Rest = eigener Anteil. In `konto()`: Zahler −Summe der anderen (Gutschrift), andere +Anteil → Vereinskasse ±0.
   Läuft NICHT über `buchungen` (Kassenstand/Einzahlungen bleiben unberührt).
 - Erfassen jeder für sich (Admin wählt beliebigen Zahler); ändern/löschen: Ersteller, Zahler oder Admin (`vrDarf`).
+- Kasse: **ein Buchungsfenster** `buchungKarte()` (aufklappbar, für alle sichtbar) mit Art `BART`: Zubuchung (= belastung),
+  Abbuchung (= gutschrift), Einzahlung – nur Admin (🔒) – und interne Verrechnung (alle, öffnet `vrSheet`).
 - Startseite `vrHinweis()`: Verrechnungen mit mir (nicht von mir erfasst), bis der nächste Kegelabend nach dem Datum vorbei ist.
 
