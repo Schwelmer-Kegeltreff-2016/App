@@ -1,5 +1,11 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.8.3 · 29.11.2026
+- **🔒 Admin-Anmeldung überall:** Das Schloss steht immer oben in der Kopfzeile. 🔒 antippen = als Admin anmelden;
+  angemeldet erscheint eine grüne Pille „🔓 Admin“ – antippen sperrt wieder.
+- **✎ Buchungen bearbeiten:** Im Buchungsjournal (und im Kontoblatt) jeden Eintrag antippen – Buchungen lassen sich jetzt
+  ändern (Art, Mitglied, Betrag, Datum, Text) oder löschen; „geändert von … am …“ wird gespeichert und im Journal angezeigt.
+
 ## 1.8.2 · 29.11.2026
 - **📒 Buchungsjournal für Admins** (Mehr → Kasse, nur mit Admin-Passwort sichtbar): alle Buchungen und internen
   Verrechnungen aller Mitglieder, neueste zuerst, mit „eingetragen von … am …“. Filter „Von Mitgliedern“ zeigt nur, was

@@ -87,7 +87,7 @@ label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px;font-weig
 .pill.ja{background:var(--gruenbg);color:var(--gruen)}.pill.nein{background:var(--rotbg);color:var(--rot)}.pill.vl{background:var(--gelb2)}.pill.y{background:var(--gelb);color:var(--on-accent)}
 .hero .pill{background:rgba(255,255,255,.14);color:#fff}
 .av{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--dark);color:var(--avtext);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
-.av.s{width:30px;height:30px;font-size:12px}.av.bild{background-color:var(--tapbg);background-size:cover;background-position:center;color:transparent}.av.xl{width:96px;height:96px;font-size:34px}header .hav{padding:2px;display:flex}header .hav .av{width:34px;height:34px}.av.ja{box-shadow:0 0 0 3px #2e9e4d}.av.vl{box-shadow:0 0 0 3px var(--gelb3)}.av.nein{opacity:.35}
+.av.s{width:30px;height:30px;font-size:12px}header .hb.adm{opacity:.75}header .hb.adm.on{opacity:1;background:#2e9e4d;color:#fff;font-size:15px;padding:5px 10px;border-radius:999px;display:flex;align-items:center;gap:4px;font-weight:800;box-shadow:0 0 0 2px rgba(46,158,77,.35)}header .hb.adm.on span{font-size:12px;letter-spacing:.02em}.av.bild{background-color:var(--tapbg);background-size:cover;background-position:center;color:transparent}.av.xl{width:96px;height:96px;font-size:34px}header .hav{padding:2px;display:flex}header .hav .av{width:34px;height:34px}.av.ja{box-shadow:0 0 0 3px #2e9e4d}.av.vl{box-shadow:0 0 0 3px var(--gelb3)}.av.nein{opacity:.35}
 ul.l{list-style:none;margin:0;padding:0}ul.l li{padding:10px 0;border-bottom:1px solid var(--linie);display:flex;gap:10px;align-items:center}
 ul.l li:last-child{border-bottom:0}ul.l li .g{flex:1;min-width:0}
 .menu li{cursor:pointer}.menu li .ic{font-size:22px;width:38px;text-align:center}
@@ -303,8 +303,8 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.8.2';
-const APP_NEU='📒 Admins sehen in der Kasse ein Buchungsjournal: alle Buchungen und Verrechnungen mit wer/wann';
+const APP_VERSION='1.8.3';
+const APP_NEU='🔒 Admin-Anmeldung jetzt immer oben in der Kopfzeile · ✎ Buchungen im Journal bearbeiten';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -593,7 +593,7 @@ function konto(mid){
 /* ---------------- Rahmen ---------------- */
 const TABS=[['start','🏠','Start'],['termine','📅','Termine'],['abend','🎳','Abend'],['essen','🍽️','Essen'],['spiele','🎲','Spiele'],['mehr','☰','Mehr']];
 function shell(){
- $('#app').innerHTML=`<header><img src="logo.png" alt=""><div class="t"><b id="htitle">Schwelmer Kegeltreff</b><small>${esc(meName())}${Store.isDemo()?' · Demo':''}${THEMES[themeAktiv()]?.motto?` · <span class="slogan">${THEMES[themeAktiv()].motto}</span>`:''}</small></div><span id="sync" onclick="act.syncJetzt()" style="cursor:pointer"></span>${S.me&&M(S.me)?`<button class="hb hav" title="Mein Profil" aria-label="Mein Profil" onclick="gehe('profil')">${av(S.me,M(S.me).spitzname)}</button>`:''}${adminOffen()?`<button class="hb adm" title="Admin-Bereich sperren" aria-label="Admin-Bereich sperren" onclick="act.adminSperren()">🔓</button>`:''}<button class="hb" title="${stilAktiv()==='flutlicht'?'Hell':'Dunkel'} schalten" aria-label="Hell oder dunkel" onclick="act.hellDunkel()">${stilAktiv()==='flutlicht'?'☀️':'🌙'}</button><button class="hb" title="Aktualisieren" onclick="act.reload()">↻</button></header>
+ $('#app').innerHTML=`<header><img src="logo.png" alt=""><div class="t"><b id="htitle">Schwelmer Kegeltreff</b><small>${esc(meName())}${Store.isDemo()?' · Demo':''}${THEMES[themeAktiv()]?.motto?` · <span class="slogan">${THEMES[themeAktiv()].motto}</span>`:''}</small></div><span id="sync" onclick="act.syncJetzt()" style="cursor:pointer"></span>${S.me&&M(S.me)?`<button class="hb hav" title="Mein Profil" aria-label="Mein Profil" onclick="gehe('profil')">${av(S.me,M(S.me).spitzname)}</button>`:''}${S.me?(adminOffen()?`<button class="hb adm on" title="Admin angemeldet – antippen zum Sperren" aria-label="Admin angemeldet, antippen zum Sperren" onclick="act.adminSperren()">🔓<span>Admin</span></button>`:`<button class="hb adm" title="Als Admin anmelden" aria-label="Als Admin anmelden" onclick="act.adminLogin()">🔒</button>`):''}<button class="hb" title="${stilAktiv()==='flutlicht'?'Hell':'Dunkel'} schalten" aria-label="Hell oder dunkel" onclick="act.hellDunkel()">${stilAktiv()==='flutlicht'?'☀️':'🌙'}</button><button class="hb" title="Aktualisieren" onclick="act.reload()">↻</button></header>
  <div id="upd"></div><main id="main"></main>
  <nav><div class="in">${TABS.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')" aria-label="${l}"><i>${i}</i><span>${l}</span></button>`).join('')}</div></nav>`;
  syncAnzeige();updateBanner();
@@ -1204,13 +1204,13 @@ function vKasse(){
  <p class="muted small">Summe: ${eur(sum)} · <a href="#" onclick="event.preventDefault();S.tab='mehr';S.sub='kassenstand';shell();render()">Zum Kassenstand →</a><br>Start-Salden aus dem Excel-Kassenbuch (Stand ${fmtD(S.verein.startSaldoStichtag)}), seitdem automatisch: ${eur(S.verein.wochenbeitrag??5)} je Woche ohne Termin, ${eur(S.verein.pauschaleAusfall??15)} bei ausgefallenem Termin, abgerechnete Abende.</p></div>`;
  return h;
 }
-act.kontoSheet=id=>{const k=id==='gast'?gastKonto():konto(id);sheet(`<h3>Konto ${id==='gast'?'Gäste':esc(nameOf(id))}</h3><table>${k.items.map(i=>`<tr><td class="small">${fmtD(i.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})} ${esc(i.text)}${isKasse()&&i.von?` <span class="muted">· eingetragen von ${esc(nameOf(i.von))}</span>`:''}${isKasse()&&i.bid?` <button class="x" onclick="act.bLoeschen('${i.bid}')">✕</button>`:''}${i.vid?` <button class="x" style="font-size:13px" onclick="closeSheet();act.vrEdit('${i.vid}')" title="Verrechnung ansehen">✎</button>`:''}</td><td class="${i.betrag>0?'rot':'gruen'}" style="white-space:nowrap">${i.betrag>0?'+':''}${eur(i.betrag)}</td></tr>`).join('')}
+act.kontoSheet=id=>{const k=id==='gast'?gastKonto():konto(id);sheet(`<h3>Konto ${id==='gast'?'Gäste':esc(nameOf(id))}</h3><table>${k.items.map(i=>`<tr><td class="small">${fmtD(i.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})} ${esc(i.text)}${isKasse()&&i.von?` <span class="muted">· eingetragen von ${esc(nameOf(i.von))}</span>`:''}${isKasse()&&i.bid?` <button class="x" style="font-size:13px" onclick="closeSheet();act.bEdit('${i.bid}')" title="Buchung bearbeiten">✎</button>`:''}${i.vid?` <button class="x" style="font-size:13px" onclick="closeSheet();act.vrEdit('${i.vid}')" title="Verrechnung ansehen">✎</button>`:''}</td><td class="${i.betrag>0?'rot':'gruen'}" style="white-space:nowrap">${i.betrag>0?'+':''}${eur(i.betrag)}</td></tr>`).join('')}
  <tr class="sum"><td>Saldo (+ = offen)</td><td>${eur(k.saldo)}</td></tr></table><button class="btn w" style="margin-top:12px" onclick="closeSheet()">Schließen</button>`)};
 /* Ein Buchungsfenster für alles: Zubuchung / Abbuchung / Einzahlung (Admin) und interne Verrechnung (alle) */
 const BART=[['belastung','➕ Zubuchung','erhöht den offenen Betrag (z. B. nachträgliche Strafe, Korrektur)'],['gutschrift','➖ Abbuchung','verringert den offenen Betrag (Gutschrift, Korrektur)'],['einzahlung','💶 Einzahlung','Geld ist eingegangen (Überweisung, bar)'],['verrechnung','🤝 Interne Verrechnung','Ausgabe für andere aufteilen (Taxi, Geschenk …)']];
 /* Buchungsjournal (nur Admin): alle Buchungen und Verrechnungen, neueste zuerst, mit „eingetragen von … am …“.
    Neu seit dem letzten Öffnen (pro Gerät, kt_journal) wird markiert; Einträge von Nicht-Kassen-Admins hervorgehoben. */
-function journal(){const B=(S.kasse.buchungen||[]).map(b=>({typ:'b',id:b.id,datum:b.datum,ts:b.ts||b.datum,von:b.von,
+function journal(){const B=(S.kasse.buchungen||[]).map(b=>({typ:'b',id:b.id,datum:b.datum,ts:b.geaendertAm||b.ts||b.datum,von:b.geaendertVon||b.von,geaendert:!!b.geaendertVon,
   titel:`${BART.find(x=>x[0]===b.art)?.[1]||b.art} · ${b.mitglied==='gast'?'Gäste':nameOf(b.mitglied)}`,text:b.text||'',betrag:num(b.betrag)}));
  const V=(S.kasse.verrechnungen||[]).map(v=>({typ:'v',id:v.id,datum:v.datum,ts:v.geaendertAm||v.ts||v.datum,von:v.geaendertVon||v.von,geaendert:!!v.geaendertVon,
   titel:`🤝 ${v.text||'Verrechnung'}`,text:`${nameOf(v.zahler)} hat bezahlt · mit ${(v.mit||[]).map(nameOf).join(', ')}`,betrag:num(v.betrag)}));
@@ -1219,11 +1219,11 @@ function journalKarte(){const l=journal(),seit=lsGet('kt_journal')||'',f=S.jFilt
  const neu=l.filter(x=>String(x.ts)>seit).length,gef=l.filter(x=>f==='alle'||(f==='b'&&x.typ==='b')||(f==='v'&&x.typ==='v')||(f==='mitglieder'&&!adm.has(x.von)));
  const wann=ts=>{const d=new Date(ts);return isNaN(d)?fmtD(String(ts).slice(0,10)):d.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})};
  return`<div class="card"><details ${S.jOffen?'open':''} ontoggle="S.jOffen=this.open;if(this.open)setTimeout(()=>lsSet('kt_journal',new Date().toISOString()),1500)"><summary><b>📒 Buchungsjournal</b> <span class="muted small">(Admin)</span>${neu?` <span class="pill y">${neu} neu</span>`:''}</summary>
- <p class="muted small" style="margin:8px 0">Alles, was auf den Mitgliederkonten gebucht oder verrechnet wurde – mit wer es wann eingetragen hat. Korrigieren: Verrechnung antippen, Buchung mit ✕ löschen.</p>
+ <p class="muted small" style="margin:8px 0">Alles, was auf den Mitgliederkonten gebucht oder verrechnet wurde – mit wer es wann eingetragen hat. Jeden Eintrag antippen zum Ändern oder Löschen.</p>
  <div class="chips wrap">${[['alle','Alle'],['mitglieder','Von Mitgliedern'],['v','🤝 Verrechnungen'],['b','💶 Buchungen']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" onclick="S.jFilter='${k}';rerender()">${t}</button>`).join('')}</div>
- ${gef.length?`<ul class="l" style="margin-top:8px">${gef.slice(0,S.jAlle?999:15).map(x=>`<li ${x.typ==='v'?`style="cursor:pointer" onclick="act.vrEdit('${x.id}')"`:''}>${av(x.von,nameOf(x.von))}<div class="g"><b>${esc(x.titel)}</b>${String(x.ts)>seit?' <span class="pill y">neu</span>':''}${!adm.has(x.von)?' <span class="pill">Mitglied</span>':''}
+ ${gef.length?`<ul class="l" style="margin-top:8px">${gef.slice(0,S.jAlle?999:15).map(x=>`<li style="cursor:pointer" onclick="${x.typ==='v'?`act.vrEdit('${x.id}')`:`act.bEdit('${x.id}')`}">${av(x.von,nameOf(x.von))}<div class="g"><b>${esc(x.titel)}</b>${String(x.ts)>seit?' <span class="pill y">neu</span>':''}${!adm.has(x.von)?' <span class="pill">Mitglied</span>':''}
   <div class="small muted">${x.text?esc(x.text)+' · ':''}für ${fmtD(x.datum,{day:'2-digit',month:'2-digit',year:'2-digit'})}</div><div class="small muted">${x.geaendert?'geändert':'eingetragen'} von ${esc(nameOf(x.von))} · ${wann(x.ts)}</div></div>
-  <span style="white-space:nowrap;font-weight:600">${eur(x.betrag)}</span>${x.typ==='b'?`<button class="x" onclick="event.stopPropagation();act.bLoeschen('${x.id}')">✕</button>`:'<span class="muted">✎</span>'}</li>`).join('')}</ul>
+  <span style="white-space:nowrap;font-weight:600">${eur(x.betrag)}</span><span class="muted">✎</span></li>`).join('')}</ul>
   ${gef.length>15?`<button class="btn s w" style="margin-top:8px" onclick="S.jAlle=!S.jAlle;rerender()">${S.jAlle?'Weniger':'Alle '+gef.length+' anzeigen'}</button>`:''}`:'<p class="muted small">Keine Einträge.</p>'}</details></div>`}
 function buchungKarte(){const art=S.bArt||'verrechnung',adm=isKasse(),info=BART.find(x=>x[0]===art);
  return`<div class="card"><details ${S.bOffen?'open':''} ontoggle="S.bOffen=this.open"><summary><b>➕ Buchung erfassen</b></summary>
@@ -1234,10 +1234,23 @@ function buchungKarte(){const art=S.bArt||'verrechnung',adm=isKasse(),info=BART.
   <div class="f"><label>Betrag €</label><input id="b-b" inputmode="decimal" placeholder="0,00"></div></div>
   <div class="row"><div class="f" style="flex:1.4"><label>Datum</label><input id="b-d" type="date" value="${todayISO()}"></div><div class="f" style="flex:2"><label>Text</label><input id="b-t" placeholder="${art==='einzahlung'?'z. B. Überweisung November':'z. B. Korrektur Abend 28.11.'}"></div></div>
   <input type="hidden" id="b-a" value="${art}"><button class="btn p w" style="margin-top:12px" onclick="act.buchen()">${info[1]} buchen</button>
-  <p class="muted small" style="margin-bottom:0">Gebuchtes steht im Kontoblatt des Mitglieds (Name in der Liste antippen) und lässt sich dort mit ✕ wieder löschen.</p>`}</details></div>`}
+  <p class="muted small" style="margin-bottom:0">Gebuchtes steht im Kontoblatt des Mitglieds (Name in der Liste antippen) und lässt sich dort oder im Buchungsjournal mit ✎ ändern oder löschen.</p>`}</details></div>`}
 act.buchen=async()=>{const b={id:'b'+Date.now().toString(36),mitglied:$('#b-m').value,art:$('#b-a').value,betrag:r2(num($('#b-b').value)),datum:$('#b-d').value,text:$('#b-t').value.trim(),von:S.me,ts:new Date().toISOString()};
  if(!(b.betrag>0))return toast('Bitte einen Betrag größer 0 eingeben');
  S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen||[];d.buchungen.push(b);return d},`Buchung ${nameOf(b.mitglied)} ${b.art} ${b.betrag}`,{buchungen:[]});toast(`✓ ${BART.find(x=>x[0]===b.art)?.[1]||'Buchung'} für ${b.mitglied==='gast'?'Gäste':nameOf(b.mitglied)}: ${eur(b.betrag)}`);rerender()};
+/* Buchung bearbeiten (nur Admin): Art, Mitglied, Betrag, Datum, Text – merkt sich, wer geändert hat */
+act.bEdit=id=>{if(!isKasse())return mitPasswort(()=>act.bEdit(id));const b=(S.kasse.buchungen||[]).find(x=>x.id===id);if(!b)return;
+ sheet(`<h3>✎ Buchung bearbeiten</h3>
+ <div class="chips wrap">${BART.filter(x=>x[0]!=='verrechnung').map(([k,l])=>`<label class="chip" style="margin:0"><input type="radio" name="be-a" value="${k}" ${b.art===k?'checked':''} style="width:auto;min-height:0;margin-right:6px">${l}</label>`).join('')}</div>
+ <div class="row" style="margin-top:8px"><div class="f"><label>Mitglied</label><select id="be-m">${aktive().map(m=>`<option value="${m.id}" ${m.id===b.mitglied?'selected':''}>${esc(m.spitzname)}</option>`).join('')}<option value="gast" ${b.mitglied==='gast'?'selected':''}>Gäste</option>${b.mitglied!=='gast'&&!aktive().some(m=>m.id===b.mitglied)?`<option value="${esc(b.mitglied)}" selected>${esc(nameOf(b.mitglied))}</option>`:''}</select></div>
+ <div class="f"><label>Betrag €</label><input id="be-b" inputmode="decimal" value="${esc(String(b.betrag).replace('.',','))}"></div></div>
+ <div class="row"><div class="f" style="flex:1.4"><label>Datum</label><input id="be-d" type="date" value="${esc(b.datum||'')}"></div><div class="f" style="flex:2"><label>Text</label><input id="be-t" value="${esc(b.text||'')}"></div></div>
+ <p class="muted small">Eingetragen von ${esc(nameOf(b.von))}${b.ts?' am '+new Date(b.ts).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):''}${b.geaendertVon?` · zuletzt geändert von ${esc(nameOf(b.geaendertVon))}`:''}</p>
+ <div class="row" style="margin-top:10px"><button class="btn" style="color:var(--rot)" onclick="closeSheet();act.bLoeschen('${b.id}')">Löschen</button><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.bSpeichern('${b.id}')">Speichern</button></div>`)};
+act.bSpeichern=async id=>{if(!isKasse())return mitPasswort(()=>act.bEdit(id));const art=document.querySelector('input[name=be-a]:checked')?.value,betrag=r2(num($('#be-b').value)),mitglied=$('#be-m').value,datum=$('#be-d').value,text=$('#be-t').value.trim();
+ if(!(betrag>0))return toast('Bitte einen Betrag größer 0 eingeben');if(!datum)return toast('Bitte ein Datum wählen');closeSheet();
+ try{S.kasse=await save('kasse.json',d=>{const b=(d.buchungen||[]).find(x=>x.id===id);if(b)Object.assign(b,{art,betrag,mitglied,datum,text,geaendertVon:S.me,geaendertAm:new Date().toISOString()});return d},`Buchung geändert ${nameOf(mitglied)} ${art} ${betrag}`)}catch(_){return}
+ toast('✓ Buchung geändert');rerender()};
 act.bLoeschen=id=>ask('Buchung löschen?','Löschen',async()=>{S.kasse=await save('kasse.json',d=>{d.buchungen=d.buchungen.filter(b=>b.id!==id);return d},'Buchung gelöscht');rerender()},true);
 /* ---------- Interne Verrechnung (wie Splitwise) ----------
    kasse.json → verrechnungen[]: {id, datum, text, zahler, betrag, mit:[ids ohne Zahler], selbst:bool, modus:'gleich'|'einzeln',

@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.8.2** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.8.3** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -127,7 +127,8 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
   Kegeltermins (`samstagVon()`/`terminWochen()`). Nie `fmtD(id)` – immer `tDat(id)` bzw. `t.datum`.
 
 ## 5. Rollen & Admin-Bereich
-- Admin ist, wer auf dem Gerät das **Admin-Passwort** eingegeben hat (nicht über die Person). In `verein.admin`
+- Admin ist, wer auf dem Gerät das **Admin-Passwort** eingegeben hat (nicht über die Person). Kopfzeile zeigt immer das Schloss:
+  🔒 = antippen zum Anmelden (`act.adminLogin()`), grüne Pille „🔓 Admin“ = angemeldet, antippen sperrt (`act.adminSperren()`). In `verein.admin`
   liegt nur ein PBKDF2-SHA256-Prüfwert (150 000 Iterationen). Auto-Sperre nach **30 Min.** ohne Tippen (`kt_admin_bis`).
 - Erst-Einrichtung des Passworts nur für Mitglieder mit Rolle `admin` (Max, Ortelt). Vergessen → in `verein.json`
   den Abschnitt `admin` löschen und neu festlegen.
@@ -268,5 +269,7 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
 - **Buchungsjournal** `journalKarte()` (nur Admin, Kasse): alle Buchungen + Verrechnungen nach Eintragezeit (`ts`/`geaendertAm`),
   „eingetragen/geändert von … am …“, Filter Alle/Von Mitgliedern (nicht admin/kassenwart-Rolle)/Verrechnungen/Buchungen,
   „neu“ seit letztem Aufklappen (pro Gerät `kt_journal`). Kontoblatt zeigt für Admins „eingetragen von …“.
+  Jeder Eintrag antippbar: Verrechnung → `act.vrEdit`, Buchung → `act.bEdit`/`act.bSpeichern` (Art, Mitglied, Betrag, Datum,
+  Text; setzt `geaendertVon/geaendertAm`, Löschen im selben Fenster).
 - Startseite `vrHinweis()`: Verrechnungen mit mir (nicht von mir erfasst), bis der nächste Kegelabend nach dem Datum vorbei ist.
 
