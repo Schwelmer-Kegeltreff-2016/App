@@ -303,8 +303,8 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.7.0';
-const APP_NEU='🤝 Interne Verrechnung: Ausgaben (z. B. Taxi) über die Kegelkonten aufteilen – Mehr → Kasse';
+const APP_VERSION='1.8.0';
+const APP_NEU='🔔 Mitteilungen aufgeräumt: 4 Schalter statt 8 – neu: Kasse & mein Konto (Verrechnungen, Buchungen)';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2086,18 +2086,19 @@ const STIL_PV={auto:['background:linear-gradient(90deg,#F3F4F6 50%,#0E0F12 50%)'
 /* ---------------- MITTEILUNGEN (Push) ----------------
    Abo pro Gerät in push.json (privat), Versand übernimmt der GitHub-Ablauf in App-Daten (mitteilungen/senden.cjs). */
 const VAPID_PUB='BN00qq-k0jGVypudHpvPojBEfANo8w4sv3A1TmKfSo5lhS4ZfC7Qeer9Epz7YFW0JnpN7_-AMjXImMMGZKNiEH8';
-const MITT=[['abstimmen','⏰','Noch nicht abgestimmt','3 Tage vor dem Termin, falls du noch nicht geantwortet hast',true],
- ['fahrt','🚗','Fahrgemeinschaft','Jemand nimmt dich mit, steigt bei dir ein oder sucht eine Mitfahrt',true],
- ['pinnwand','📌','Neuer Pinnwand-Eintrag','',true],
- ['termine','📅','Termine','Neuer Termin, Ausfall, Uhrzeit geändert',true],
- ['kegeltag','🎳','Erinnerung am Kegeltag','morgens, wenn du dabei bist',false],
- ['verleih','📦','Verleih','Erinnerung ans Zurückbringen',true],
- ['abrechnung','💶','Abend abgerechnet','dein Anteil nach dem Abschließen',false]];
+/* Mitteilungs-Gruppen: ein Schalter je Gruppe, dahinter mehrere Nachrichten. Gespeichert als prefs[who]['g_'+gruppe].
+   Alte Einzel-Einstellungen (vor 1.8) werden übernommen: Gruppe an, wenn mindestens ein altes Thema an war.
+   Der Versand (App-Daten/mitteilungen/senden.cjs → gruppeAn) rechnet genauso. */
+const MITT=[['termine','📅','Termine & Erinnerungen',['Neuer Termin, Absage, Verschiebung oder neue Uhrzeit','Erinnerung, wenn du noch nicht abgestimmt hast','Am Kegeltag morgens, wenn du dabei bist'],['termine','abstimmen','kegeltag']],
+ ['fahrt','🚗','Fahrgemeinschaften',['Jemand nimmt dich mit oder steigt bei dir ein','Dein Fahrer fällt weg','Jemand sucht eine Mitfahrt und du hast Platz'],['fahrt']],
+ ['kasse','💶','Kasse & mein Konto',['Abend abgerechnet – dein Anteil','Interne Verrechnung mit dir (neu, geändert, gelöscht)','Einzahlung, Belastung oder Gutschrift vom Kassenwart'],['abrechnung','verrechnung']],
+ ['pinnwand','📌','Pinnwand & Vereinsgegenstände',['Neuer Eintrag auf der Pinnwand','Erinnerung ans Zurückbringen von Geliehenem'],['pinnwand','verleih']]];
+const MITT_ALT={abstimmen:true,fahrt:true,pinnwand:true,termine:true,kegeltag:false,verleih:true,abrechnung:false,verrechnung:true};
 const pushKann=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const istApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const pushKey=ep=>{let h=5381;for(let i=0;i<ep.length;i++)h=(h*33^ep.charCodeAt(i))>>>0;return'g'+h.toString(36)+ep.length.toString(36)};
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-const pushPrefs=()=>{const p=S.push?.prefs?.[S.me]||{};return Object.fromEntries(MITT.map(([k,,,,d])=>[k,p[k]??d]))};
+const pushPrefs=()=>{const p=S.push?.prefs?.[S.me]||{};return Object.fromEntries(MITT.map(([k,,,,alt])=>[k,p['g_'+k]!=null?p['g_'+k]!==false:!alt.some(x=>p[x]!=null)||alt.some(x=>(p[x]??MITT_ALT[x])!==false)]))};
 async function pushAbo(){if(!pushKann()||!navigator.serviceWorker.controller&&!(await navigator.serviceWorker.getRegistration()))return null;const r=await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
 /* Stand prüfen (Profil & Start): Abo vorhanden? In push.json unter der richtigen Person? */
 async function pushPruefen(){if(S.pushPr)return;S.pushPr=true;
@@ -2116,7 +2117,7 @@ function mitteilungenKarte(){if(S.pushSt===undefined)afterHooks.push(pushPruefen
  return`<div class="card" id="mitt"><h3>🔔 Mitteilungen</h3>
  ${st===undefined?'<p class="muted small">Prüfe …</p>':hinweis?`<p class="small" style="margin-top:0">${hinweis}</p>`:an?`<p class="small" style="margin-top:0">✓ Auf diesem ${geraetName()} aktiv. Wähle, worüber du informiert werden willst:</p>`
   :`<p class="small" style="margin-top:0">Lass dich z. B. erinnern, wenn du noch nicht abgestimmt hast, oder wenn dich jemand im Auto mitnimmt. Du entscheidest unten, welche.</p><button class="btn p w" onclick="act.pushAn()">🔔 Mitteilungen erlauben</button>`}
- ${an||st==='aus'?`<ul class="l" style="margin-top:8px">${MITT.map(([k,i,l,d])=>`<li style="cursor:pointer" onclick="act.pushPref('${k}')"><span class="ic">${i}</span><div class="g"><b>${l}</b>${d?`<div class="muted small">${d}</div>`:''}</div><span class="schalter ${p[k]?'on':''}" role="switch" aria-checked="${p[k]}"></span></li>`).join('')}</ul>`:''}
+ ${an||st==='aus'?`<ul class="l" style="margin-top:8px">${MITT.map(([k,i,l,d])=>`<li style="cursor:pointer;align-items:flex-start" onclick="act.pushPref('${k}')"><span class="ic">${i}</span><div class="g"><b>${l}</b><div class="muted small">${d.map(x=>'· '+x).join('<br>')}</div></div><span class="schalter ${p[k]?'on':''}" role="switch" aria-checked="${p[k]}"></span></li>`).join('')}</ul>`:''}
  ${an?`<div class="row wrap" style="margin-top:10px"><button class="btn f" onclick="act.pushTest()">📨 Test-Mitteilung an mich</button><button class="btn f" onclick="act.pushAus()">Auf diesem Gerät aus</button></div>
   <p class="muted small" style="margin-bottom:0">Ton, Banner und die Zahl am App-Symbol stellst du in den Handy-Einstellungen ein. Eigene Aktionen lösen bei dir keine Mitteilung aus.</p>`:''}</div>`}
 act.pushAn=async()=>{if(!pushKann())return toast('Mitteilungen gehen auf diesem Gerät nicht');
@@ -2125,12 +2126,12 @@ act.pushAn=async()=>{if(!pushKann())return toast('Mitteilungen gehen auf diesem 
  try{const r=await navigator.serviceWorker.ready;let sub=await r.pushManager.getSubscription();if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
   const k=pushKey(sub.endpoint);lsSet('kt_push_k',k);
   enqueue('push.json',{t:'pushSet',k,who:S.me,sub:sub.toJSON(),ua:geraetName(),ts:new Date().toISOString()},'Mitteilungen eingeschaltet ('+geraetName()+')',500);
-  if(!S.push?.prefs?.[S.me])enqueue('push.json',{t:'pushPrefs',who:S.me,p:pushPrefs()},'Mitteilungs-Auswahl',500);
+  if(!S.push?.prefs?.[S.me])enqueue('push.json',{t:'pushPrefs',who:S.me,p:Object.fromEntries(Object.entries(pushPrefs()).map(([k,v])=>['g_'+k,v]))},'Mitteilungs-Auswahl',500);
   S.pushSt='an';rerender();toast('🔔 Mitteilungen sind an');}
  catch(e){toast('⚠ Mitteilungen konnten nicht eingeschaltet werden: '+(e.message||e),6000)}};
 act.pushAus=async()=>{try{const sub=await pushAbo();if(sub){const k=pushKey(sub.endpoint);await sub.unsubscribe().catch(()=>{});enqueue('push.json',{t:'pushDel',k},'Mitteilungen ausgeschaltet ('+geraetName()+')',500)}}catch(_){}
  lsDel('kt_push_k');S.pushSt='aus';rerender();toast('Mitteilungen auf diesem Gerät aus')};
-act.pushPref=k=>{const p=pushPrefs();enqueue('push.json',{t:'pushPrefs',who:S.me,p:{[k]:!p[k]}},`Mitteilung „${MITT.find(x=>x[0]===k)[2]}“ ${p[k]?'aus':'an'}`,2500);rerender();vib()};
+act.pushPref=k=>{const p=pushPrefs();enqueue('push.json',{t:'pushPrefs',who:S.me,p:{['g_'+k]:!p[k]}},`Mitteilung „${MITT.find(x=>x[0]===k)[2]}“ ${p[k]?'aus':'an'}`,2500);rerender();vib()};
 act.pushTest=async()=>{const k=lsGet('kt_push_k');enqueue('push.json',{t:'pushTest',who:S.me,k,ts:new Date().toISOString()},'Test-Mitteilung angefordert',300);
  try{const r=await navigator.serviceWorker.ready;await r.showNotification('🎳 So sieht eine Mitteilung aus',{body:'Diese kommt direkt vom Handy. In 1–2 Minuten folgt die echte Test-Mitteilung über den Versand.',icon:'icon-192.png',tag:'kt-vorschau'})}catch(_){}
  toast('📨 Test angefordert – die echte Mitteilung kommt in 1–2 Minuten',5000)};

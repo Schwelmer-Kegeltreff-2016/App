@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.7.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.8.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -197,7 +197,6 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
 
 ## 11. Offene Punkte / Ideen
 - Vollständige 2025-Excel (Pudel Aug–Dez fehlen im Detail).
-- **Mitteilung bei Verrechnung** (Thema `verrechnung`): App-Seite fehlt noch in `MITT`, Versand braucht Anpassung von `mitteilungen/senden.cjs` + Workflow-Pfad `data/kasse.json`.
 - Laptop/Tablet-Ansicht: Seitenmenü und mehrspaltige Seiten (bisher eine Spalte in der Mitte).
 - Token-Ablaufdatum im Blick behalten; monatliche ZIP-Sicherung von `App-Daten` empfohlen.
 
@@ -208,8 +207,10 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
 - Adresse (aus `kontakte.json`) sieht ein Fahrer nur, wenn der Mitfahrer `abholen` gewählt hat und in seinem Auto sitzt.
 
 ## 13. Mitteilungen (Push)
-- App: Abschnitt `MITTEILUNGEN` in `index.html`. `MITT` = Themen mit Voreinstellung (abstimmen, fahrt, pinnwand, termine,
-  verleih an; kegeltag, abrechnung aus). Profil-Karte `mitteilungenKarte()`, `act.pushAn/pushAus/pushPref/pushTest`,
+- App: Abschnitt `MITTEILUNGEN` in `index.html`. Seit 1.8 **vier Gruppen** (`MITT`, alle Standard an), gespeichert als
+  `prefs[who]['g_'+gruppe]`: **termine** (termine, abstimmen, kegeltag) · **fahrt** · **kasse** (abrechnung, verrechnung, buchung)
+  · **pinnwand** (pinnwand, verleih). Alte Einzel-Einstellungen werden übernommen (Gruppe an, wenn mind. ein altes Thema an war –
+  `pushPrefs()` in der App und `gruppeAn()` in `senden.cjs` rechnen identisch, `MITT_ALT`/`ALT_STANDARD`). Profil-Karte `mitteilungenKarte()`, `act.pushAn/pushAus/pushPref/pushTest`,
   `pushPruefen()` (beim Start, ordnet das Gerät der aktuellen Person zu, meldet verlorene Abos still neu an).
   Antippen → `?go=<reiter|unterseite>` → `gehe()`; läuft die App schon, schickt der SW `postMessage({go})`.
 - **VAPID:** öffentlicher Schlüssel steht in `index.html` (`VAPID_PUB`) und in `senden.cjs`:
@@ -217,10 +218,12 @@ abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt di
   Der private Schlüssel liegt **nur** als GitHub-Secret `VAPID_PRIVATE` in App-Daten (nie in ein Repo/Dokument!).
   Neues Schlüsselpaar ⇒ alle müssen Mitteilungen neu erlauben.
 - **Versand** (Repo App-Daten): `mitteilungen/senden.cjs` + `.github/workflows/mitteilungen.yml`.
-  Auslöser: Push auf `data/termine.json|bemerkungen.json|push.json` (vergleicht `github.event.before` mit neu) und
+  Auslöser: Push auf `data/termine.json|bemerkungen.json|push.json|kasse.json` (vergleicht `github.event.before` mit neu) und
   zeitgesteuert `17 6,16 * * *` UTC (Erinnerungen: abstimmen 1–3 Tage vorher einmalig, Kegeltag morgens, Verleih
   morgen/heute/überfällig alle 3 Tage). Akteur = Spitzname vor „:“ in der Commit-Nachricht bzw. `von` im Eintrag →
   bekommt keine eigene Mitteilung. 404/410 vom Push-Dienst ⇒ Gerät aus `push.json` entfernt.
+- Kasse (`kasse()` in `senden.cjs`): Verrechnung neu/geändert/gelöscht → Zahler + `mit` (alt ∪ neu), `anteile()` = Kopie von
+  `vrAnteile()`; neue Buchung → das Mitglied. Akteur = `von`/`geaendertVon`, beim Löschen aus der Commit-Nachricht.
 - Testen: `DRY_RUN=1 DATA_DIR=… BEFORE_DIR=… EVENT=push|schedule HEUTE=JJJJ-MM-TT STUNDE=8 node mitteilungen/senden.cjs`.
 - iPhone: nur als Home-Bildschirm-App (iOS ≥ 16.4); Erlaubnis nur nach Tippen. Android: Badge meist nur Punkt.
 

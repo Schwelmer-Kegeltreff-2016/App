@@ -1,5 +1,17 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.8.0 · 29.11.2026
+- **🔔 Mitteilungen aufgeräumt:** statt 8 Einzel-Schaltern 4 Gruppen, jede mit Liste, was drinsteckt: Termine & Erinnerungen ·
+  Fahrgemeinschaften · Kasse & mein Konto · Pinnwand & Vereinsgegenstände. Alle Standard an; bisherige Einstellungen werden
+  übernommen (Gruppe an, wenn vorher mindestens ein Thema daraus an war).
+- **Versand (App-Daten, `mitteilungen/senden.cjs` + Workflow):** neu „Kasse & mein Konto“ – interne Verrechnung neu/geändert/
+  gelöscht (an Zahler und Beteiligte, nicht an den, der es eingetragen hat) und neue Buchungen des Kassenwarts aufs eigene Konto.
+  Der Ablauf startet jetzt auch bei Änderungen an `data/kasse.json`.
+
+## 1.7.1 · 29.11.2026
+- Profil → Mitteilungen: neuer Schalter „🤝 Interne Verrechnung“ (Standard an). Der Versand dazu folgt mit dem angepassten
+  Versandskript in App-Daten.
+
 ## 1.7.0 · 29.11.2026
 - **🤝 Interne Verrechnung** (Mehr → Kasse, für alle): Ausgabe erfassen (Wofür, Gesamtbetrag, Datum), Personen antippen,
   gleich aufteilen (optional mit eigenem Anteil) oder Beträge einzeln. Zahler bekommt die Anteile gutgeschrieben, die
