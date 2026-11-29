@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1D1D1B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -64,6 +64,7 @@ h2{font-size:22px;margin:0 0 2px;line-height:1.2}h3{font-size:16px;margin:0 0 10
 .btn.s{min-height:36px;padding:7px 12px;font-size:14px;border-radius:11px}
 .btn:disabled{opacity:.4}
 .x{border:0;background:none;color:var(--rot);padding:6px 8px;font-size:16px;cursor:pointer}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--linie);border-radius:12px;background:var(--input);color:var(--ink);min-height:46px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gelb3);border-color:transparent}
 label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px;font-weight:600}
@@ -303,8 +304,11 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.8.3';
-const APP_NEU='🔒 Admin-Anmeldung jetzt immer oben in der Kopfzeile · ✎ Buchungen im Journal bearbeiten';
+const APP_VERSION='1.8.4';
+/* Kein Zoomen in der App: Doppeltippen (CSS touch-action), Zwei-Finger-Zoom auf dem iPhone (gesture*), Zoom beim Antippen von Feldern (maximum-scale) */
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
+const APP_NEU='🔍 Kein versehentliches Zoomen mehr (Doppeltippen, zwei Finger)';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,5 +1,11 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.8.4 · 29.11.2026
+- **🔍 Kein Zoomen mehr:** Doppeltippen und Zwei-Finger-Zoom vergrößern die App nicht mehr, auch nicht beim Antippen von Eingabefeldern auf dem iPhone.
+- Neue Testseite `minispiel-test.html` für das neue Wisch-Minispiel (eigenständig, speichert nichts, ändert die App nicht):
+  echte Kegel-Physik, Wischen mit Richtung/Wucht/Drall, zwei Stufen **😎 Locker** und **🎳 Echtes Kegelkönnen**
+  (abgestimmt auf die Vereinsstatistik 2018–2026), dumpfe Holz-Töne, abschaltbar.
+
 ## 1.8.3 · 29.11.2026
 - **🔒 Admin-Anmeldung überall:** Das Schloss steht immer oben in der Kopfzeile. 🔒 antippen = als Admin anmelden;
   angemeldet erscheint eine grüne Pille „🔓 Admin“ – antippen sperrt wieder.

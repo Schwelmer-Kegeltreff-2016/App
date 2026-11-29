@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Minispiel-Test · Schwelmer Kegeltreff</title>
+<style>
+:root{--gelb:#FFD400}
+html,body{margin:0;height:100%;background:#0b0c10;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+#mini{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mini canvas{position:absolute;inset:0;display:block}
+.top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;pointer-events:none}
+.top b{flex:1;font-size:17px}.top button{pointer-events:auto}
+.knopf{border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;border-radius:99px;padding:10px 14px;min-height:44px;min-width:44px;font-size:15px;cursor:pointer}
+.stufe{position:absolute;left:0;right:0;top:calc(64px + env(safe-area-inset-top));display:flex;justify-content:center}
+.stufe div{display:flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px;gap:2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stufe button{border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:700;border-radius:99px;padding:9px 14px;min-height:40px;cursor:pointer;opacity:.75}
+.stufe button.an{background:var(--gelb);color:#111;opacity:1}.stufe[hidden]{display:none}
+.bil{text-shadow:0 1px 3px #000;position:absolute;left:14px;right:14px;text-align:center;top:calc(114px + env(safe-area-inset-top));font-size:12.5px;opacity:.75}
+.hint{text-shadow:0 1px 3px #000,0 0 8px #000;font-weight:600;position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:14px;opacity:.85;pointer-events:none;padding:0 20px}
+.erg{position:absolute;left:0;right:0;margin:0 auto;top:30%;width:min(88vw,360px);background:rgba(20,22,28,.94);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:rein .35s ease-out both}
+.erg[hidden]{display:none}.erg .i{font-size:46px;line-height:1}.erg b{font-size:28px}.erg span{font-size:15px;opacity:.9}
+.erg.gut{box-shadow:0 0 0 3px var(--gelb),0 20px 60px rgba(0,0,0,.5)}.erg.gut b{color:var(--gelb)}.erg.schlecht b{color:#ff8a80}
+.erg .los{margin-top:10px;border:0;border-radius:14px;background:var(--gelb);color:#111;font-weight:800;font-size:17px;min-height:50px;cursor:pointer}
+@keyframes rein{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="mini">
+ <div class="top"><b>🎳 Ein Wurf</b><button class="knopf" id="ton" aria-label="Töne an/aus">🔊</button></div>
+ <div class="stufe" id="stufe"><div><button data-s="locker">😎 Locker</button><button data-s="echt">🎳 Echtes Kegelkönnen</button></div></div>
+ <div class="bil" id="bil">Testseite – nichts wird gespeichert</div>
+ <div class="hint" id="hint">Kugel greifen und nach oben wischen · Bogen wischen = Drall · Antippen = gerader Wurf</div>
+ <div class="erg" id="erg" hidden></div>
+</div>
+<script>
+/* Kegel-Physik (Draufsicht, Einheiten ≈ Bahnbreite 1). Ohne DOM, damit sie auch in node getestet werden kann. */
+const KP={HW:.5,G:.13,L:4.3,PY:3.1,S:.165,PR:.05,BR:.085,FALL:.36};
+/* Schwierigkeitsgrade: streu = Zitterhand (Abweichung beim Abwurf), drift = Unruhe der Bahn, kette = Chance, dass ein fallender
+   Kegel den nächsten mitnimmt, koenig = dasselbe für den König (Mitte), reich = Reichweite eines fallenden Kegels */
+const KSTUFE={locker:{name:'Locker',streu:0,drift:0,kette:.85,koenig:.8,reich:.36,masse:5,fest:.05,streif:0,kegel:0},
+ echt:{name:'Echtes Kegelkönnen',streu:.11,drift:.1,kette:.6,koenig:.1,reich:.3,masse:2.5,fest:.55,streif:1.5,kegel:.3}};
+function kpNeu(cfg){cfg=cfg||KSTUFE.locker;const pins=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)pins.push({x:(c-r)*KP.S,y:KP.PY+(c+r)*KP.S,vx:0,vy:0,down:false,fall:0,dir:0,kopf:-1,weg:false,koenig:r===1&&c===1});
+ return{pins,ball:null,t:0,fertig:false,cfg}}
+function kpWurf(st,w,rnd){rnd=rnd||Math.random;const c=st.cfg,z=()=>(rnd()+rnd()+rnd()-1.5)*1.4;st.ball={x:w.x,y:.25,vx:w.vx+z()*c.streu,vy:w.vy*(1+z()*c.streu*.6),dr:z()*c.drift,spin:w.spin||0,rinne:0,hit:false,aktiv:true,rot:0};st.t=0}
+function kpUm(st,p,vx,vy,ev){if(p.down)return;p.down=true;p.kopf=.11;const v=Math.hypot(vx,vy)||1;p.dir=Math.atan2(vy/v,vx/v);ev&&ev('fall',Math.min(1,v/2))}
+function kpSchritt(st,dt,rnd,ev){const b=st.ball,P=st.pins,K=KP;st.t+=dt;
+ if(b&&b.aktiv){
+  if(!b.rinne){b.vx+=(b.spin+b.dr)*dt*(b.y<K.PY?1:.3);b.x+=b.vx*dt}
+  if(b.hit&&b.vy<.7)b.vy=.7;b.y+=b.vy*dt;b.vy*=1-.05*dt;b.rot+=b.vy*dt/K.BR;
+  if(!b.rinne&&Math.abs(b.x)>K.HW-K.BR*.2){b.rinne=Math.sign(b.x);b.x=b.rinne*(K.HW+K.G/2);b.vx=0;ev&&ev('rinne',b.hit?0:1)}
+  if(b.y>K.L+.3||b.vy<.05)b.aktiv=false;
+  if(!b.rinne)for(const p of P){if(p.weg)continue;const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy),m=K.BR+K.PR;if(d>=m||d===0)continue;
+   const nx=dx/d,ny=dy/d,vr=(b.vx-p.vx)*nx+(b.vy-p.vy)*ny;
+   if(vr>0){const M=st.cfg.masse,j=(1.55*vr)/(1/M+1);b.vx-=j/M*nx;b.vy-=j/M*ny;b.hit=true;ev&&ev('kugel',Math.min(1,j/2.5));
+    if(p.koenig&&!p.down&&j<st.cfg.streif){p.wack=1}else{const a=(rnd()-.5)*.35,c=Math.cos(a),s=Math.sin(a),ix=j*nx,iy=j*ny;p.vx+=ix*c-iy*s;p.vy+=ix*s+iy*c;kpUm(st,p,p.vx,p.vy)}}
+   p.x=b.x+nx*m;p.y=b.y+ny*m}}
+ for(const p of P){if(p.weg)continue;if(p.wack)p.wack=Math.max(0,p.wack-dt*1.6);
+  if(p.down){p.fall=Math.min(1,p.fall+dt*5.5);
+   if(p.kopf>0&&(p.kopf-=dt)<=0){const dx=Math.cos(p.dir),dy=Math.sin(p.dir),sp=Math.hypot(p.vx,p.vy);
+    for(const q of P){if(q===p||q.down||q.weg)continue;const rx=q.x-p.x,ry=q.y-p.y,s=rx*dx+ry*dy,o=Math.abs(rx*dy-ry*dx);
+     if(s>.04&&s<st.cfg.reich&&o<(q.koenig?K.PR*1.9:K.PR*1.9+s*st.cfg.kegel)&&rnd()<(q.koenig?st.cfg.koenig:st.cfg.kette)){const a=(rnd()-.5)*.6,v=.5+sp*.45;q.vx=v*Math.cos(p.dir+a);q.vy=v*Math.sin(p.dir+a);kpUm(st,q,q.vx,q.vy,ev)}}}}
+  const sp=Math.hypot(p.vx,p.vy);if(sp>0){const n=Math.max(0,sp-2.6*dt)/sp;p.vx*=n;p.vy*=n;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  const wa=K.HW+K.G-K.PR;if(Math.abs(p.x)>wa){p.x=Math.sign(p.x)*wa;p.vx*=-.45;ev&&ev('bande',Math.min(1,sp/2))}
+  if(p.y>K.L||p.y<K.PY-1.2)p.weg=true}
+ for(let i=0;i<P.length;i++)for(let k=i+1;k<P.length;k++){const p=P[i],q=P[k];if(p.weg||q.weg)continue;if(!p.down&&!q.down)continue;
+  const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),m=K.PR*2;if(d>=m||d===0)continue;const nx=dx/d,ny=dy/d,vr=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny;
+  if(vr>0){const j=1.5*vr/2;p.vx-=j*nx;p.vy-=j*ny;q.vx+=j*nx;q.vy+=j*ny;ev&&ev('hit',Math.min(1,j/1.5));const f=st.cfg.fest;if(j>(p.koenig?f:.05))kpUm(st,p,p.vx,p.vy,ev);if(j>(q.koenig?f:.05))kpUm(st,q,q.vx,q.vy,ev)}
+  const o=(m-d)/2;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o}
+ const ruhe=P.every(p=>p.weg||(Math.hypot(p.vx,p.vy)<.03&&(!p.down||(p.fall>=1&&p.kopf<=0))));
+ if(b&&!b.aktiv&&ruhe&&!st.fertig){st.fertig=true}
+ if(st.t>9)st.fertig=true;return st.fertig}
+function kpErgebnis(st){const n=st.pins.filter(p=>p.down||p.weg).length,k=st.pins.find(p=>p.koenig);
+ if(st.ball.rinne&&!st.ball.hit)return{typ:'pudel',holz:0};if(n===9)return{typ:'neun',holz:9};if(n===8&&!k.down&&!k.weg)return{typ:'kranz',holz:8};return{typ:'holz',holz:n}}
+/* Darstellung, Wischsteuerung und Töne. kegelSpiel(box,{onErgebnis(erg),ende}) – box ist ein leeres, bildschirmfüllendes Element. */
+const KT={ctx:null,noise:null,roll:null,rollG:null,an(){try{return localStorage.getItem('kt_mini_ton')!=='0'}catch(e){return true}},
+ start(){if(!this.an())return;try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();const n=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n;const k=this.ctx.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;k.connect(this.ctx.destination);this.out=k}
+  if(this.ctx.state!=='running')this.ctx.resume()}catch(e){this.ctx=null}},
+ ok(){return this.ctx&&this.an()},
+ rollen(v){if(!this.ok())return;const c=this.ctx;if(!this.roll){const s=c.createBufferSource();s.buffer=this.noise;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=170;const g=c.createGain();g.gain.value=0;s.connect(f).connect(g).connect(this.out);s.start();this.roll=s;this.rollG=g}
+  this.rollG.gain.setTargetAtTime(v*.7,c.currentTime,.05)},
+ stop(){if(this.roll){try{this.roll.stop()}catch(e){}this.roll=null}},
+ last:0,
+ /* Holzklang: tiefer, schnell fallender Ton (Körper) + kurzer Holz-Anschlag + gedämpftes Rauschen. art: kugel | kegel | fall | bande */
+ holz(v,art){if(!this.ok()||v<.04)return;const c=this.ctx,t=c.currentTime;if(t-this.last<.022&&art!=='kugel')return;this.last=t;
+  const A={kugel:[150,72,.16,.95,480,.22,900,.35],kegel:[250,160,.09,.55,640,.2,1500,.25],fall:[115,68,.11,.4,0,0,600,.22],bande:[95,60,.13,.45,0,0,700,.2]}[art]||[200,120,.1,.5,0,0,1000,.2];
+  const m=Math.min(1,v),p=1+(Math.random()-.5)*.16,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(A[0]*p,t);o.frequency.exponentialRampToValueAtTime(A[1]*p,t+A[2]);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(A[3]*m,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+A[2]);o.connect(g).connect(this.out);o.start(t);o.stop(t+A[2]+.02);
+  if(A[4]){const k=c.createOscillator(),kg=c.createGain();k.type='triangle';k.frequency.setValueAtTime(A[4]*p,t);k.frequency.exponentialRampToValueAtTime(A[4]*p*.7,t+.045);
+   kg.gain.setValueAtTime(A[5]*m,t);kg.gain.exponentialRampToValueAtTime(.0001,t+.045);k.connect(kg).connect(this.out);k.start(t);k.stop(t+.05)}
+  const n=c.createBufferSource();n.buffer=this.noise;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=A[6];const ng=c.createGain();
+  ng.gain.setValueAtTime(A[7]*m,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.035);n.connect(f).connect(ng).connect(this.out);n.start(t,Math.random()*.5,.05)},
+ ton(f,d,typ,v,t0){const c=this.ctx,t=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=typ||'triangle';o.frequency.setValueAtTime(f[0],t);if(f[1])o.frequency.exponentialRampToValueAtTime(f[1],t+d);
+  g.gain.setValueAtTime(v||.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.out);o.start(t);o.stop(t+d+.02)},
+ rinne(){if(this.ok())this.ton([140,55],.35,'sine',.5)},
+ jubel(){if(this.ok())[523,659,784,1047].forEach((f,i)=>this.ton([f],.22,'triangle',.22,i*.1))},
+ pudel(){if(this.ok()){this.ton([330,300],.3,'sawtooth',.08);this.ton([280,190],.55,'sawtooth',.08,.32)}}};
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+function kegelSpiel(box,opt){
+ const cv=document.createElement('canvas');box.prepend(cv);const ctx=cv.getContext('2d');
+ const akz=(getComputedStyle(document.documentElement).getPropertyValue('--gelb')||'').trim()||'#FFD400';
+ const reduziert=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let W,H,dpr,Wl,base,hor;const groesse=()=>{dpr=Math.min(2,devicePixelRatio||1);W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  Wl=Math.min(W*.92,H*.5);base=H*.9;hor=H*.12};groesse();addEventListener('resize',groesse);
+ const K=KP,D0=1.5;const cfg=()=>KSTUFE[opt.stufe&&opt.stufe()]||KSTUFE.locker;let st=kpNeu(cfg()),camY=0,phase='warten',bx=0,zeit=0,lupe=0,konf=[],raf,last=performance.now(),meldung='',meldT=0;
+ const P=(x,y,z)=>{const s=D0/Math.max(.05,y-camY+D0);return{X:W/2+x*Wl*s,Y:hor+(base-hor)*s-(z||0)*Wl*s,s}};
+ const quad=(x1,x2,y1,y2,f)=>{const a=P(x1,y1),b=P(x2,y1),c=P(x2,y2),d=P(x1,y2);ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(a.X,a.Y);ctx.lineTo(b.X,b.Y);ctx.lineTo(c.X,c.Y);ctx.lineTo(d.X,d.Y);ctx.fill()};
+ function bahn(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07080b');g.addColorStop(1,'#1a1d24');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const y1=camY-.4,y2=K.L+.35,R=K.HW+K.G;
+  const w=P(0,K.L+.35),wl=P(-R-.1,K.L+.35),wr=P(R+.1,K.L+.35);const hw=1.1*Wl*w.s;ctx.fillStyle='#111317';ctx.fillRect(wl.X,w.Y-hw,wr.X-wl.X,hw);
+  ctx.fillStyle=akz;ctx.fillRect(wl.X,w.Y-hw*.62,wr.X-wl.X,Math.max(2,hw*.05));
+  ctx.font=`800 ${Math.max(9,hw*.22)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle=akz;ctx.globalAlpha=.9;ctx.fillText('GUT HOLZ',W/2,w.Y-hw*.25);ctx.globalAlpha=1;
+  quad(-R-.1,R+.1,K.L,y2,'#0c0d10');
+  quad(-R-.1,-R,y1,K.L,'#1b1b1f');quad(R,R+.1,y1,K.L,'#1b1b1f');
+  quad(-R,-K.HW,y1,K.L+.35,'#2a2c33');quad(K.HW,R,y1,K.L+.35,'#2a2c33');
+  const a=P(-K.HW,y1),b=P(-K.HW,K.L),lg=ctx.createLinearGradient(0,a.Y,0,b.Y);lg.addColorStop(0,'#d9c6a1');lg.addColorStop(1,'#a8926a');quad(-K.HW,K.HW,y1,K.L,lg);
+  ctx.strokeStyle='rgba(90,60,30,.18)';ctx.lineWidth=1;for(let x=-.4;x<.41;x+=.1){const p=P(x,y1),q=P(x,K.L);ctx.beginPath();ctx.moveTo(p.X,p.Y);ctx.lineTo(q.X,q.Y);ctx.stroke()}
+  if(camY<.2){const fl=P(-K.HW,.05),fr=P(K.HW,.05);ctx.fillStyle=akz;ctx.globalAlpha=.85;ctx.fillRect(fl.X,fl.Y-1,fr.X-fl.X,Math.max(2,3*fl.s));ctx.globalAlpha=1}
+  if(camY<1.3)for(const x of[-.3,-.15,0,.15,.3]){const p=P(x,1.5),q=P(x,1.62),r=P(x-.035,1.5),t=P(x+.035,1.5);ctx.fillStyle=akz;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(q.X,q.Y);ctx.lineTo(r.X,r.Y);ctx.lineTo(t.X,t.Y);ctx.fill();ctx.globalAlpha=1}
+  ctx.fillStyle='rgba(60,40,20,.35)';kpNeu().pins.forEach(p=>{const q=P(p.x,p.y);ctx.beginPath();ctx.ellipse(q.X,q.Y,K.PR*Wl*q.s,K.PR*Wl*q.s*.4,0,0,7);ctx.fill()})}
+ function kegel(p){const q=P(p.x,p.y),h=.34*Wl*q.s;
+  let vx=0,vy=-h;if(p.down){const e=P(p.x+Math.cos(p.dir)*K.FALL,p.y+Math.sin(p.dir)*K.FALL,.03),lx=e.X-q.X,ly=e.Y-q.Y,f=p.fall*p.fall;vx=lx*f;vy=-h*(1-f)+ly*f}
+  const len=Math.hypot(vx,vy)||1,ang=Math.atan2(vx,-vy)+(p.wack?Math.sin(performance.now()/38)*p.wack*.22:0),sc=len/(.95*h)||1;
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(q.X+vx*.35,q.Y+vy*.1+2,h*.16+Math.abs(vx)*.4,h*.06+Math.abs(vy)*.05*(p.down?1:0),0,0,7);ctx.fill();
+  ctx.save();ctx.translate(q.X,q.Y);ctx.rotate(ang);ctx.scale(1,sc);const s=h;
+  ctx.beginPath();ctx.moveTo(-s*.13,0);ctx.bezierCurveTo(-s*.24,-s*.22,-s*.2,-s*.46,-s*.07,-s*.6);ctx.bezierCurveTo(-s*.03,-s*.66,-s*.13,-s*.8,-s*.08,-s*.92);
+  ctx.arc(0,-s*.9,s*.09,Math.PI*1.1,Math.PI*1.9);ctx.bezierCurveTo(s*.13,-s*.8,s*.03,-s*.66,s*.07,-s*.6);ctx.bezierCurveTo(s*.2,-s*.46,s*.24,-s*.22,s*.13,0);ctx.closePath();
+  const g=ctx.createLinearGradient(-s*.2,0,s*.2,0);g.addColorStop(0,'#cfcfcf');g.addColorStop(.4,'#fff');g.addColorStop(1,'#bdbdbd');ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=Math.max(.7,s*.015);ctx.stroke();
+  ctx.fillStyle=p.koenig?akz:'#d7263d';ctx.fillRect(-s*.075,-s*.72,s*.15,s*.04);ctx.fillRect(-s*.07,-s*.66,s*.14,s*.028);ctx.restore()}
+ function kugel(b){const q=P(b.x,b.y),r=K.BR*Wl*q.s,cy=q.Y-r*(b.rinne?.55:.95);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(q.X,q.Y,r*.95,r*.3,0,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(q.X-r*.35,cy-r*.4,r*.08,q.X,cy,r);g.addColorStop(0,'#6b7280');g.addColorStop(.5,'#22252c');g.addColorStop(1,'#08090b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.X,cy,r,0,7);ctx.fill();
+  const k=Math.cos(b.rot),sy=Math.sin(b.rot);if(sy>-.2){ctx.fillStyle=akz;ctx.globalAlpha=.85*Math.min(1,sy+.2);ctx.beginPath();ctx.ellipse(q.X,cy-k*r*.6,r*.5,r*.12*(1-Math.abs(k)*.6)+r*.04,0,0,7);ctx.fill();ctx.globalAlpha=1}
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(q.X-r*.38,cy-r*.42,r*.18,r*.1,-.6,0,7);ctx.fill()}
+ const ev=(t,v)=>{if(t==='kugel'||t==='hit'||t==='fall'||t==='bande'){KT.holz(v,t==='hit'?'kegel':t);if(t==='kugel'&&!lupe&&!reduziert&&zeit<9){lupe=.55;vib(18)}}else if(t==='rinne'){KT.rinne();vib(40)}};
+ let zug=null;const wb=()=>({x:bx,y:.25,vx:0,vy:0,rot:0,rinne:0});
+ function zeichne(now){ctx.setTransform(dpr,0,0,dpr,0,0);const rdt=Math.min(.05,(now-last)/1000);last=now;let dt=rdt;if(lupe>0){lupe-=rdt;dt*=.4}
+  if(phase==='rollt'){zeit+=dt;const n=Math.ceil(dt/(1/240));for(let i=0;i<n;i++)if(kpSchritt(st,dt/n,Math.random,ev)){phase='ende';break}
+   const b=st.ball;KT.rollen(b.aktiv&&b.y<K.L?Math.min(1,b.vy/4)*(b.rinne?.6:1):0);
+   if(!reduziert){const ziel=Math.max(0,Math.min(K.PY-1.45,b.y-.45));camY+=(ziel-camY)*Math.min(1,rdt*2.5)}
+   if(phase==='ende'){KT.stop();fertig()}}
+  bahn();const liste=[...st.pins.filter(p=>!p.weg).map(p=>({y:p.y+(p.down?.08:0),f:()=>kegel(p)}))];const b=st.ball||wb();
+  if(b.y<K.L+.2)liste.push({y:b.y-.01,f:()=>kugel(b)});liste.sort((a,c)=>c.y-a.y).forEach(o=>o.f());
+  if(phase==='warten'){const q=P(bx,.25),r=K.BR*Wl*q.s;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([3,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q.X,q.Y-r*2.2);const z=P(bx*.6,K.PY-.2);ctx.lineTo(z.X,z.Y);ctx.stroke();ctx.setLineDash([])}
+  if(zug&&zug.pts.length>1){ctx.strokeStyle=akz;ctx.globalAlpha=.5;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();zug.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.globalAlpha=1}
+  if(meldT>0){meldT-=rdt;ctx.globalAlpha=Math.min(1,meldT*2);ctx.fillStyle='#fff';ctx.font='700 16px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(meldung,W/2,H*.62);ctx.globalAlpha=1}
+  konf.forEach(k=>{k.vy+=200*rdt;k.x+=k.vx*rdt;k.y+=k.vy*rdt;k.r+=k.vr*rdt;ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.r);ctx.fillStyle=k.c;ctx.fillRect(-k.s/2,-k.s/4,k.s,k.s/2);ctx.restore()});konf=konf.filter(k=>k.y<H+20);
+  raf=requestAnimationFrame(zeichne)}
+ function fertig(){const e=kpErgebnis(st);
+  if(e.typ==='neun'||e.typ==='kranz'){KT.jubel();vib([30,60,30]);if(!reduziert)for(let n=0;n<80;n++)konf.push({x:Math.random()*W,y:-20-Math.random()*H*.3,vx:(Math.random()-.5)*80,vy:60+Math.random()*120,r:Math.random()*6,vr:(Math.random()-.5)*8,s:6+Math.random()*8,c:['#d7263d',akz,'#fff','#1b1b1f'][n%4]})}
+  else if(e.typ==='pudel')KT.pudel();
+  setTimeout(()=>opt.onErgebnis&&opt.onErgebnis(e),e.typ==='pudel'?200:450)}
+ const zuWelt=X=>{const q=P(0,.25);return Math.max(-K.HW+K.BR,Math.min(K.HW-K.BR,(X-W/2)/(Wl*q.s)))};
+ const hinweis=t=>{meldung=t;meldT=2};
+ function werfen(w){if(phase!=='warten')return;st=kpNeu(cfg());kpWurf(st,w);phase='rollt';zeit=0;opt.onWurf&&opt.onWurf()}
+ cv.addEventListener('pointerdown',e=>{KT.start();if(phase!=='warten')return;e.preventDefault();cv.setPointerCapture(e.pointerId);zug={pts:[{x:e.clientX,y:e.clientY,t:e.timeStamp}],t0:e.timeStamp};if(e.clientY>H*.45)bx=zuWelt(e.clientX)});
+ cv.addEventListener('pointermove',e=>{if(!zug)return;zug.pts.push({x:e.clientX,y:e.clientY,t:e.timeStamp});if(zug.pts.length>60)zug.pts.shift();const p0=zug.pts[0];if(p0.y>H*.45&&p0.y-e.clientY<30)bx=zuWelt(e.clientX)});
+ cv.addEventListener('pointerup',e=>{if(!zug)return;const z=zug;zug=null;z.pts.push({x:e.clientX,y:e.clientY,t:e.timeStamp});const a=z.pts[0],o=z.pts[z.pts.length-1];
+  if(Math.hypot(o.x-a.x,o.y-a.y)<12&&o.t-z.t0<350){werfen({x:bx,vx:(Math.random()-.5)*.1,vy:3+Math.random()*.6,spin:(Math.random()-.5)*.3});return}
+  const r=z.pts.filter(p=>o.t-p.t<110);const f=r[0]||a,dtm=Math.max(16,o.t-f.t),hoch=(f.y-o.y)/dtm,seit=(o.x-f.x)/dtm;
+  if(hoch<.25||a.y-o.y<40){hinweis('Kräftiger nach oben wischen!');return}
+  const vy=Math.max(1.7,Math.min(4.8,1.4+hoch*1.25)),vx=Math.max(-.6,Math.min(.6,seit/hoch*vy*.42));
+  const auf=z.pts.filter(p=>p.y<a.y-8),h=Math.floor(auf.length/2);let spin=0;
+  if(auf.length>5){const w1=Math.atan2(auf[h].x-auf[0].x,auf[0].y-auf[h].y),w2=Math.atan2(auf[auf.length-1].x-auf[h].x,auf[h].y-auf[auf.length-1].y);spin=Math.max(-1.1,Math.min(1.1,(w2-w1)*1.4))}
+  werfen({x:bx,vx,vy,spin})});
+ cv.addEventListener('pointercancel',()=>{zug=null});
+ raf=requestAnimationFrame(zeichne);
+ return{neu(){st=kpNeu(cfg());phase='warten';camY=0;zeit=0;konf=[]},stop(){cancelAnimationFrame(raf);KT.stop();removeEventListener('resize',groesse)}}}
+/* Seite: Zoom aus, Ton-Schalter, Ergebnis, Bilanz der Testsitzung */
+document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+const $=s=>document.querySelector(s),B={locker:{w:0,holz:0,neun:0,kranz:0,pudel:0},echt:{w:0,holz:0,neun:0,kranz:0,pudel:0}};
+let stufe='locker';try{stufe=localStorage.getItem('kt_mini_stufe')==='echt'?'echt':'locker'}catch(e){}
+const stufeZeigen=()=>{document.querySelectorAll('#stufe button').forEach(b=>b.classList.toggle('an',b.dataset.s===stufe));bilanz()};
+const bilanz=()=>{const b=B[stufe];$('#bil').textContent=b.w?`${KSTUFE[stufe].name}: ${b.w} ${b.w===1?'Wurf':'Würfe'} · Ø ${(b.holz/b.w).toFixed(1).replace('.',',')} Holz · ${b.neun}× Neune · ${b.kranz}× Kranz · ${b.pudel}× Pudel`:(stufe==='echt'?'So oft wie bei uns im Samos: selten Neune, oft Pudel 😉':'Testseite – nichts wird gespeichert')};
+document.querySelectorAll('#stufe button').forEach(b=>b.onclick=()=>{stufe=b.dataset.s;try{localStorage.setItem('kt_mini_stufe',stufe)}catch(e){}spiel.neu();stufeZeigen()});
+const tonZeigen=()=>{$('#ton').textContent=KT.an()?'🔊':'🔇'};tonZeigen();
+$('#ton').onclick=()=>{try{localStorage.setItem('kt_mini_ton',KT.an()?'0':'1')}catch(e){}if(!KT.an())KT.stop();else KT.start();tonZeigen()};
+const TXT={neun:['🎉','Alle Neune!','Gut Holz – alles abgeräumt!'],kranz:['👑','Kranz!','Acht um den König – der bleibt stehen.'],pudel:['🐩','Haha – ein Pudel!','0,10 € in die Kasse … war nur Spaß.']};
+const holzTxt=h=>h===0?['🙈','Daneben!','Durchgerutscht – kein Holz.']:h>=7?['💪',h+' Holz','Stark geworfen!']:h>=4?['👍',h+' Holz','Solide – da geht noch was.']:['😬',h+' Holz','Naja … nächstes Mal mehr.'];
+const spiel=kegelSpiel($('#mini'),{stufe:()=>stufe,onWurf(){$('#hint').hidden=true;$('#stufe').hidden=true},onErgebnis(e){const B1=B[stufe];B1.w++;B1.holz+=e.holz;if(e.typ!=='holz')B1[e.typ]++;
+ const [i,t,u]=TXT[e.typ]||holzTxt(e.holz),gut=e.typ==='neun'||e.typ==='kranz'||e.holz>=7,el=$('#erg');el.className='erg '+(e.typ==='pudel'?'schlecht':gut?'gut':'');
+ el.innerHTML=`<div class="i">${i}</div><b>${t}</b><span>${u}</span><button class="los" id="nochmal">Nochmal werfen</button>`;el.hidden=false;
+ bilanz();
+ $('#nochmal').onclick=()=>{el.hidden=true;spiel.neu();$('#hint').hidden=false;$('#stufe').hidden=false}}});
+stufeZeigen();
+</script>
+</body>
+</html>

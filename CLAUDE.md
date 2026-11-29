@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.8.3** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.8.4** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -177,6 +177,9 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - iPhone: data:-Links und Blob-Downloads funktionieren in der Home-Bildschirm-App nicht → Kalender über SW-Adresse;
   Android: Google-Kalender-Vorlage-Link.
 
+## 7b. Kein Zoomen
+Viewport `maximum-scale=1, user-scalable=no`, `html{touch-action:manipulation}`, `gesturestart/gesturechange` + `touchmove` mit `e.scale≠1` → `preventDefault`. Nicht wieder entfernen.
+
 ## 8. Weitere Funktionen (Überblick)
 Start (nächster Abend, Konto, Pinnwand mit 👍/👎, Leih-Erinnerung, Minispiel-Karte, Geburtstage/Titelträger),
 Termine (Zusagen, Anreise/Fahrgemeinschaft, Sondertermine mit Emoji, ICS), Abend (Strichliste, Sitzordnung,
@@ -184,7 +187,7 @@ Spiele heute, Tafel, Samos-Rechnung, Abschluss mit „Gut Holz!“-Animation, Wh
 Sonderwunsch, Favoriten, Sammelliste), Spiele (Katalog + eigene), Kasse, Kassenstand, Statistiken (alle Excel-Jahre),
 Anleitung & Rundgang (Bilder aus echten UI-Bausteinen, keine Screenshots mit echten Daten), Vereinsgegenstände &
 Verleih, Minispiel „Ein Wurf“ (Pudel 15 %, Alle Neune 10 %, Kranz 6 %, sonst 1–8 Holz; beim Start max. alle 3 Std.,
-abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt die App?“, Kontakte-Import).
+abschaltbar im Profil, nicht im Reiter Abend). **In Arbeit:** neues Wischspiel mit echter Kegel-Physik als Testseite `minispiel-test.html` (Physik `kpNeu/kpWurf/kpSchritt/kpErgebnis`, Darstellung `kegelSpiel()`, Töne `KT`, abschaltbar `kt_mini_ton`); beim Einbau Minispiel-Statistik (`minispiel.json`) nullen. Stufen `KSTUFE` (locker | echt, gespeichert `kt_mini_stufe`); „echt“ ist auf die Vereinsstatistik abgestimmt (je Person und Abend Ø 9,4 Pudel, 0,8 Neune, 0,7 Kranz → im Spiel ca. 13 % Pudel, 1,6 % Neune, 1,1 % Kranz bei typischer Zielgenauigkeit; Annahme ≈ 65 Würfe pro Abend). Werden wir besser, Werte in `KSTUFE.echt` nachziehen (Simulation: `dev-kegel/sim.js` in einem Arbeits-Clone), Admin (Übersicht „Wer nutzt die App?“, Kontakte-Import).
 
 ## 9. Arbeitsweise & Lieferung
 1. Änderung in `index.html` (und nur bei Bedarf `sw.js`), `APP_VERSION` + `APP_NEU` anpassen, ggf. Anleitung (`ANL`) ergänzen.
