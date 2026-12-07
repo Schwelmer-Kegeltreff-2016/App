@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.11.0** (05.12.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.12.0** (07.12.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -29,7 +29,7 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 ### Dateien im Repo `App`
 | Datei | Zweck |
 |---|---|
-| `index.html` | **die komplette App** (HTML + CSS + JS in einer Datei, ~260 KB, ~1800 Zeilen) |
+| `index.html` | **die komplette App** (HTML + CSS + JS in einer Datei, ~330 KB, ~3000 sehr lange Zeilen) |
 | `sw.js` | Service Worker (Offline-Start, Updates, iPhone-Kalender, Mitteilungen). Cache-Name `kegeltreff-app-vN`, Zähler fürs App-Symbol in Cache `kegeltreff-badge` |
 | `manifest.webmanifest`, `logo.png`, `icon-192.png`, `icon-512.png` | App-Icon / „Zum Home-Bildschirm“ |
 | `README.md` | Kurzbeschreibung für GitHub |
@@ -38,7 +38,7 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 ### Daten in `App-Daten/data/`
 | Datei | Inhalt |
 |---|---|
-| `verein.json` | Name, Ort, `rhythmusWochen` 5, `wochenbeitrag` 5, `pauschaleAusfall` 15, `teuerSchwelle` 20 (Admin einstellbar), `startSaldoStichtag`, `strafen[]`, `mitglieder[]` (id, spitzname, vorname, nachname, nr, eintritt, aktiv, rollen, startSaldo, figurVergessenGesamt, schnapsrundenBezahlt), `admin` {salt, iter, hash} |
+| `verein.json` | Name, Ort, `zugangBis` (Ablaufdatum des Tokens, Admin trägt es ein, §20), `rhythmusWochen` 5, `wochenbeitrag` 5, `pauschaleAusfall` 15, `teuerSchwelle` 20 (Admin einstellbar), `startSaldoStichtag`, `strafen[]`, `mitglieder[]` (id, spitzname, vorname, nachname, nr, eintritt, aktiv, rollen, startSaldo, figurVergessenGesamt, schnapsrundenBezahlt), `admin` {salt, iter, hash} |
 | `termine.json` | `termine[]`: id (=Datum bei Kegelterminen), datum, uhrzeit, status (geplant/ausgefallen/abgeschlossen), art/emoji für Sondertermine, `zusagen{id:{status ja/vl/nein, anreise, plaetze, mitBei, abholen, holtAb, …}}`, nach Abschluss `abrechnung`, `stats`, `strafen`, `figur`, `gaeste`, `abwesend`, `spieleErg`; `inStartSaldo` = alter Abend aus Excel; `planDatum` = ursprüngliches Datum eines verschobenen Kegelabends (die `id` bleibt das alte Datum!) |
 | `abende/<datum>.json` | laufende Strichliste eines Abends |
 | `spiele/<id>.json` | Sitzordnung (`sitz` Tafelseite/Türseite) + Spiele-Ergebnisse des Abends. Spiel-`typ`: `einzel` (`rang`, bei eigenen Beträgen zusätzlich `platz{id:n}`), `team` (Tafel/Tür, `teams`, `sieger`), `gruppen` (eigene Teams: `gruppen[[ids]]`, `gPlatz[]`, immer `manuell.modus='je'`) |
@@ -52,7 +52,8 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | `excel-kontakte.json` | Kontaktdaten aus Excel, einmalig per Admin-Knopf übernehmen (füllt nur leere Felder) |
 | `spielekatalog.json` | eigene Spiele |
 | `nutzung.json` | wer die App wann/mit welchem Gerät/welcher Version geöffnet hat (Admin-Übersicht) |
-| `bemerkungen.json` | Pinnwand-Einträge (kat app/allg/hinweis, `bis` max. 30 Tage, `votes{id:±1}`, `fotos[]` = Dateinamen auf Zweig `fotos`) |
+| `bemerkungen.json` | Pinnwand-Einträge (kat app/allg/hinweis/umfrage, `bis` max. 30 Tage, `votes{id:±1}`, `fotos[]` = Dateinamen auf Zweig `fotos`, `umfrage{optionen[],mehrfach,stimmen{id:[i]}}`) |
+| `duelle.json` | Kegel-Duelle (§19): `duelle[]` + `bilanz{id:{s,u,n,holz,w}}` |
 | `inventar.json` | Vereinsgegenstände (Beamer, Soundbox, Starlink …) mit `lager`, `ort`, `leihe{wer,seit,bis,tage,notiz}`, `verlauf[]` |
 | `kegelspiel.json` | Minispiel-Statistik je Person und Stufe: `personen{id:{locker:{w,holz,neun,kranz,pudel,zuletzt},samos:{…},best:{'gross_locker':975,…}}}` (alte `minispiel.json` stillgelegt, darf gelöscht werden) |
 | `push.json` | Mitteilungen: `geraete{k:{who,sub,ua,ts}}` (Push-Abo je Gerät), `prefs{who:{thema:bool}}`, `tests[]` |
@@ -73,18 +74,18 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - **Rendern:** `shell()` (Kopf + Leiste), `render()` / `rerender()` (Hauptbereich), Ansichten `vStart`, `vTermine`,
   `vAbend`, `vEssen`, `vSpiele`, `vMehr` und Unterseiten (`subs`: anleitung, inventar, kasse, statistik, kassenstand,
   strafen, admin, profil). `afterHooks` laufen nach dem Rendern (Nachladen, Tafel).
-- **Reiter (`TABS`):** start, termine, abend, essen, spiele, mehr.
+- **Reiter (`TABS`):** start, termine, abend, essen, spiele, spielecke (🕹️, ab 1.12), mehr.
 - **Store:** `Store.get(path)` (Netz → Cache `kt_cache:` → Overlay der Warteschlange), `Store.put`, `Store.mutate(path, fn)`
   mit sha-Konfliktbehandlung (Retry bei 409/422). `save()` braucht Netz.
 - **Offline-Warteschlange:** `enqueue(path, op, msg, delay)` → `OUT.list` (persistiert in `kt_outbox`; der früheste Sendetermin gewinnt) →
   `flushOutbox()` gruppiert je Datei und wendet die Operationen aus `OPS` per `mutate` an.
   `OPS`: zusage, zusageDel, bestAdd, bestDel, bhAdd, bhDel, spielAdd, spielDel, sitz, nachz, nutz, bemAdd, bemDel,
-  bemVote, invAdd, invEdit, invDel, invLeihe, invZurueck, miniWurf. `lokal()/setLokal()` halten die lokale Kopie aktuell.
+  bemVote, umfStimme, invAdd, invEdit, invDel, invLeihe, invZurueck, miniWurf, duellNeu, duellWurf, duellAus (u. a.). `lokal()/setLokal()` halten die lokale Kopie aktuell.
   Kopfzeile zeigt „📴 Offline · n wartet“, Antippen = jetzt senden; Wiederholung alle 30 s.
 - **Strichliste offline:** lokal in `kt_abend_backup`, „schmutzig“-Flag `kt_abend_dirty`; nur ein Gerät führt die
   Tafel (`act.uebernehmen`). Abschließen braucht kurz Netz.
 - **localStorage-Schlüssel:** kt_cfg, kt_me, kt_tab, kt_stil, kt_farbe (alt: kt_theme → wird migriert), kt_tafel_open,
-  kt_fold_*, kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini, kt_mini_ts, kt_mini_ton, kt_mini_stufe, kt_mini_cfg2, kt_journal (Admin: Journal zuletzt gesehen).
+  kt_fold_*, kt_sudoku (Sudoku-Stand), kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini_ton, kt_mini_stufe, kt_mini_cfg2, kt_journal (Admin: Journal zuletzt gesehen).
 
 ## 4. Fachliche Regeln (Kasse & Strafen)
 - Strafen (`verein.strafen`): Pudel 0,10 € · Glöckchen 0,10 € · **Alle Neune 0,50 € und Kranz 1 € zahlen die anderen**
@@ -157,7 +158,10 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
   `closeSheet()` nimmt vorher den Fokus weg (Tastatur zu), `focusout` rückt die iPhone-Ansicht zurück – sonst
   „hängt“ die App nach dem Schließen eines Fensters mit Eingabefeld.
 - Strichliste: links Strafarten (`.katnav`), rechts Spieler-Kacheln (`.tap`), Tafel unten eingeklappt; Querformat
-  auf Handy/Tablet ist der Haupt-Einsatzfall am Abend.
+  auf Handy/Tablet ist der Haupt-Einsatzfall am Abend. Ab 1.12 ist der Bereich ein Raster `.erf.abl` (Kinder katnav, erf-main,
+  abl-sp = Spiele heute, abl-taf = `#abend-sum`/Tafel, abl-re = Rechnung + Knöpfe): Handy einspaltig, ab 640 px zwei Spalten,
+  **ab 1000 px im Querformat drei Spalten** (Strafarten | Kacheln | Tafel rechts, sticky, immer offen über `abendBreit()`).
+  Kopfbereich `.kopf2` im Querformat zweispaltig (Anwesend-Karte `.anwk` rechts). Geprüft mit 1180×820, 1024×768, 820×1180, 844×390.
 - Wischgesten: links/rechts = Reiter wechseln, auf Unterseiten rechts = zurück.
 - **Tablet-Modus** (Abschnitt `TABLET-MODUS`): Screen Wake Lock, solange dieses Gerät die Strichliste führt (`wachSoll()`),
   wird nach jedem `render()` und beim Zurückholen der App geprüft. Knopf „☀️ Bildschirm bleibt an“ unter „Anwesend“.
@@ -192,8 +196,8 @@ Physik `kpNeu(cfg, stehen)/kpWurf/kpSchritt/kpErgebnis` (Ergebnis mit `stehen[]`
 Spiele `MINI_SPIELE`: frei (1–3 Würfe) · gross/klein (Hausnummer, Platzwahl; Pudel = 0 bzw. 9) · abr (Abräumen, max. 27).
 Stufen `KSTUFE` locker | samos (Samos bewusst hart: ≈18 % Pudel, 0,7 % Neune). Einstellungen je Gerät `kt_mini_cfg2`.
 Statistik `kegelspiel.json`: je Wurf Op `miniWurf` (pro Stufe), je Runde Op `miniRunde` → `best['<spiel>[wuerfe]_<stufe>']`
-(klein: niedriger ist besser). Profil: Bilanz, Rekorde (Vereinsrekord + eigene), Bestenliste (meiste Neune).
-Beim Start max. alle 3 Std., abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt die App?“, Kontakte-Import).
+(klein: niedriger ist besser). Seit 1.12 **nur noch in der Spielecke**: `miniKarte()` (Spielen) + `miniBereich()` (Bilanz, Rekorde =
+Vereinsrekord + eigene, Bestenliste meiste Neune). Kein automatisches Aufspringen beim Start mehr, keine Karte auf Startseite/im Profil), Admin (Übersicht „Wer nutzt die App?“, Kontakte-Import).
 
 ## 9. Arbeitsweise & Lieferung
 Gearbeitet wird **lokal mit Claude Code**. Beide Repos liegen als Ordner nebeneinander (`App`, `App-Daten`),
@@ -221,8 +225,9 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
 
 ## 11. Offene Punkte / Ideen
 - Vollständige 2025-Excel (Pudel Aug–Dez fehlen im Detail).
-- Laptop/Tablet-Ansicht: Seitenmenü und mehrspaltige Seiten (bisher eine Spalte in der Mitte).
-- Token-Ablaufdatum im Blick behalten; monatliche ZIP-Sicherung von `App-Daten` empfohlen.
+- Laptop/Tablet-Ansicht: Seitenmenü und mehrspaltige Seiten für die übrigen Reiter (Strichliste ist seit 1.12 dreispaltig).
+- Token-Ablaufdatum in der App eintragen (Admin → Einladungslink & Zugang); monatliche ZIP-Sicherung von `App-Daten` empfohlen.
+- Tests in `App-Daten/dev` brauchen Python + Playwright (auf Max' Rechner nicht installiert) – bisher manuell im Browser (Demo-Modus) getestet.
 
 ## 12. Fahrgemeinschaften
 - Zusage-Felder: `anreise` selbst/mitfahrt/…, Fahrer `plaetze` + `holtAb`, Mitfahrer `mitBei` + `abholen`. Op `zusage` setzt
@@ -231,9 +236,9 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
 - Adresse (aus `kontakte.json`) sieht ein Fahrer nur, wenn der Mitfahrer `abholen` gewählt hat und in seinem Auto sitzt.
 
 ## 13. Mitteilungen (Push)
-- App: Abschnitt `MITTEILUNGEN` in `index.html`. Seit 1.8 **vier Gruppen** (`MITT`, alle Standard an), gespeichert als
-  `prefs[who]['g_'+gruppe]`: **termine** (termine, abstimmen, kegeltag) · **fahrt** · **kasse** (abrechnung, verrechnung, buchung)
-  · **pinnwand** (pinnwand, verleih). Alte Einzel-Einstellungen werden übernommen (Gruppe an, wenn mind. ein altes Thema an war –
+- App: Abschnitt `MITTEILUNGEN` in `index.html`. **Fünf Gruppen** (`MITT`, alle Standard an), gespeichert als
+  `prefs[who]['g_'+gruppe]`: **termine** (termine, abstimmen, kegeltag) · **fahrt** · **kasse** (abrechnung, verrechnung, buchung, geburtstag)
+  · **pinnwand** (pinnwand inkl. Umfragen, verleih) · **spiele** (duell, ab 1.12). Zugang-Warnung an Admins hat kein Thema (immer). Alte Einzel-Einstellungen werden übernommen (Gruppe an, wenn mind. ein altes Thema an war –
   `pushPrefs()` in der App und `gruppeAn()` in `senden.cjs` rechnen identisch, `MITT_ALT`/`ALT_STANDARD`). Profil-Karte `mitteilungenKarte()`, `act.pushAn/pushAus/pushPref/pushTest`,
   `pushPruefen()` (beim Start, ordnet das Gerät der aktuellen Person zu, meldet verlorene Abos still neu an).
   Antippen → `?go=<reiter|unterseite>` → `gehe()`; läuft die App schon, schickt der SW `postMessage({go})`.
@@ -242,9 +247,10 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
   Der private Schlüssel liegt **nur** als GitHub-Secret `VAPID_PRIVATE` in App-Daten (nie in ein Repo/Dokument!).
   Neues Schlüsselpaar ⇒ alle müssen Mitteilungen neu erlauben.
 - **Versand** (Repo App-Daten): `mitteilungen/senden.cjs` + `.github/workflows/mitteilungen.yml`.
-  Auslöser: Push auf `data/termine.json|bemerkungen.json|push.json|kasse.json` (vergleicht `github.event.before` mit neu) und
+  Auslöser: Push auf `data/termine.json|bemerkungen.json|push.json|kasse.json|duelle.json` (vergleicht `github.event.before` mit neu) und
   zeitgesteuert `17 6,16 * * *` UTC (Erinnerungen: abstimmen 1–3 Tage vorher einmalig, Kegeltag morgens, Verleih
-  morgen/heute/überfällig alle 3 Tage). Akteur = Spitzname vor „:“ in der Commit-Nachricht bzw. `von` im Eintrag →
+  morgen/heute/überfällig alle 3 Tage, Duell „du bist seit 20 Std. dran“ einmal je Wurf, Zugang läuft ab 30/14/7/3/1/0 Tage vorher
+  und bis 14 Tage danach täglich an Rolle admin). Akteur = Spitzname vor „:“ in der Commit-Nachricht bzw. `von` im Eintrag →
   bekommt keine eigene Mitteilung. 404/410 vom Push-Dienst ⇒ Gerät aus `push.json` entfernt.
 - Kasse (`kasse()` in `senden.cjs`): Verrechnung neu/geändert/gelöscht → Zahler + `mit` (alt ∪ neu), `anteile()` = Kopie von
   `vrAnteile()`; neue Buchung → das Mitglied. Akteur = `von`/`geaendertVon`, beim Löschen aus der Commit-Nachricht.
@@ -306,4 +312,29 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
   Geburtstag Glückwunsch ans Geburtstagskind (`geb:<id>` im push-log) und an den Kassenwart „bitte überweisen“; solange nicht
   `ueberwiesen`, Erinnerung an den Kassenwart alle 3 Tage (max. 30 Tage). Bei Push auf kasse.json: neues `ueberwiesen` →
   Geburtstagskind, neue `spende` → Kassenwart.
+
+## 19. Spielecke: Kegel-Duelle & Sudoku (ab 1.12)
+- Reiter `spielecke` (🕹️, `vSpielecke()`), Abschnitt `SPIELECKE` in index.html (Kopfkommentar beschreibt das Datenformat).
+  Inhalt: Duelle, Kegelbahn (`miniKarte()` + `miniBereich()` – das Minispiel ist komplett hierher umgezogen), Sudoku (`sudokuKarte()`). 7 Reiter → Leiste per CSS schmaler (`nav button{min-width:0}`).
+- **Duell** (`duelle.json`): `{id, von, gegner|null, stufe locker|samos, n 5|10, ts, zuletzt, w{pid:[{h,t,ts}]}, status laeuft|fertig|abgebrochen,
+  ende{ts,sieger,grund punkte|aufgabe|zeit|zurueck|abgelehnt|verfallen,von}}`. Abwechselnd je **ein** Wurf in die Vollen auf der
+  Minispiel-Bahn (`minispiel(true, dm)` mit Duell-Optionen: 1 Wurf, Stufe fest, eigene Anzeigetafel, Ergebnis-Karte über `dm.onErgebnis`).
+  Das Duell entsteht erst mit dem ersten Wurf (Op `duellNeu`), Würfe über Op `duellWurf` (prüft, wer dran ist, und den Index `i`),
+  `duellDran(d)` → Person, `'*'` (offen, jeder außer `von`) oder null. Offenes Duell: erster Werfer wird `gegner`.
+- Fristen: 3 Tage kein Wurf → kampflos verloren; offenes Duell ohne Gegner verfällt nach 7 Tagen. Eingetragen von irgendeinem Gerät
+  (`duelleFristen()` → Op `duellAus` grund `zeit`, prüft die Frist mit `o.ts` erneut). Zurückziehen/ablehnen nur vor dem ersten
+  Gegenwurf, aufgeben danach (= Niederlage). Beendete Duelle 30 Tage sichtbar, `bilanz` (Rangliste) bleibt (`duellBuchen()`).
+- Startseite `duellHinweis()` („Du bist im Duell dran!“, offene Duelle anderer). Push: Thema `duell`, Gruppe **spiele** (siehe §13;
+  `duelleMelden()` in senden.cjs mit eigenem `dW/dSum/dDran` = gleiche Rechnung wie die App).
+- **Sudoku** (nur auf dem Gerät, keine Statistik): `sdErzeuge(stufe)` erzeugt mit dem Bitmasken-Löser `sdSuche` ein Rätsel mit genau
+  einer Lösung (Vorgaben leicht 38 / mittel 31 / schwer 25). Stand in `kt_sudoku` `{stufe,p,s,u,no[],zeit,tipps,fertig}` (p/s/u = 81-stellige
+  Strings). Vollbild `#sudo` (z-index 39, in `modalSperre`/Wischgesten-Ausnahmen), Notizen, Tipp, Konflikte rot, Tastatur am Laptop.
+
+## 20. Umfragen & Zugang (ab 1.12)
+- **Umfrage** = Pinnwand-Eintrag mit `kat:'umfrage'` und `umfrage{optionen[2–6], mehrfach, stimmen{id:[i]}}`. `umfrageHtml()`, Op `umfStimme`
+  (einfach: ersetzt, mehrfach: umschalten, nochmal tippen = zurück). Kein 👍/👎 bei Umfragen. Push „📊 Neue Umfrage“ (Gruppe pinnwand).
+- **Zugang (Token) läuft ab:** GitHub gibt das Ablaufdatum nicht an Webseiten heraus (Header nicht per CORS lesbar) → Admin trägt es in
+  Admin → „🔗 Einladungslink & Zugang“ ein (`verein.zugangBis`, `act.zugangSetzen`, Admin-Passwort). `zugangHinweis()` auf der Startseite
+  für Mitglieder mit Rolle admin ab 30 Tagen vorher, mit Schritt-für-Schritt-Anleitung. Push an Admins siehe §13. Fehler 401 zeigt
+  „bitte beim Admin einen neuen Einladungslink holen“.
 

@@ -311,6 +311,67 @@ body.unten nav button span{opacity:0}
 .guthol.aus{opacity:0;transition:opacity .35s}
 @keyframes ghIn{from{opacity:0}to{opacity:1}}@keyframes ghT{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.guthol .gh-t{animation:none}}
+/* Leiste mit 7 Reitern: Symbole und Beschriftung dürfen schmaler werden */
+nav button{min-width:0}nav button i{width:min(52px,calc(100% - 4px))}nav button span{max-width:100%;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:420px){nav button{font-size:10.5px}}
+/* Spielecke: Duelle */
+li.duell{cursor:pointer}.d-st{flex:0 0 auto;min-width:64px;display:flex;align-items:baseline;justify-content:center;gap:3px;background:var(--chip);border-radius:12px;padding:6px 8px;font-variant-numeric:tabular-nums}
+.d-st b{font-size:18px;font-family:var(--font-d)}.d-st span{color:var(--muted);font-weight:700}
+.d-k{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);margin:12px 0 2px}.d-k:first-child{margin-top:0}
+.d-tab td,.d-tab th{text-align:center}.d-tab td:first-child,.d-tab th:first-child{text-align:left}
+/* Pinnwand: Umfragen */
+.umf{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+.umf-o{position:relative;overflow:hidden;border:0;border-radius:12px;background:var(--chip);color:var(--ink);text-align:left;padding:10px 12px;cursor:pointer;font:inherit;min-height:44px;display:block;width:100%}
+.umf-bar{position:absolute;left:0;top:0;bottom:0;background:var(--gelb2);transition:width .25s}
+.umf-o.an{box-shadow:inset 0 0 0 2px var(--gelb3)}
+.umf-t{position:relative;display:flex;align-items:center;gap:8px}.umf-t b{flex:1;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.umf-c{flex:0 0 18px;font-weight:800}.umf-z{font-weight:800;font-variant-numeric:tabular-nums}
+.umf-w{position:relative;display:block;font-size:12.5px;color:var(--ink2);margin:2px 0 0 26px}
+/* Spielecke: Sudoku (bildschirmfüllend, eigene Ebene wie das Minispiel) */
+#sudo{position:fixed;inset:0;z-index:39;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;
+ padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));animation:ghIn .2s ease-out both;--sdu:#1d5bbf;user-select:none;-webkit-user-select:none}
+[data-stil=flutlicht] #sudo{--sdu:#8ab4ff}
+body:has(#sudo) .toast{z-index:70}
+#sudo .sd-top{width:100%;max-width:480px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#sudo .sd-top .f{flex:1;min-width:0;display:flex;flex-direction:column}#sudo .sd-top b{font-size:17px;font-family:var(--font-d)}#sudo .sd-top small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#sudo .sd-rund{border:0;background:var(--chip);color:var(--ink);border-radius:99px;min-width:44px;min-height:44px;font-size:17px;font-weight:700;cursor:pointer}
+#sudo .sd-gitter{width:min(calc(100vw - 24px),calc(100dvh - 300px),480px);min-width:270px;aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);
+ border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--card)}
+#sudo .sd-z{border:0;border-right:1px solid var(--linie2);border-bottom:1px solid var(--linie2);background:var(--card);color:var(--sdu);font:inherit;font-size:min(6.4vw,3.6dvh,30px);font-weight:600;
+ padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-variant-numeric:tabular-nums}
+#sudo .sd-z.r3{border-right:2px solid var(--ink)}#sudo .sd-z.b3{border-bottom:2px solid var(--ink)}#sudo .sd-z:nth-child(9n){border-right:0}#sudo .sd-z:nth-child(n+73){border-bottom:0}
+#sudo .sd-z.g{color:var(--ink);font-weight:800}#sudo .sd-z.peer{background:var(--chip)}#sudo .sd-z.gleich{background:var(--gelb2)}
+#sudo .sd-z.sel{background:var(--gelb2);box-shadow:inset 0 0 0 3px var(--gelb3)}#sudo .sd-z.x{color:var(--rot);background:var(--rotbg)}
+#sudo .sd-no{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:min(2.5vw,1.4dvh,11px);font-weight:700;color:var(--ink2);line-height:1}
+#sudo .sd-no i{font-style:normal;display:flex;align-items:center;justify-content:center}
+#sudo .sd-rechts{width:100%;max-width:480px}#sudo .sd-werk{width:100%;max-width:480px;display:flex;gap:8px;margin:12px 0 8px}
+#sudo .sd-w{flex:1;border:0;border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;font-size:18px;min-height:48px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+#sudo .sd-w span{font-size:14px;font-weight:700}#sudo .sd-w.an{background:var(--dark);color:#fff}
+#sudo .sd-pad{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+#sudo .sd-pad button{border:0;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--linie);color:var(--ink);font:inherit;font-size:24px;font-weight:700;min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:0}
+#sudo .sd-pad button small{font-size:11px;font-weight:600;color:var(--muted)}#sudo .sd-pad button.voll{opacity:.35}
+#sudo .sd-karte{position:fixed;left:0;right:0;margin:0 auto;top:22%;width:min(90vw,380px);background:var(--card);color:var(--ink);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:8px;
+ box-shadow:0 0 0 3px var(--gelb3),0 20px 60px rgba(0,0,0,.45);animation:miRein .3s ease-out both;z-index:2}
+#sudo .sd-karte[hidden]{display:none}#sudo .sd-karte .i{font-size:44px;line-height:1}#sudo .sd-karte b{font-size:24px;font-family:var(--font-d)}
+#sudo .sd-dunkel{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1}
+@media (orientation:landscape) and (max-height:540px){#sudo{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0 16px}#sudo .sd-top{max-width:none}#sudo .sd-gitter{width:min(calc(100dvh - 90px),60vw)}
+ #sudo .sd-rechts{display:flex;flex-direction:column;justify-content:center;width:min(40vw,360px)}#sudo .sd-pad{grid-template-columns:repeat(5,1fr)}#sudo .sd-pad button{min-height:46px}}
+/* Strichliste auf Tablet & großen Bildschirmen (ab 1.12.0): .abl = Strafarten | Kacheln, darunter Spiele, Tafel, Rechnung;
+   im Querformat ab 1000 px dreispaltig mit Tafel rechts (immer offen, abendBreit()) */
+@media (min-width:640px){.abl{grid-template-areas:"kat main" "sp sp" "taf taf" "re re";row-gap:0}
+ .abl>.katnav{grid-area:kat}.abl>.erf-main{grid-area:main}.abl>.abl-sp{grid-area:sp}.abl>.abl-taf{grid-area:taf}.abl>.abl-re{grid-area:re}}
+@media (min-width:640px) and (orientation:landscape){.kopf2{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);align-items:start;gap:10px}.kopf2 .anwk{grid-column:2;grid-row:1/span 4}
+ .kopf2 .sitzk .sk{font-size:13px}}
+@media (min-width:760px) and (min-height:600px){.erf-main .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+ .erf-main .tap{padding:16px 8px;font-size:17px;border-radius:18px;min-height:96px}.erf-main .tap b{font-size:38px}
+ .kat{min-height:54px;font-size:15px}.kat i{font-size:22px}}
+@media (min-width:1000px) and (orientation:landscape){main.wide{max-width:1640px;padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
+ .abl{grid-template-columns:200px minmax(0,1fr) minmax(330px,33%);grid-template-areas:"kat main taf" "sp sp taf" "re re taf";column-gap:16px}
+ .abl>.katnav{grid-template-columns:1fr;max-height:calc(100dvh - var(--hdr) - 100px);overflow-y:auto;align-content:start;scrollbar-width:thin}
+ .abl .kat{min-height:48px}.abl .erf-main .grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.abl .erf-main .tap{min-height:88px;padding:12px 6px}.abl .erf-main .tap b{font-size:34px}
+ .abl>.abl-taf{position:sticky;top:calc(var(--hdr) + 10px);align-self:start;max-height:calc(100dvh - var(--hdr) - 100px);overflow:auto;border-radius:var(--r);margin-bottom:12px}
+ .abl-taf .card{margin:0}.abl-taf table{font-size:13px}.abl-taf th,.abl-taf td{padding:6px 3px}}
+@media (min-width:1400px) and (orientation:landscape){.abl{grid-template-columns:230px minmax(0,1fr) minmax(380px,32%)}.abl .erf-main .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.abl .erf-main .tap{min-height:104px}.abl .erf-main .tap b{font-size:40px}.abl-taf table{font-size:14px}}
 </style>
 </head>
 <body>
@@ -321,11 +382,11 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.11.0';
+const APP_VERSION='1.12.0';
 /* Kein Zoomen in der App: Doppeltippen (CSS touch-action), Zwei-Finger-Zoom auf dem iPhone (gesture*), Zoom beim Antippen von Feldern (maximum-scale) */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
-const APP_NEU='🎂 Geburtstagsspende: alle zahlen 7 € aufs Konto, Glückwunsch + Spendenziel auf der Startseite, Kassenwart überweist';
+const APP_NEU='🕹️ Neue Spielecke: Kegel-Duelle 1 gegen 1 und Sudoku · 📊 Umfragen auf der Pinnwand';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -406,7 +467,7 @@ const Store={
  }
 };
 async function apiErr(r){let m='';try{m=(await r.json()).message}catch(_){}
- const e=new Error(r.status===401?'Zugangsschlüssel ungültig oder abgelaufen':r.status===403?'Keine Berechtigung: '+m:r.status===404?'Daten-Repository nicht gefunden – passt der Zugangsschlüssel?':('GitHub-Fehler '+r.status+': '+m));e.status=r.status;return e}
+ const e=new Error(r.status===401?'Zugangsschlüssel ungültig oder abgelaufen – bitte beim Admin einen neuen Einladungslink holen':r.status===403?'Keine Berechtigung: '+m:r.status===404?'Daten-Repository nicht gefunden – passt der Zugangsschlüssel?':('GitHub-Fehler '+r.status+': '+m));e.status=r.status;return e}
 /* ---------- Update-Hinweis ----------
    Die App vergleicht ihre Version mit der index.html auf GitHub Pages: beim Start, beim Zurückholen aus dem Hintergrund
    (höchstens alle 2 Min.) und alle 10 Minuten. Ist dort eine neuere Version, erscheint oben ein deutlicher Hinweis. */
@@ -438,6 +499,7 @@ const OPS={
  bemAdd:(d,o)=>{d.eintraege=d.eintraege||[];if(!d.eintraege.some(x=>x.id===o.e.id))d.eintraege.push(o.e);const jetzt=new Date().toISOString();d.eintraege=d.eintraege.filter(x=>x.bis>jetzt)},
  bemDel:(d,o)=>{d.eintraege=(d.eintraege||[]).filter(x=>x.id!==o.id)},
  bemVote:(d,o)=>{const e=(d.eintraege||[]).find(x=>x.id===o.id);if(!e)return;e.votes=e.votes||{};if(o.v)e.votes[o.who]=o.v;else delete e.votes[o.who]},
+ umfStimme:(d,o)=>{const e=(d.eintraege||[]).find(x=>x.id===o.id);if(!e?.umfrage)return;const s=e.umfrage.stimmen=e.umfrage.stimmen||{};if(o.wahl?.length)s[o.who]=o.wahl;else delete s[o.who]},
  pushSet:(d,o)=>{d.geraete=d.geraete||{};d.geraete[o.k]={who:o.who,sub:o.sub,ua:o.ua,ts:o.ts}},
  pushDel:(d,o)=>{if(d.geraete)delete d.geraete[o.k]},
  pushPrefs:(d,o)=>{d.prefs=d.prefs||{};d.prefs[o.who]={...(d.prefs[o.who]||{}),...o.p}},
@@ -456,12 +518,12 @@ const OPS={
  spielDel:(d,o)=>{d.spiele=(d.spiele||[]).filter(g=>g.id!==o.id)},
  sitz:(d,o)=>{d.spiele=d.spiele||[];if(!d.sitz)d.sitz=o.sitz},
  nachz:(d,o)=>{const z=d.sitz;if(!z||z.tafel.some(q=>q.id===o.id)||z.tuer.some(q=>q.id===o.id))return;const k=z.tafel.length<z.tuer.length?'tafel':z.tuer.length<z.tafel.length?'tuer':o.seite;z[k].push({id:o.id,name:o.name})}};
-const defFor=p=>p.startsWith('bestellungen/')?{positionen:[]}:p.startsWith('spiele/')?{spiele:[]}:p==='bestellhistorie.json'||p==='nutzung.json'||p==='kegelspiel.json'?{personen:{}}:p==='bemerkungen.json'?{eintraege:[]}:p==='inventar.json'?INV_START():p==='termine.json'?{termine:[]}:p==='push.json'?{geraete:{},prefs:{}}:{};
+const defFor=p=>p.startsWith('bestellungen/')?{positionen:[]}:p.startsWith('spiele/')?{spiele:[]}:p==='bestellhistorie.json'||p==='nutzung.json'||p==='kegelspiel.json'?{personen:{}}:p==='bemerkungen.json'?{eintraege:[]}:p==='inventar.json'?INV_START():p==='termine.json'?{termine:[]}:p==='push.json'?{geraete:{},prefs:{}}:p==='duelle.json'?{duelle:[],bilanz:{}}:{};
 function overlay(path,data){const ops=OUT.list.filter(x=>x.path===path);if(!ops.length)return data;const d=clone(data??defFor(path));ops.forEach(x=>{try{OPS[x.op.t](d,x.op)}catch(_){}});return d}
-function lokal(path){if(path==='kegelspiel.json')return S.mini;if(path==='termine.json')return S.termine;if(path==='bemerkungen.json')return S.bem;if(path==='inventar.json')return S.inv;if(path==='push.json')return S.push||null;if(path==='bestellhistorie.json')return S.bh;
+function lokal(path){if(path==='kegelspiel.json')return S.mini;if(path==='termine.json')return S.termine;if(path==='bemerkungen.json')return S.bem;if(path==='inventar.json')return S.inv;if(path==='push.json')return S.push||null;if(path==='bestellhistorie.json')return S.bh;if(path==='duelle.json')return S.duelle||null;
  if(path.startsWith('bestellungen/'))return S.bestFor===path.slice(13,-5)?S.best:null;
  if(path.startsWith('spiele/')){const tid=path.slice(7,-5);return S.spielCache[tid]=S.spielCache[tid]||{spiele:[]}}return null}
-function setLokal(path,d){if(path==='kegelspiel.json')S.mini=d;else if(path==='inventar.json')S.inv=d;else if(path==='bemerkungen.json')S.bem=d;else if(path==='termine.json')S.termine=d;else if(path==='bestellhistorie.json')S.bh=d;else if(path.startsWith('bestellungen/')){if(S.bestFor===path.slice(13,-5))S.best=d}else if(path.startsWith('spiele/'))S.spielCache[path.slice(7,-5)]=d}
+function setLokal(path,d){if(path==='kegelspiel.json')S.mini=d;else if(path==='inventar.json')S.inv=d;else if(path==='bemerkungen.json')S.bem=d;else if(path==='termine.json')S.termine=d;else if(path==='bestellhistorie.json')S.bh=d;else if(path==='duelle.json')S.duelle=d;else if(path.startsWith('bestellungen/')){if(S.bestFor===path.slice(13,-5))S.best=d}else if(path.startsWith('spiele/'))S.spielCache[path.slice(7,-5)]=d}
 function enqueue(path,op,msg,delay=4000){OUT.list.push({id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),path,op,msg});lsSet('kt_outbox',JSON.stringify(OUT.list));
  const l=lokal(path);if(l)OPS[op.t](l,op);syncAnzeige();
  /* frühester Termin gewinnt: eine später eingereihte Meldung mit langer Wartezeit verschiebt eilige Änderungen nicht */
@@ -614,7 +676,7 @@ function konto(mid){
 }
 
 /* ---------------- Rahmen ---------------- */
-const TABS=[['start','🏠','Start'],['termine','📅','Termine'],['abend','🎳','Abend'],['essen','🍽️','Essen'],['spiele','🎲','Spiele'],['mehr','☰','Mehr']];
+const TABS=[['start','🏠','Start'],['termine','📅','Termine'],['abend','🎳','Abend'],['essen','🍽️','Essen'],['spiele','🎲','Spiele'],['spielecke','🕹️','Spielecke'],['mehr','☰','Mehr']];
 function shell(){
  $('#app').innerHTML=`<header><img src="logo.png" alt=""><div class="t"><b id="htitle">Schwelmer Kegeltreff</b><small>${esc(meName())}${Store.isDemo()?' · Demo':''}${THEMES[themeAktiv()]?.motto?` · <span class="slogan">${THEMES[themeAktiv()].motto}</span>`:''}</small></div><span id="sync" onclick="act.syncJetzt()" style="cursor:pointer"></span>${S.me&&M(S.me)?`<button class="hb hav" title="Mein Profil" aria-label="Mein Profil" onclick="gehe('profil')">${av(S.me,M(S.me).spitzname)}</button>`:''}${S.me?(adminOffen()?`<button class="hb adm on" title="Admin angemeldet – antippen zum Sperren" aria-label="Admin angemeldet, antippen zum Sperren" onclick="act.adminSperren()">🔓<span>Admin</span></button>`:`<button class="hb adm" title="Als Admin anmelden" aria-label="Als Admin anmelden" onclick="act.adminLogin()">🔒</button>`):''}<button class="hb" title="${stilAktiv()==='flutlicht'?'Hell':'Dunkel'} schalten" aria-label="Hell oder dunkel" onclick="act.hellDunkel()">${stilAktiv()==='flutlicht'?'☀️':'🌙'}</button><button class="hb" title="Aktualisieren" onclick="act.reload()">↻</button></header>
  <div id="upd"></div><main id="main"></main>
@@ -625,7 +687,7 @@ function go(tab){flushTermine();if(saveTimer)speichereAbend();if(S.tab===tab&&ta
 function render(){const m=$('#main');if(!m)return;
  try{if(S.tab==='kasse'){S.tab='mehr';S.sub='kasse'}
  m.className=S.tab==='abend'?'wide':'';
- m.innerHTML=({start:vStart,termine:vTermine,abend:vAbend,spiele:vSpiele,essen:vEssen,mehr:vMehr}[S.tab]||vStart)();after();foldSections();wachPruefen()}
+ m.innerHTML=({start:vStart,termine:vTermine,abend:vAbend,spiele:vSpiele,spielecke:vSpielecke,essen:vEssen,mehr:vMehr}[S.tab]||vStart)();after();foldSections();wachPruefen()}
  catch(e){console.error(e);m.innerHTML=`<div class="card rot">Fehler: ${esc(e.message)}</div>`}}
 /* ---------- Wischgesten ----------
    Auf einer Unterseite (mit „‹ Zurück“): nach rechts wischen = zurück.
@@ -633,7 +695,7 @@ function render(){const m=$('#main');if(!m)return;
    Nicht beim Tippen in Felder, in seitlich scrollbaren Leisten, offenen Fenstern oder dem Rundgang. */
 let WISCH=null;
 const querScrollbar=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
-document.addEventListener('touchstart',e=>{WISCH=null;if(e.touches.length!==1||$('#sheet')||$('#tour')||$('.guthol')||$('#mini')||!$('#app nav'))return;
+document.addEventListener('touchstart',e=>{WISCH=null;if(e.touches.length!==1||$('#sheet')||$('#tour')||$('.guthol')||$('#mini')||$('#sudo')||!$('#app nav'))return;
  const t=e.touches[0],el=e.target;if(el.closest('input,textarea,select,[contenteditable],nav,header,.noswipe')||querScrollbar(el))return;
  if(t.clientX<18&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)return; // Browser-eigene Zurück-Geste am Rand nicht stören
  WISCH={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
@@ -648,13 +710,13 @@ function appTop(sanft){const a=SCR();if(a){if(sanft&&a.scrollTo)a.scrollTo({top:
 function navZustand(){if(SPERRE!=null)return;document.body.classList.toggle('unten',appY()>12)}
 /* Fenster (Sheets, Rundgang, Abschluss-Animation): solange offen, steht die App dahinter still – erst das Fenster erledigen. */
 let SPERRE=null;
-function modalSperre(){const auf=!!($('#sheet')||$('#tour')||$('.guthol')||$('#mini'));const b=document.body;
+function modalSperre(){const auf=!!($('#sheet')||$('#tour')||$('.guthol')||$('#mini')||$('#sudo'));const b=document.body;
  if(auf&&SPERRE==null){SPERRE=appY();document.documentElement.classList.add('modal')}
  else if(!auf&&SPERRE!=null){const y=SPERRE;SPERRE=null;document.documentElement.classList.remove('modal');const a=SCR();if(a)a.scrollTop=y;window.scrollTo(0,0);vvSetzen();navZustand()}}
 /* iPhone: Schließt die Tastatur in einem Fenster, bleibt die Ansicht sonst verschoben (Tipps landen daneben) → zurückrücken */
 document.addEventListener('focusout',()=>setTimeout(()=>{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;window.scrollTo(0,0);vvSetzen()},120));
 /* Wischen/Scrollen hinter dem Fenster blockieren – im Fenster selbst darf gescrollt werden */
-document.addEventListener('touchmove',e=>{if(SPERRE==null)return;const sc=e.target.closest&&e.target.closest('#sheet .sh,#tour .tk');if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(SPERRE==null)return;const sc=e.target.closest&&e.target.closest('#sheet .sh,#tour .tk,#sudo');if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault()},{passive:false});
 new MutationObserver(modalSperre).observe(document.body,{childList:true});
 /* Tastatur auf dem iPhone: Fenster bleibt am sichtbaren unteren Rand (über der Tastatur) statt mit der Seite zu verrutschen */
 function vvSetzen(){const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;r.setProperty('--vvt',Math.max(0,Math.round(v.offsetTop))+'px');r.setProperty('--vvb',Math.max(0,Math.round(innerHeight-v.height-v.offsetTop))+'px');r.setProperty('--vvh',Math.round(v.height)+'px');document.documentElement.classList.toggle('tastatur',innerHeight-v.height>120)}
@@ -845,11 +907,11 @@ function vAbend(){
  const st=strafen(),pres=a.spieler.filter(p=>p.anwesend);
  const kats=[...st.map(s=>({id:s.id,name:s.name,betrag:s.betrag})),{id:'spiele',name:'Spiele €'},{id:'sonstiges',name:'Sonstiges €'}];
  if(S.anwOpen==null)S.anwOpen=!pres.length;
- let h=`<div class="kopf2"><select class="kopfsel" onchange="S.selAbend=this.value;render()">${terminOpts(tid,x=>x.status!=='ausgefallen')}</select><div class="card"><details ${S.anwOpen?'open':''} ontoggle="S.anwOpen=this.open"><summary>👥 Anwesend: ${pres.length}${a.spieler.some(p=>p.gast&&p.anwesend)?' · Gäste: '+a.spieler.filter(p=>p.gast&&p.anwesend).length:''}</summary>
+ let h=`<div class="kopf2"><select class="kopfsel" onchange="S.selAbend=this.value;render()">${terminOpts(tid,x=>x.status!=='ausgefallen')}</select><div class="card anwk"><details ${S.anwOpen?'open':''} ontoggle="S.anwOpen=this.open"><summary>👥 Anwesend: ${pres.length}${a.spieler.some(p=>p.gast&&p.anwesend)?' · Gäste: '+a.spieler.filter(p=>p.gast&&p.anwesend).length:''}</summary>
   <div class="chips wrap anw" style="margin-top:12px">${a.spieler.map((p,i)=>`<button class="chip ${p.anwesend?'an':''} ${p.gast?'gast':''}" title="${esc(p.name)}" onclick="act.toggleAnw(${i})">${p.anwesend?'✓ ':''}${esc(p.name)}${p.gast?' (Gast)':''}</button>`).join('')}</div>
   <div class="row" style="margin-top:12px"><input class="f" id="gastname" placeholder="Name des Gastes" onkeydown="if(event.key==='Enter')act.gast()"><button class="btn" onclick="act.gast()">+ Gast</button></div></details></div>${sitzFest?sitzKlapp(tid):''}<div class="chips" style="margin:0">${wachKnopf()}</div></div>`+(sitzFest?'':sitzKarte(tid,true));
  if(S.kat==='essen'||!kats.some(k=>k.id===S.kat))S.kat=kats[0].id;
- h+=`<div class="erf"><div class="katnav">${kats.map(k=>{const sum=k.betrag==null?0:pres.reduce((n,p)=>n+(p.counts?.[k.id]||0),0);
+ h+=`<div class="erf abl"><div class="katnav">${kats.map(k=>{const sum=k.betrag==null?0:pres.reduce((n,p)=>n+(p.counts?.[k.id]||0),0);
   return`<button class="kat ${S.kat===k.id?'on':''}" onclick="S.kat='${k.id}';S.minus=false;rerender()"><i>${KAT_EMO[k.id]||'•'}</i><span>${esc(k.name.replace(/\s*\(.*\)/,''))}<small>${k.betrag!=null?eur(k.betrag)+(sum?' · '+sum+'×':''):'Betrag'}</small></span></button>`}).join('')}</div><div class="card erf-main">`;
  if(['spiele','sonstiges'].includes(S.kat)){
   h+=`<p class="muted small" style="margin-top:0">${S.kat==='spiele'?'Strafen aus den Spielen als Betrag je Spieler. Tipp: Spiele weiter unten unter „🏆 Spiele heute“ eintragen – dann rechnet die Tafel Platzierungen und verlorene Teamspiele automatisch. Hier nur Zusätzliches eintragen.':'Sonstiges, z. B. Schnapsrunde oder Korrektur.'}</p>
@@ -860,19 +922,22 @@ function vAbend(){
    <button class="btn s ${S.minus?'d':''}" onclick="S.minus=!S.minus;rerender()">${S.minus?'− Korrektur an':'− Korrektur'}</button></div>
   <div class="grid">${pres.map(p=>{const i=a.spieler.indexOf(p);return`<button class="tap ${S.minus?'minus':''}" onclick="act.tap(${i})"><b>${p.counts?.[S.kat]||0}</b>${esc(p.name)}</button>`}).join('')}</div>`;
  }
- h+=`</div></div>${spieleHeute(tid,true)}<div id="abend-sum"></div>
- <div class="card"><details ${S.reOpen??!num(a.rechnung.gesamt??a.rechnung.getraenke)?'open':''} ontoggle="S.reOpen=this.open"><summary>🧾 Rechnung Samos</summary><div id="rechnung"></div></details></div>
+ h+=`</div><div class="abl-sp">${spieleHeute(tid,true)}</div><div class="abl-taf" id="abend-sum"></div>
+ <div class="abl-re"><div class="card"><details ${S.reOpen??!num(a.rechnung.gesamt??a.rechnung.getraenke)?'open':''} ontoggle="S.reOpen=this.open"><summary>🧾 Rechnung Samos</summary><div id="rechnung"></div></details></div>
  <div class="row"><button class="btn f" onclick="speichereAbend()">💾 Speichern</button><button class="btn d f" onclick="act.abschliessen()">Abend abschließen</button></div>
- ${resetKnopf(tid,'🗑 Abend zurücksetzen')}`;
+ ${resetKnopf(tid,'🗑 Abend zurücksetzen')}</div></div>`;
  afterHooks.push(()=>{renderAbendSum();renderRechnung();const n=$('.katnav'),k=$('.kat.on');if(n&&k&&getComputedStyle(n).display==='flex')n.scrollLeft=k.offsetLeft-n.clientWidth/2+k.offsetWidth/2});return h;
 }
+/* Tablet/Laptop im Querformat: Strichliste dreispaltig (Strafarten | Kacheln | Tafel), Tafel immer offen – CSS .abl */
+const ABEND_BREIT=matchMedia('(min-width:1000px) and (orientation:landscape)'),abendBreit=()=>ABEND_BREIT.matches;
+ABEND_BREIT.addEventListener?.('change',()=>{if(S.tab==='abend')renderAbendSum()});
 function renderAbendSum(open){const el=$('#abend-sum');if(!el||!S.abend)return;
  const a=S.abend,{res,max}=berechneAbend(a,S.verein),st=strafen().filter(s=>['pudel','glocke','neun','kranz','figur'].includes(s.id));
  const short={pudel:'P',glocke:'G',neun:'9',kranz:'K',figur:'F'};let sum=0,sumS=0;
  const abw=a.spieler.filter(p=>res[p.id]?.abwesend),top=a.spieler.filter(p=>res[p.id]&&!res[p.id].abwesend&&!p.gast&&max>0&&res[p.id].strafe===max);
  const rows=a.spieler.filter(p=>res[p.id]&&!res[p.id].abwesend).map(p=>{const r=res[p.id];sum+=r.gesamt;sumS+=r.strafe;
   return`<tr><td>${esc(p.name)}${p.gast?' <span class="muted">(G)</span>':''}${top.includes(p)?' ⬆️':''}</td>${st.map(s=>`<td>${p.counts?.[s.id]||''}</td>`).join('')+`<td>${num(p.spiele)+(r.spieleAuto||0)?fmtN(num(p.spiele)+(r.spieleAuto||0),2):''}</td>`}<td><b>${eur(r.strafe)}</b></td><td>${eur(r.gesamt)}</td></tr>`}).join('');
- const isOpen=open||lsGet('kt_tafel_open')==='1';
+ const isOpen=open||abendBreit()||lsGet('kt_tafel_open')==='1';
  el.innerHTML=`<div class="card"><details ${isOpen?'open':''} ontoggle="lsSet('kt_tafel_open',this.open?'1':'0')"><summary>📋 Tafel <span class="muted small" style="margin-left:auto;margin-right:8px">Strafen ${eur(sumS)}</span></summary>
  <div style="overflow-x:auto;margin-top:8px"><table><tr><th>Name</th>${st.map(s=>`<th title="${esc(s.name)}">${short[s.id]}</th>`).join('')}<th>Spiele</th><th>Strafe</th><th>Gesamt</th></tr>${rows}
  <tr class="sum"><td>Summe</td><td colspan="${st.length+1}"></td><td>${eur(sumS)}</td><td>${eur(sum)}</td></tr></table></div>
@@ -1608,7 +1673,7 @@ function kegelSpiel(box,opt){
  cv.addEventListener('pointercancel',()=>{zug=null});
  raf=requestAnimationFrame(zeichne);
  return{neu(stehen){st=kpNeu(cfg(),stehen);if(!stehen||stehen.length===9){st.pins.forEach(p=>p.neu=true);aufbau=0}phase='warten';zeit=0;if(reduziert)camY=0},melde:hinweis,stop(){cancelAnimationFrame(raf);KT.stop();removeEventListener('resize',groesse)}}}
-const MINI_AN=()=>lsGet('kt_mini')!=='0',MINI_DATEI='kegelspiel.json';
+const MINI_DATEI='kegelspiel.json';
 const MINI_SPIELE={
  frei:{i:'🎳',name:'Freies Werfen',tafel:'FREIES WERFEN',erkl:'1, 2 oder 3 Würfe. Getroffene Kegel bleiben weg, die restlichen müssen fallen.'},
  gross:{i:'🏠',name:'Große Hausnummer',tafel:'GROSSE HAUSNUMMER',erkl:'3 Würfe in die Vollen. Jedes Holz kommt nach vorne, in die Mitte oder nach hinten – die größte Zahl gewinnt (999). Ein Pudel zählt als 0.'},
@@ -1625,20 +1690,22 @@ const miniKey=E=>E.spiel+(E.spiel==='frei'?E.wuerfe:'')+'_'+E.stufe;
 const miniBest=(id,key)=>(((S.mini?.personen||{})[id]||{}).best||{})[key];
 const miniBilTxt=(st,stufe)=>st.w?`${st.w} ${st.w===1?'Wurf':'Würfe'} · Ø ${fmtN(st.holz/st.w)} Holz · ${st.neun}× Neune · ${st.kranz}× Kranz · ${st.pudel}× Pudel`:stufe==='samos'?'So wie bei uns im Samos: selten Neune, oft Pudel 😉':'Noch kein Wurf in dieser Stufe';
 let MINI_SPIEL=null;
-function minispiel(manuell){if($('#mini'))return;lsSet('kt_mini_ts',String(Date.now()));
+/* dm (Duell-Modus, ab 1.12): {stufe, titel, tafel(lauf,phase,R), onErgebnis(e) → {i,titel,text,klein,gut}} – genau ein Wurf in die Vollen,
+   keine Spielauswahl, ✕ erst nach dem Ausrollen. */
+function minispiel(manuell,dm){if($('#mini'))return;
  if(S.mini===undefined)S.mini=overlay(MINI_DATEI,{personen:{}});
- let E=miniCfg(),R={nr:1,holz:0,liste:[],stehen:null,letzt:null,slots:[null,null,null],wahl:false};
+ let E=dm?{spiel:'frei',wuerfe:1,stufe:dm.stufe==='samos'?'samos':'locker'}:miniCfg(),R={nr:1,holz:0,liste:[],stehen:null,letzt:null,slots:[null,null,null],wahl:false};
  const box=document.createElement('div');box.id='mini';box.setAttribute('role','dialog');box.setAttribute('aria-label','Minispiel');
- box.innerHTML=`<div class="mi-top"><button class="mi-rund" data-a="zu" aria-label="Spiel verlassen">✕</button><span class="f"></span><button class="mi-modus" data-a="einst" aria-label="Spiel wählen"></button><button class="mi-rund" data-a="ton" aria-label="Töne an/aus">${KT.an()?'🔊':'🔇'}</button></div>
+ box.innerHTML=`<div class="mi-top"><button class="mi-rund" data-a="zu" aria-label="Spiel verlassen">✕</button><span class="f"></span><button class="mi-modus" data-a="${dm?'':'einst'}" aria-label="${dm?'Duell':'Spiel wählen'}"></button><button class="mi-rund" data-a="ton" aria-label="Töne an/aus">${KT.an()?'🔊':'🔇'}</button></div>
   <div class="mi-hint">Kugel greifen und nach oben wischen · Bogen = Drall · Antippen = gerader Wurf</div><div class="mi-wahl" hidden></div><div class="mi-karte" hidden></div><div class="mi-einst" hidden></div><div class="mi-toast" hidden></div>`;
  document.body.appendChild(box);modalSperre();
  const q=s=>box.querySelector(s),haus=()=>E.spiel==='gross'||E.spiel==='klein',anz=()=>E.spiel==='frei'?E.wuerfe:3;
  const nrTxt=(sl,l)=>sl.map(x=>x===null?(l||'_'):x).join('');
- const modusTxt=()=>`${MINI_SPIELE[E.spiel].i} ${MINI_SPIELE[E.spiel].name}${E.spiel==='frei'?` · ${E.wuerfe} ${E.wuerfe===1?'Wurf':'Würfe'}`:''} · ${MINI_STUFE_N[E.stufe].split(' ')[0]}`;
+ const modusTxt=()=>dm?dm.titel:`${MINI_SPIELE[E.spiel].i} ${MINI_SPIELE[E.spiel].name}${E.spiel==='frei'?` · ${E.wuerfe} ${E.wuerfe===1?'Wurf':'Würfe'}`:''} · ${MINI_STUFE_N[E.stufe].split(' ')[0]}`;
  const mtoast=t=>{const el=q('.mi-toast');el.textContent=t;el.hidden=false;clearTimeout(mtoast.t);mtoast.t=setTimeout(()=>el.hidden=true,2200)};
  const kurz=e=>e.typ==='pudel'?'🐩':e.typ==='neun'?'9️⃣':e.typ==='kranz'?'👑':String(e.holz);
  function neueRunde(){R={nr:1,holz:0,liste:[],stehen:null,letzt:null,slots:[null,null,null],wahl:false};q('.mi-karte').hidden=true;q('.mi-wahl').hidden=true;q('.mi-modus').textContent=modusTxt();MINI_SPIEL&&MINI_SPIEL.neu();q('.mi-hint').hidden=false}
- function tafel(lauf,phase){const sp=MINI_SPIELE[E.spiel],holz=phase==='warten'?(R.letzt?R.letzt.holz:'–'):lauf,w=`WURF ${Math.min(R.nr,anz())}/${anz()}`;
+ function tafel(lauf,phase){if(dm)return dm.tafel(lauf,phase,R);const sp=MINI_SPIELE[E.spiel],holz=phase==='warten'?(R.letzt?R.letzt.holz:'–'):lauf,w=`WURF ${Math.min(R.nr,anz())}/${anz()}`;
   if(haus())return{titel:sp.tafel,zahl:nrTxt(R.slots,'·'),z1:w,z2:`HOLZ ${holz}`};
   return{titel:anz()===1?'EIN WURF':sp.tafel,zahl:String(holz),z1:anz()>1?w:'',z2:anz()>1?`GESAMT ${R.holz+(phase==='warten'?0:lauf)}${E.spiel==='abr'?'/27':''}`:''}}
  function platzWahl(z,pudel){R.wahl=true;const el=q('.mi-wahl');
@@ -1666,15 +1733,19 @@ function minispiel(manuell){if($('#mini'))return;lsSet('kt_mini_ts',String(Date.
   el.onclick=ev=>{ev.stopPropagation();if(ev.target.dataset.zu){el.hidden=true;return}const b=ev.target.closest('button');if(!b)return;
    if(b.dataset.los){E=miniCfg(Object.assign({},z));el.hidden=true;neueRunde();return}
    const key=b.parentElement.dataset.k;if(!key)return;z[key]=key==='wuerfe'?+b.dataset.v:b.dataset.v;zeig()}}
+ function duellEnde(e){if(!$('#mini'))return;const k=q('.mi-karte'),r=dm.onErgebnis(e)||{};R.fertig=true;k.className='mi-karte'+(r.gut?' gut':'')+(r.schlecht?' schlecht':'');
+  k.innerHTML=`<div class="i">${r.i||'⚔️'}</div><b>${esc(r.titel||'')}</b><span>${esc(r.text||'')}</span>${r.klein?`<small>${esc(r.klein)}</small>`:''}<div class="knr"><button class="p" data-a="fertig">Zurück zur Spielecke</button></div>`;k.hidden=false}
  box.addEventListener('pointerdown',()=>{box.dataset.tippt='1'});
  box.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if((a==='zu'||a==='fertig')&&dm&&R.geworfen&&!R.fertig){mtoast('Erst ausrollen lassen …');return}
   if(a==='zu'||a==='fertig')miniZu();else if(a==='einst')einst();else if(a==='neu')neueRunde();
   else if(a==='ton'){lsSet('kt_mini_ton',KT.an()?'0':'1');if(KT.an())KT.start();else KT.stop();ev.target.closest('button').textContent=KT.an()?'🔊':'🔇'}});
- MINI_SPIEL=kegelSpiel(box,{stufe:()=>E.stufe,tafel,darf:()=>!R.wahl,gesperrt:()=>mtoast('Erst wählen: vorne, Mitte oder hinten'),
-  onWurf(){q('.mi-hint').hidden=true;R.letzt=null},onErgebnis(e){if(!$('#mini'))return;
+ MINI_SPIEL=kegelSpiel(box,{stufe:()=>E.stufe,tafel,darf:()=>!R.wahl&&!(dm&&R.geworfen),gesperrt:()=>mtoast(dm?'Dein Wurf ist gemacht 👍':'Erst wählen: vorne, Mitte oder hinten'),
+  onWurf(){q('.mi-hint').hidden=true;R.letzt=null;if(dm)R.geworfen=true},onErgebnis(e){if(!$('#mini'))return;
   enqueue(MINI_DATEI,{t:'miniWurf',who:S.me,stufe:E.stufe,typ:e.typ,holz:e.holz,ts:new Date().toISOString()},'Minispiel',15000);
   R.liste.push(e);R.holz+=e.holz;R.letzt=e;
   const txt=e.typ==='pudel'?'Pudel! 🐩':e.typ==='neun'?'Alle Neune! 🎉':e.typ==='kranz'?'Kranz! 👑':e.abgeraeumt?'Abgeräumt! 🧹':e.holz===0?'Daneben 🙈':e.holz+' Holz';
+  if(dm){MINI_SPIEL.melde(txt,true,1.1);setTimeout(()=>duellEnde(e),e.typ==='pudel'?600:1000);return}
   if(haus()){/* Pudel: kleine Hausnummer = 9, große Hausnummer = 0 */const zf=e.typ==='pudel'?(E.spiel==='klein'?9:0):e.holz,frei=R.slots.map((x,i)=>x===null?i:-1).filter(i=>i>=0);
    MINI_SPIEL.melde(e.typ==='pudel'?`Pudel = ${zf}! 🐩`:txt,true,1.1);
    if(frei.length===1){R.slots[frei[0]]=zf;setTimeout(ende,900);return}
@@ -1682,12 +1753,11 @@ function minispiel(manuell){if($('#mini'))return;lsSet('kt_mini_ts',String(Date.
   if(R.nr<anz()){MINI_SPIEL.melde(txt,true,1.1);R.stehen=e.typ==='neun'||e.abgeraeumt?null:e.stehen;setTimeout(()=>{if(!$('#mini'))return;R.nr++;MINI_SPIEL.neu(R.stehen)},1100)}
   else setTimeout(ende,e.typ==='pudel'?300:700)}});
  neueRunde()}
-function miniZu(){const b=$('#mini');if(!b)return;if(MINI_SPIEL){MINI_SPIEL.stop();MINI_SPIEL=null}b.classList.add('aus');setTimeout(()=>{b.remove();modalSperre();if(S.tab==='start'||S.sub==='profil')rerender()},250)}
+function miniZu(){const b=$('#mini');if(!b)return;if(MINI_SPIEL){MINI_SPIEL.stop();MINI_SPIEL=null}b.classList.add('aus');setTimeout(()=>{b.remove();modalSperre();if(S.tab==='spielecke')rerender()},250)}
 /* Statistik aus kegelspiel.json + noch nicht hochgeladene Würfe dieses Geräts; stufe weglassen = beide zusammen */
 function miniStat(id,stufe){const P=(S.mini?.personen||{})[id]||{},z={w:0,holz:0,neun:0,kranz:0,pudel:0};
  (stufe?[stufe]:['locker','samos']).forEach(k=>{const q=P[k]||{};for(const f in z)z[f]+=q[f]||0});return z}
-function miniLaden(){if(S.mini===undefined&&!S.miniLaden){S.miniLaden=true;Store.get(MINI_DATEI).then(r=>{S.mini=overlay(MINI_DATEI,r.data||{personen:{}})}).catch(()=>{S.mini=S.mini||overlay(MINI_DATEI,{personen:{}})}).finally(()=>{S.miniLaden=false;if(!$('#mini')&&(S.tab==='start'||S.sub==='profil'))rerender()})}}
-function miniBeimStart(){if(!S.me||!MINI_AN()||!lsGet('kt_tour')||/[?&]u=/.test(location.search))return;if(Date.now()-(+lsGet('kt_mini_ts')||0)<3*3600e3)return;if(S.tab==='abend')return;setTimeout(()=>minispiel(false),350)}
+function miniLaden(){if(S.mini===undefined&&!S.miniLaden){S.miniLaden=true;Store.get(MINI_DATEI).then(r=>{S.mini=overlay(MINI_DATEI,r.data||{personen:{}})}).catch(()=>{S.mini=S.mini||overlay(MINI_DATEI,{personen:{}})}).finally(()=>{S.miniLaden=false;if(!$('#mini')&&!$('#sudo')&&S.tab==='spielecke')rerender()})}}
 function miniKarte(){const st=miniStat(S.me);
  return`<button class="mini-k" onclick="minispiel(true)"><span class="mi-ic">🎳</span><span class="g"><b>Minispiel: Kegelbahn</b><span class="small muted">${st.w?`${st.w} Würfe · ${st.neun}× Alle Neune · ${st.pudel}× Pudel`:'Hausnummer, Abräumen oder einfach werfen'}</span></span><span class="go">Spielen</span></button>`}
 act.miniProfilStufe=s=>{const c=miniCfg();c.stufe=s;miniCfg(c);rerender()};
@@ -1696,15 +1766,231 @@ function miniRekorde(s){const P=S.mini?.personen||{};
  return[['gross','🏠 Große Hausnummer',false,true],['klein','🏡 Kleine Hausnummer',true,true],['abr','🧹 Abräumen',false,false]].map(([sp,t,tief,h])=>{const key=sp+'_'+s;let bw,bid;
   for(const[id,v]of Object.entries(P)){const x=(v.best||{})[key];if(x===undefined||!M(id))continue;if(bw===undefined||(tief?x<bw:x>bw)){bw=x;bid=id}}
   const f=v=>v===undefined?'–':h?String(v).padStart(3,'0'):v+' Holz';return{t,rek:bw===undefined?null:`${f(bw)} · ${nameOf(bid)}`,mein:f(miniBest(S.me,key))}})}
-function miniProfil(){const s=miniStufe(),st=miniStat(S.me,s),P=S.mini?.personen||{};
+/* Spielecke → Kegelbahn: Bilanz, Rekorde und Bestenliste je Stufe (bis 1.12 im Profil) */
+function miniBereich(){const s=miniStufe(),st=miniStat(S.me,s),P=S.mini?.personen||{};
  const top=Object.entries(P).map(([k,v])=>[k,v[s]||{}]).filter(([k,v])=>M(k)&&v.w).sort((a,b)=>(b[1].neun-a[1].neun)||(b[1].holz/b[1].w-a[1].holz/a[1].w)).slice(0,5),rek=miniRekorde(s);
- return`<div class="card"><h3>🎳 Minispiel</h3>
-  <label class="row" style="margin:0;gap:10px;cursor:pointer"><input type="checkbox" ${MINI_AN()?'checked':''} onchange="lsSet('kt_mini',this.checked?'1':'0');toast(this.checked?'Minispiel beim Start an':'Minispiel beim Start aus')" style="width:auto;min-height:0"><span class="f">Beim Öffnen der App einen Wurf anbieten <span class="muted small">(höchstens alle 3 Std.)</span></span></label>
-  <div class="chips wrap" style="margin-top:12px">${MINI_STUFEN.map(([k,t])=>`<button class="chip ${k===s?'on':''}" onclick="act.miniProfilStufe('${k}')">${t}</button>`).join('')}</div>
+ return`<div class="card"><h3>📊 Deine Bilanz & Rekorde</h3>
+  <div class="chips wrap">${MINI_STUFEN.map(([k,t])=>`<button class="chip ${k===s?'on':''}" onclick="act.miniProfilStufe('${k}')">${t}</button>`).join('')}</div>
   <div class="tiles" style="margin-top:12px"><div class="tile"><div class="k">Würfe</div><div class="v">${st.w}</div><div class="s">Ø ${st.w?fmtN(st.holz/st.w):'–'} Holz</div></div><div class="tile"><div class="k">🎉 Alle Neune</div><div class="v">${st.neun}</div><div class="s">👑 Kranz: ${st.kranz}</div></div><div class="tile"><div class="k">🐩 Pudel</div><div class="v">${st.pudel}</div><div class="s">${st.w?Math.round(st.pudel/st.w*100)+' %':'–'}</div></div></div>
   <div class="sec" style="margin-top:12px">Rekorde ${esc(KSTUFE[s].name)}</div><ul class="l">${rek.map(r=>`<li><div class="g"><b>${r.t}</b><div class="muted small">Vereinsrekord: ${r.rek?esc(r.rek):'noch keiner'} · Deine Bestleistung: ${r.mein}</div></div></li>`).join('')}</ul>
-  ${top.length?`<div class="sec" style="margin-top:12px">Bestenliste ${esc(KSTUFE[s].name)} (meiste Alle Neune)</div><ul class="l">${top.map(([k,v],i)=>`<li><span class="av">${i+1}</span><div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.neun}× Alle Neune · Ø ${fmtN(v.holz/v.w)} Holz · ${v.w} Würfe</div></div></li>`).join('')}</ul>`:''}
-  <button class="btn w" style="margin-top:12px" onclick="minispiel(true)">🎳 Jetzt spielen</button></div>`}
+  ${top.length?`<div class="sec" style="margin-top:12px">Bestenliste ${esc(KSTUFE[s].name)} (meiste Alle Neune)</div><ul class="l">${top.map(([k,v],i)=>`<li><span class="av">${i+1}</span><div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.neun}× Alle Neune · Ø ${fmtN(v.holz/v.w)} Holz · ${v.w} Würfe</div></div></li>`).join('')}</ul>`:''}</div>`}
+
+/* ---------------- SPIELECKE (ab 1.12.0): Duelle auf der Kegelbahn & Sudoku ----------------
+   Reiter „🕹️ Spielecke“ (vSpielecke): Duelle, Kegelbahn (Minispiel), Sudoku.
+   DUELL (duelle.json): 1 gegen 1, abwechselnd je EIN Wurf in die Vollen auf der Minispiel-Bahn; wer nach n Würfen (5/10) mehr Holz hat, gewinnt.
+   Der Herausforderer legt mit dem ersten Wurf vor – erst dann entsteht das Duell (Op duellNeu). Gegner fest oder offen („wer zuerst wirft, ist drin“).
+   {duelle:[{id,von,gegner|null,stufe,n,ts,zuletzt,w:{pid:[{h,t,ts}]},status:'laeuft'|'fertig'|'abgebrochen',
+     ende:{ts,sieger|null,grund:'punkte'|'aufgabe'|'zeit'|'zurueck'|'abgelehnt'|'verfallen',von}}], bilanz:{pid:{s,u,n,holz,w}}}
+   Wer 3 Tage nicht wirft, verliert kampflos (irgendein Gerät trägt das ein, Op duellAus grund 'zeit'); ein offenes Duell ohne Gegner verfällt
+   nach 7 Tagen. Beendete Duelle bleiben 30 Tage sichtbar, die Bilanz (Siege/Unentschieden/Niederlagen) für immer.
+   Mitteilungen verschickt App-Daten/mitteilungen/senden.cjs (Gruppe „spiele“, Thema duell). */
+const DUELL_DATEI='duelle.json',DUELL_FRIST=3*864e5,DUELL_OFFEN=7*864e5,DUELL_WUERFE=[5,10];
+const duelle=()=>S.duelle?.duelle||[];
+const dW=(d,p)=>(p&&d.w?.[p])||[];
+const dSum=(d,p)=>dW(d,p).reduce((a,x)=>a+(+x.h||0),0);
+/* Wer ist dran? Spieler-ID · '*' = offen (jeder außer dem Herausforderer darf einsteigen) · null = vorbei */
+function duellDran(d){if(d.status!=='laeuft')return null;const a=dW(d,d.von).length,b=dW(d,d.gegner).length;if(a>b)return d.gegner||'*';return a<d.n?d.von:null}
+const duellAnderer=(d,p)=>p===d.von?d.gegner:d.von;
+function duellSieger(d){const a=dSum(d,d.von),b=dSum(d,d.gegner);return a>b?d.von:b>a?d.gegner:null}
+/* Frist abgelaufen (t = ISO-Zeit)? → {grund,sieger} oder null */
+function duellFrist(d,t){if(d.status!=='laeuft')return null;const dr=duellDran(d),alt=Date.parse(t)-Date.parse(d.zuletzt||d.ts);
+ if(dr==='*')return alt>DUELL_OFFEN?{grund:'verfallen',sieger:null}:null;
+ return dr&&alt>DUELL_FRIST?{grund:'zeit',sieger:duellAnderer(d,dr)}:null}
+/* Ergebnis einmalig in die Dauer-Bilanz buchen */
+function duellBuchen(root,x){root.bilanz=root.bilanz||{};const s=x.ende?.sieger;
+ for(const p of [x.von,x.gegner]){if(!p)continue;const b=root.bilanz[p]=root.bilanz[p]||{s:0,u:0,n:0,holz:0,w:0};if(s===p)b.s++;else if(!s)b.u++;else b.n++;b.holz+=dSum(x,p);b.w+=dW(x,p).length}}
+Object.assign(OPS,{
+ duellNeu:(d,o)=>{d.duelle=d.duelle||[];if(!d.duelle.some(x=>x.id===o.d.id))d.duelle.push(clone(o.d));const alt=new Date(Date.parse(o.d.ts)-30*864e5).toISOString();d.duelle=d.duelle.filter(x=>x.status==='laeuft'||(x.ende?.ts||x.ts)>alt)},
+ duellWurf:(d,o)=>{const x=(d.duelle||[]).find(q=>q.id===o.id);if(!x||x.status!=='laeuft'||duellFrist(x,o.ts))return;const dr=duellDran(x);
+  if(dr!==o.who&&!(dr==='*'&&o.who!==x.von))return;if(dr==='*')x.gegner=o.who;if(dW(x,o.who).length!==o.i)return;
+  x.w=x.w||{};(x.w[o.who]=x.w[o.who]||[]).push({h:o.h,t:o.typ,ts:o.ts});x.zuletzt=o.ts;
+  if(!duellDran(x)){x.status='fertig';x.ende={ts:o.ts,sieger:duellSieger(x),grund:'punkte'};duellBuchen(d,x)}},
+ duellAus:(d,o)=>{const x=(d.duelle||[]).find(q=>q.id===o.id);if(!x||x.status!=='laeuft')return;
+  if(o.grund==='zeit'){const f=duellFrist(x,o.ts);if(!f)return;x.status=f.grund==='verfallen'?'abgebrochen':'fertig';x.ende={ts:o.ts,sieger:f.sieger,grund:f.grund};if(x.status==='fertig')duellBuchen(d,x)}
+  else if(o.grund==='zurueck'){if(o.who!==x.von||dW(x,x.gegner).length)return;x.status='abgebrochen';x.ende={ts:o.ts,sieger:null,grund:'zurueck',von:o.who}}
+  else if(o.grund==='abgelehnt'){if(o.who!==x.gegner||dW(x,x.gegner).length)return;x.status='abgebrochen';x.ende={ts:o.ts,sieger:null,grund:'abgelehnt',von:o.who}}
+  else if(o.grund==='aufgabe'){if((o.who!==x.von&&o.who!==x.gegner)||!dW(x,x.gegner).length)return;x.status='fertig';x.ende={ts:o.ts,sieger:duellAnderer(x,o.who),grund:'aufgabe',von:o.who};duellBuchen(d,x)}}});
+function duelleLaden(maxAlter=15000){if(S.duelleLaden||(S.duelle!==undefined&&Date.now()-(S.duelleTs||0)<maxAlter))return;S.duelleLaden=true;
+ Store.get(DUELL_DATEI).then(r=>{S.duelle=r.data||overlay(DUELL_DATEI,{duelle:[],bilanz:{}});duelleFristen()}).catch(()=>{S.duelle=S.duelle||overlay(DUELL_DATEI,{duelle:[],bilanz:{}})})
+  .finally(()=>{S.duelleLaden=false;S.duelleTs=Date.now();if(!$('#mini')&&!$('#sheet')&&!$('#sudo')&&(S.tab==='spielecke'||S.tab==='start'))rerender()})}
+/* abgelaufene Duelle beenden (einmal je Duell und Sitzung) */
+function duelleFristen(){const t=new Date().toISOString();S.dFrist=S.dFrist||{};
+ for(const d of duelle())if(duellFrist(d,t)&&!S.dFrist[d.id]){S.dFrist[d.id]=1;enqueue(DUELL_DATEI,{t:'duellAus',id:d.id,grund:'zeit',ts:t},'Duell abgelaufen',8000)}}
+function duellListen(){const me=S.me,t=new Date().toISOString(),lauf=duelle().filter(d=>d.status==='laeuft'&&!duellFrist(d,t));
+ return{dran:lauf.filter(d=>duellDran(d)===me),warte:lauf.filter(d=>(d.von===me||d.gegner===me)&&duellDran(d)!==me),offen:lauf.filter(d=>duellDran(d)==='*'&&d.von!==me),
+  andere:lauf.filter(d=>d.von!==me&&d.gegner!==me&&duellDran(d)!=='*'),
+  fertig:duelle().filter(d=>d.status==='fertig').sort((a,b)=>(b.ende?.ts||'').localeCompare(a.ende?.ts||''))}}
+const dKurz=x=>x?(x.t==='pudel'?'🐩 0':x.t==='neun'?'9 🎉':x.t==='kranz'?'8 👑':String(x.h)):'';
+const dStufe=d=>d.stufe==='samos'?'🇬🇷 Samos':'😎 Locker';
+function duellStatus(d){const me=S.me,dr=duellDran(d),e=d.ende||{};
+ if(d.status==='fertig'){const s=e.sieger,g=e.grund==='aufgabe'?`${esc(nameOf(e.von))} hat aufgegeben`:e.grund==='zeit'?'kampflos (3 Tage kein Wurf)':'';return(s?`🏆 ${s===me?'Du hast gewonnen':esc(nameOf(s))+' gewinnt'}`:'🤝 Unentschieden')+(g?' · '+g:'')}
+ if(d.status==='abgebrochen')return e.grund==='abgelehnt'?`❌ ${esc(nameOf(e.von))} hat abgelehnt`:e.grund==='zurueck'?'zurückgezogen':'verfallen (kein Gegner)';
+ if(dr===me)return d.gegner===me&&!dW(d,me).length?'<b>Du bist herausgefordert!</b>':'<b>Du bist dran!</b>';
+ if(dr==='*')return d.von===me?'wartet auf einen Gegner':'offen – einfach einsteigen!';
+ return`${esc(nameOf(dr))} ist dran`}
+function duellZeile(d){const me=S.me,dr=duellDran(d),g=d.gegner,na=dW(d,d.von).length,nb=dW(d,g).length;
+ const btn=dr===me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">🎳 Werfen</button>`:dr==='*'&&d.von!==me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">⚔️ Einsteigen</button>`:'';
+ return`<li class="duell" onclick="act.duellZeigen('${d.id}')"><div class="d-st" aria-label="Stand"><b>${dSum(d,d.von)}</b><span>:</span><b>${g?dSum(d,g):'–'}</b></div>
+  <div class="g"><div><b>${esc(nameOf(d.von))}</b> <span class="muted small">gegen</span> <b>${g?esc(nameOf(g)):'?'}</b></div><div class="small muted">${duellStatus(d)} · Wurf ${Math.max(na,nb)}/${d.n} · ${dStufe(d)}</div></div>${btn}</li>`}
+function vSpielecke(){duelleLaden(15000);miniLaden();
+ const L=duellListen(),B=S.duelle?.bilanz||{},mb=B[S.me];
+ let h=`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">🕹️ Spielecke</h3><div class="muted small">Für zwischendurch: Kegel-Duelle 1 gegen 1, die Kegelbahn und Sudoku.</div></div><div style="font-size:40px;line-height:1">⚔️</div></div>
+  <button class="btn p w" style="margin-top:12px" onclick="act.duellNeu()">⚔️ Neues Duell starten</button></div>`;
+ h+=`<div class="sec">⚔️ Duelle</div><div class="card">`;
+ if(S.duelle===undefined)h+='<p class="muted small" style="margin:0">Lade …</p>';
+ else{const teil=(t,l)=>l.length?`<div class="d-k">${t}</div><ul class="l">${l.map(duellZeile).join('')}</ul>`:'';
+  h+=teil('Du bist dran',L.dran)+teil('Offen – wer zuerst wirft, ist drin',L.offen)+teil('Warten auf den Gegner',L.warte)+teil('Laufen gerade bei den anderen',L.andere);
+  if(!L.dran.length&&!L.offen.length&&!L.warte.length&&!L.andere.length)h+=`<p class="muted small" style="margin:0">Gerade läuft kein Duell. Fordere jemanden heraus – abwechselnd je ein Wurf in die Vollen, wer am Ende mehr Holz hat, gewinnt.</p>`;
+  h+=`<p class="muted small" style="margin:10px 0 0">${mb?`Deine Bilanz: <b>${mb.s}</b> ${mb.s===1?'Sieg':'Siege'} · <b>${mb.u}</b> unentschieden · <b>${mb.n}</b> ${mb.n===1?'Niederlage':'Niederlagen'} · `:''}Wer 3 Tage nicht wirft, verliert kampflos.</p>`}
+ h+=`</div>`;
+ if(L.fertig.length)h+=`<div class="sec">Letzte Ergebnisse</div><div class="card"><ul class="l">${L.fertig.slice(0,6).map(duellZeile).join('')}</ul></div>`;
+ const rang=Object.entries(B).filter(([k,v])=>M(k)&&v.s+v.u+v.n).sort((a,b)=>(b[1].s-a[1].s)||(a[1].n-b[1].n)||(b[1].holz/Math.max(1,b[1].w)-a[1].holz/Math.max(1,a[1].w)));
+ if(rang.length)h+=`<div class="sec">🏅 Duell-Rangliste</div><div class="card"><ul class="l">${rang.slice(0,10).map(([k,v],i)=>`<li${k===S.me?' style="font-weight:700"':''}><span class="av s">${i+1}</span>${av(k,nameOf(k))}<div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.s} S · ${v.u} U · ${v.n} N · Ø ${fmtN(v.holz/Math.max(1,v.w))} Holz je Wurf</div></div>${k!==S.me?`<button class="btn s" onclick="act.duellNeu('${k}')" aria-label="${esc(nameOf(k))} herausfordern">⚔️</button>`:''}</li>`).join('')}</ul></div>`;
+ miniLaden();h+=`<div class="sec">🎳 Kegelbahn</div><div class="card" style="padding:4px 8px">${miniKarte()}</div>${miniBereich()}`;
+ h+=`<div class="sec">🔢 Sudoku</div>${sudokuKarte()}`;
+ return h}
+/* Startseite: Hinweis, wenn ich im Duell dran bin oder ein offenes Duell wartet */
+function duellHinweis(){duelleLaden(60000);if(!S.duelle)return'';const L=duellListen(),l=[...L.dran,...L.offen];if(!l.length)return'';
+ return`<div class="card leih"><div class="row" style="align-items:flex-start"><div style="font-size:30px;line-height:1">⚔️</div><div class="f"><b>${L.dran.length?'Du bist im Duell dran!':'Ein Duell sucht einen Gegner'}</b>
+  ${l.slice(0,3).map(d=>{const er=duellAnderer(d,S.me)||d.von,neuF=d.gegner===S.me&&!dW(d,S.me).length;return`<div class="small" style="margin-top:4px">${neuF?'Herausforderung von':duellDran(d)==='*'?'Offen von':'Gegen'} <b>${esc(nameOf(er))}</b> · ${dSum(d,S.me)} : ${dSum(d,er)} · Wurf ${dW(d,S.me).length+1}/${d.n}</div>`}).join('')}
+  <button class="btn s p" style="margin-top:8px" onclick="go('spielecke')">Zur Spielecke</button></div></div></div>`}
+act.duellNeu=gegner=>{S.dF={gegner:gegner||'',n:10,stufe:miniStufe()};const f=S.dF;
+ const chip=(feld,v,l)=>`<button class="chip ${String(f[feld])===String(v)?'on':''}" aria-pressed="${String(f[feld])===String(v)}" onclick="act.dWahl(this,'${feld}','${v}')">${l}</button>`;
+ sheet(`<h3>⚔️ Neues Duell</h3><p class="muted small" style="margin-top:0">Abwechselnd je ein Wurf in die Vollen. Wer nach allen Würfen mehr Holz hat, gewinnt. Du legst mit dem ersten Wurf vor.</p>
+ <label>Gegner</label><div class="chips wrap">${chip('gegner','','🎲 Egal – offen für alle')}${aktive().filter(m=>m.id!==S.me).map(m=>chip('gegner',m.id,esc(m.spitzname))).join('')}</div>
+ <label>Würfe pro Spieler</label><div class="chips wrap">${DUELL_WUERFE.map(n=>chip('n',n,n+' Würfe')).join('')}</div>
+ <label>Bahn</label><div class="chips wrap">${MINI_STUFEN.map(([k,t])=>chip('stufe',k,t)).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.duellLos()">🎳 Ersten Wurf machen</button></div>`)};
+act.dWahl=(btn,feld,v)=>{if(!S.dF)return;S.dF[feld]=feld==='n'?+v:v;btn.parentNode.querySelectorAll('.chip').forEach(c=>{const an=c===btn;c.classList.toggle('on',an);c.setAttribute('aria-pressed',an)});vib()};
+act.duellLos=()=>{const f=S.dF;if(!f)return;const ts=new Date().toISOString();
+ const d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),von:S.me,gegner:f.gegner||null,stufe:f.stufe==='samos'?'samos':'locker',n:f.n||10,ts,zuletzt:ts,w:{},status:'laeuft'};
+ S.dF=null;closeSheet();if(S.duelle===undefined)S.duelle=overlay(DUELL_DATEI,{duelle:[],bilanz:{}});duellSpielen(d,true)};
+act.duellWerfen=async id=>{if(!Store.isDemo()&&navigator.onLine){try{S.duelle=(await Store.get(DUELL_DATEI)).data||S.duelle;S.duelleTs=Date.now()}catch(_){}}
+ const d=duelle().find(x=>x.id===id);if(!d)return toast('Duell nicht gefunden');const dr=duellDran(d);closeSheet();
+ if(duellFrist(d,new Date().toISOString())){duelleFristen();rerender();return toast('Dieses Duell ist abgelaufen')}
+ if(dr!==S.me&&!(dr==='*'&&d.von!==S.me)){rerender();return toast(dr==='*'?'Ihr könnt nicht gegen euch selbst spielen 😉':dr?`${nameOf(dr)} ist gerade dran`:'Das Duell ist schon vorbei')}
+ duellSpielen(d,false)};
+/* Ein Wurf im Duell auf der Minispiel-Bahn */
+function duellSpielen(d,neu){const me=S.me,i=dW(d,me).length,er=duellAnderer(d,me);
+ minispiel(true,{stufe:d.stufe,titel:`⚔️ ${er?'gegen '+nameOf(er):'offenes Duell'} · Wurf ${i+1}/${d.n}`,
+  tafel:(lauf,phase,R)=>{const h=phase==='warten'?(R.letzt?R.letzt.holz:0):lauf;return{titel:'DUELL',zahl:phase==='warten'&&!R.letzt?'–':String(h),z1:`WURF ${i+1}/${d.n}`,z2:`${dSum(d,me)+h} : ${er?dSum(d,er):0}`}},
+  onErgebnis(e){const ts=new Date().toISOString();
+   if(neu){const x=clone(d);x.w={[me]:[{h:e.holz,t:e.typ,ts}]};x.zuletzt=ts;enqueue(DUELL_DATEI,{t:'duellNeu',d:x},x.gegner?`Duell gegen ${nameOf(x.gegner)} gestartet`:'Offenes Duell gestartet',800)}
+   else enqueue(DUELL_DATEI,{t:'duellWurf',id:d.id,who:me,i,h:e.holz,typ:e.typ,ts},`Duell-Wurf ${i+1}/${d.n}: ${e.holz} Holz`,800);
+   const x=duelle().find(q=>q.id===d.id)||d,g=duellAnderer(x,me)||er,ich=dSum(x,me),du=g?dSum(x,g):0;
+   const wurf=e.typ==='pudel'?'Pudel 🐩':e.typ==='neun'?'Alle Neune! 🎉':e.typ==='kranz'?'Kranz! 👑':e.holz+' Holz';
+   if(x.status==='fertig'){const s=x.ende?.sieger;return s===me?{i:'🏆',titel:'Duell gewonnen!',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:`Letzter Wurf: ${wurf}`,gut:true}
+    :s?{i:'😬',titel:'Knapp vorbei – verloren',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:`Letzter Wurf: ${wurf}`,schlecht:true}:{i:'🤝',titel:'Unentschieden!',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:`Letzter Wurf: ${wurf}`}}
+   return{i:e.typ==='neun'||e.typ==='kranz'?'🎉':e.typ==='pudel'?'🐩':'🎳',titel:wurf,text:`Stand ${ich} : ${du}${g?' gegen '+nameOf(g):''}`,klein:g?`Jetzt ist ${nameOf(g)} dran. Wer Mitteilungen erlaubt hat, bekommt Bescheid.`:'Jetzt kann jeder einsteigen – alle bekommen Bescheid.',gut:e.typ==='neun'||e.typ==='kranz'}}})}
+act.duellZeigen=id=>{const d=duelle().find(x=>x.id===id);if(!d)return;const me=S.me,g=d.gegner,dr=duellDran(d),ich=d.von===me||g===me,lauf=d.status==='laeuft';
+ const zeilen=[...Array(d.n).keys()].map(i=>`<tr><td>${i+1}</td><td>${dKurz(dW(d,d.von)[i])}</td><td>${dKurz(dW(d,g)[i])}</td></tr>`).join('');
+ const knoepfe=[];
+ if(lauf&&(dr===me||(dr==='*'&&d.von!==me)))knoepfe.push(`<button class="btn p f" onclick="act.duellWerfen('${d.id}')">${dr==='*'?'⚔️ Einsteigen & werfen':'🎳 Jetzt werfen'}</button>`);
+ if(lauf&&me===d.von&&!dW(d,g).length)knoepfe.push(`<button class="btn f" onclick="act.duellAus('${d.id}','zurueck')">Zurückziehen</button>`);
+ else if(lauf&&me===g&&!dW(d,g).length)knoepfe.push(`<button class="btn f" onclick="act.duellAus('${d.id}','abgelehnt')">Ablehnen</button>`);
+ else if(lauf&&ich&&dW(d,g).length)knoepfe.push(`<button class="btn f" onclick="act.duellAus('${d.id}','aufgabe')">🏳️ Aufgeben</button>`);
+ sheet(`<h3>⚔️ ${esc(nameOf(d.von))} gegen ${g?esc(nameOf(g)):'?'}</h3><div class="muted small">${d.n} Würfe in die Vollen · ${dStufe(d)} · gestartet ${fmtD(d.ts.slice(0,10),{day:'numeric',month:'long'})}</div>
+ <div class="banner" style="margin:10px 0">${duellStatus(d)}</div>
+ <table class="d-tab"><tr><th>Wurf</th><th>${esc(nameOf(d.von))}</th><th>${g?esc(nameOf(g)):'?'}</th></tr>${zeilen}<tr class="sum"><td>Holz</td><td>${dSum(d,d.von)}</td><td>${g?dSum(d,g):'–'}</td></tr></table>
+ <div class="row wrap" style="margin-top:14px">${knoepfe.join('')}<button class="btn f" onclick="closeSheet()">Schließen</button></div>`)};
+act.duellAus=(id,grund)=>{const txt={zurueck:['Duell zurückziehen?','Zurückziehen'],abgelehnt:['Herausforderung ablehnen?','Ablehnen'],aufgabe:['Wirklich aufgeben? Das zählt als Niederlage.','Aufgeben']}[grund];
+ ask(txt[0],txt[1],()=>{enqueue(DUELL_DATEI,{t:'duellAus',id,who:S.me,grund,ts:new Date().toISOString()},grund==='aufgabe'?'Duell aufgegeben':grund==='abgelehnt'?'Duell abgelehnt':'Duell zurückgezogen',800);rerender()},true)};
+
+/* ---------- Sudoku ----------
+   Rätsel entstehen auf dem Gerät (immer eindeutig lösbar), Stand pro Gerät in kt_sudoku, keine Statistik.
+   Schwierigkeit über die Zahl der vorgegebenen Felder. Konflikte (gleiche Zahl in Zeile/Spalte/Block) werden rot markiert. */
+const SD_STUFE={leicht:{name:'Leicht',i:'🟢',gib:38},mittel:{name:'Mittel',i:'🟡',gib:31},schwer:{name:'Schwer',i:'🔴',gib:25}};
+const sdMische=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sdBits=n=>{let c=0;while(n){n&=n-1;c++}return c};
+const sdBox=i=>(((i/27)|0)*3)+(((i%9)/3)|0);
+/* Löser mit Bitmasken (Feld mit den wenigsten Möglichkeiten zuerst): zählt Lösungen bis max, liefert die erste */
+function sdSuche(g,max,zufall){const a=g.slice(),R=Array(9).fill(0),C=Array(9).fill(0),B=Array(9).fill(0);
+ for(let i=0;i<81;i++)if(a[i]){const m=1<<a[i],r=(i/9)|0,c=i%9,b=sdBox(i);if((R[r]|C[c]|B[b])&m)return{n:0,los:null};R[r]|=m;C[c]|=m;B[b]|=m}
+ let n=0,los=null;
+ const rec=()=>{let best=-1,bm=0,bc=10;
+  for(let i=0;i<81;i++)if(!a[i]){const m=~(R[(i/9)|0]|C[i%9]|B[sdBox(i)])&1022,k=sdBits(m);if(k<bc){bc=k;best=i;bm=m;if(k<2)break}}
+  if(best<0){n++;if(!los)los=a.slice();return}
+  if(!bc)return;const r=(best/9)|0,c=best%9,b=sdBox(best),vs=[1,2,3,4,5,6,7,8,9].filter(v=>bm&(1<<v));if(zufall)sdMische(vs);
+  for(const v of vs){const m=1<<v;a[best]=v;R[r]|=m;C[c]|=m;B[b]|=m;rec();R[r]&=~m;C[c]&=~m;B[b]&=~m;a[best]=0;if(n>=max)return}};
+ rec();return{n,los}}
+function sdErzeuge(stufe){const voll=sdSuche(Array(81).fill(0),1,true).los,p=voll.slice(),ziel=(SD_STUFE[stufe]||SD_STUFE.mittel).gib;let gib=81;
+ for(const i of sdMische([...Array(81).keys()])){if(gib<=ziel)break;const v=p[i];p[i]=0;if(sdSuche(p,2).n!==1)p[i]=v;else gib--}
+ return{p:p.join(''),s:voll.join('')}}
+function sdLaden(){try{const s=JSON.parse(lsGet('kt_sudoku')||'null');return s&&s.p&&s.p.length===81?s:null}catch(_){return null}}
+const sdSpeichern=s=>lsSet('kt_sudoku',JSON.stringify(s));
+const sdZeitTxt=z=>`${Math.floor(z/60)}:${String(z%60).padStart(2,'0')} Min.`;
+function sudokuKarte(){const s=sdLaden(),laeuft=s&&!s.fertig;
+ return`<div class="card"><div class="row" style="align-items:flex-start"><div style="font-size:34px;line-height:1">🔢</div><div class="f"><b>Sudoku</b><div class="muted small">${laeuft?`Angefangen: ${(SD_STUFE[s.stufe]||SD_STUFE.mittel).name} · ${sdZeitTxt(s.zeit||0)}`:'Die Zahlen 1–9 in jede Zeile, jede Spalte und jeden 3×3-Block – jede genau einmal.'}</div></div></div>
+  ${laeuft?`<button class="btn p w" style="margin-top:12px" onclick="sudoku()">▶ Weiterspielen</button>`:''}
+  <div class="muted small" style="margin:12px 0 6px">${laeuft?'Oder neu anfangen:':'Neues Sudoku:'}</div><div class="row" style="gap:8px">${Object.entries(SD_STUFE).map(([k,v])=>`<button class="btn f s ${laeuft?'':'p'}" onclick="act.sdNeu('${k}')">${v.i} ${v.name}</button>`).join('')}</div></div>`}
+act.sdNeu=(stufe,ok)=>{const s=sdLaden();if(s&&!s.fertig&&!ok&&s.u!==s.p&&!$('#sudo'))return ask('Angefangenes Sudoku verwerfen und neu anfangen?','Neu anfangen',()=>act.sdNeu(stufe,true),true);
+ toast('🔢 Neues Sudoku wird gemischt …',1200);
+ setTimeout(()=>{const r=sdErzeuge(stufe);sdSpeichern({stufe,p:r.p,s:r.s,u:r.p,no:Array(81).fill(0),zeit:0,tipps:0,fertig:false});if($('#sudo'))sudoZu(true);sudoku()},40)};
+let SD=null;
+function sudoku(){if($('#sudo'))return;const st=sdLaden();if(!st||st.fertig)return act.sdNeu('mittel');
+ st.no=st.no&&st.no.length===81?st.no:Array(81).fill(0);
+ const box=document.createElement('div');box.id='sudo';box.setAttribute('role','dialog');box.setAttribute('aria-label','Sudoku');
+ box.innerHTML=`<div class="sd-top"><button class="sd-rund" data-a="zu" aria-label="Sudoku schließen">✕</button><div class="f"><b>🔢 Sudoku · ${(SD_STUFE[st.stufe]||SD_STUFE.mittel).name}</b><small class="sd-info"></small></div><button class="sd-rund" data-a="neu" aria-label="Neues Sudoku">↻</button></div>
+  <div class="sd-gitter">${[...Array(81).keys()].map(i=>`<button class="sd-z${i%9===2||i%9===5?' r3':''}${((i/9)|0)===2||((i/9)|0)===5?' b3':''}" data-i="${i}" aria-label="Zeile ${((i/9)|0)+1}, Spalte ${i%9+1}"></button>`).join('')}</div>
+  <div class="sd-rechts"><div class="sd-werk"><button data-a="notiz" class="sd-w" aria-pressed="false">✏️<span>Notizen</span></button><button data-a="loesch" class="sd-w">⌫<span>Löschen</span></button><button data-a="tipp" class="sd-w">💡<span>Tipp</span></button></div>
+  <div class="sd-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="Zahl ${n}">${n}<small></small></button>`).join('')}</div></div>
+  <div class="sd-karte" hidden></div>`;
+ document.body.appendChild(box);modalSperre();
+ SD={st,sel:st.u.indexOf('0'),notiz:false,box,timer:setInterval(sdTick,1000),dirty:0};
+ box.addEventListener('click',ev=>{const z=ev.target.closest('.sd-z');if(z){SD.sel=+z.dataset.i;sdZeichne();return}
+  const n=ev.target.closest('[data-n]');if(n){sdSetze(+n.dataset.n);return}
+  const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='zu')sudoZu();else if(a==='neu')sdWahl();else if(a==='notiz'){SD.notiz=!SD.notiz;sdZeichne()}else if(a==='loesch')sdSetze(0);else if(a==='tipp')sdTipp();
+  else if(a.startsWith('stufe:'))act.sdNeu(a.slice(6),true);else if(a==='weiter'){$('.sd-karte',box).hidden=true;$('.sd-dunkel',box)?.remove()}});
+ document.addEventListener('keydown',sdTaste);sdZeichne()}
+function sdTaste(e){if(!SD||!$('#sudo')||$('#sudo .sd-karte:not([hidden])'))return;const k=e.key,s=SD.sel;
+ if(/^[1-9]$/.test(k))sdSetze(+k);else if(k==='Backspace'||k==='Delete'||k==='0')sdSetze(0);else if(k==='n'||k==='N'){SD.notiz=!SD.notiz;sdZeichne()}
+ else if(k.startsWith('Arrow')){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[k];SD.sel=s<0?0:Math.min(80,Math.max(0,s+d));sdZeichne()}else if(k==='Escape')sudoZu();else return;e.preventDefault()}
+function sdTick(){if(!SD||!$('#sudo')||document.visibilityState!=='visible'||SD.st.fertig)return;SD.st.zeit=(SD.st.zeit||0)+1;const el=$('#sudo .sd-info');if(el)el.textContent=sdInfo();if(++SD.dirty>=5){SD.dirty=0;sdSpeichern(SD.st)}}
+const sdInfo=()=>`⏱ ${sdZeitTxt(SD.st.zeit||0)}${SD.st.tipps?` · 💡 ${SD.st.tipps}`:''}`;
+const sdPeer=(i,j)=>i!==j&&(((i/9)|0)===((j/9)|0)||i%9===j%9||sdBox(i)===sdBox(j));
+function sdKonflikte(u){const x=new Set();for(let i=0;i<81;i++){if(u[i]==='0')continue;for(let j=i+1;j<81;j++)if(u[j]===u[i]&&sdPeer(i,j)){x.add(i);x.add(j)}}return x}
+function sdZeichne(){if(!SD)return;const {st,sel}=SD,u=st.u,x=sdKonflikte(u),sv=sel>=0?u[sel]:'0',zellen=SD.box.querySelectorAll('.sd-z');
+ zellen.forEach((z,i)=>{const g=st.p[i]!=='0',v=u[i],no=st.no[i];
+  z.className='sd-z'+(i%9===2||i%9===5?' r3':'')+(((i/9)|0)===2||((i/9)|0)===5?' b3':'')+(g?' g':'')+(i===sel?' sel':sel>=0&&sv!=='0'&&v===sv?' gleich':sel>=0&&sdPeer(i,sel)?' peer':'')+(!g&&x.has(i)?' x':'');
+  z.innerHTML=v!=='0'?v:no?`<span class="sd-no">${[1,2,3,4,5,6,7,8,9].map(n=>`<i>${no&(1<<n)?n:''}</i>`).join('')}</span>`:'';
+  z.setAttribute('aria-label',`Zeile ${((i/9)|0)+1}, Spalte ${i%9+1}: ${v!=='0'?v:'leer'}`)});
+ const zahl=[0,0,0,0,0,0,0,0,0,0];for(const c of u)zahl[+c]++;
+ SD.box.querySelectorAll('.sd-pad [data-n]').forEach(b=>{const n=+b.dataset.n,rest=9-zahl[n];b.classList.toggle('voll',rest<=0);b.querySelector('small').textContent=rest>0?rest:'✓'});
+ const nb=SD.box.querySelector('[data-a=notiz]');nb.classList.toggle('an',SD.notiz);nb.setAttribute('aria-pressed',SD.notiz);
+ const el=SD.box.querySelector('.sd-info');if(el)el.textContent=sdInfo()}
+function sdSetze(n){if(!SD||SD.st.fertig)return;const {st}=SD,i=SD.sel;if(i<0)return toast('Erst ein Feld antippen');if(st.p[i]!=='0'){vib();return}
+ const u=st.u.split('');
+ if(SD.notiz&&n){if(u[i]!=='0')u[i]='0';st.no[i]^=(1<<n)}
+ else{u[i]=n&&u[i]!==String(n)?String(n):'0';if(!n)st.no[i]=0;
+  if(u[i]!=='0'){st.no[i]=0;for(let j=0;j<81;j++)if(sdPeer(i,j))st.no[j]&=~(1<<n)}}
+ st.u=u.join('');sdSpeichern(st);sdZeichne();vib();sdPruefen()}
+function sdTipp(){if(!SD||SD.st.fertig)return;const {st}=SD;let i=SD.sel;
+ if(i<0||st.p[i]!=='0'||st.u[i]===st.s[i]){const l=[...Array(81).keys()].filter(k=>st.u[k]!==st.s[k]);if(!l.length)return;i=l[Math.random()*l.length|0]}
+ const u=st.u.split('');u[i]=st.s[i];st.u=u.join('');st.no[i]=0;st.tipps=(st.tipps||0)+1;SD.sel=i;sdSpeichern(st);sdZeichne();sdPruefen()}
+function sdPruefen(){const {st}=SD;if(st.u.includes('0'))return;
+ if(st.u!==st.s){toast('Alle Felder voll – aber irgendwo stimmt noch was nicht 🤔',3500);return}
+ st.fertig=true;sdSpeichern(st);KT.start();KT.jubel();kvib([30,60,30]);
+ sdKarte(`<div class="i">🎉</div><b>Gelöst!</b><span>${(SD_STUFE[st.stufe]||SD_STUFE.mittel).name} in ${sdZeitTxt(st.zeit||0)}${st.tipps?` · ${st.tipps} ${st.tipps===1?'Tipp':'Tipps'}`:' · ohne Tipp 💪'}</span>`,true)}
+function sdWahl(){const st=SD?.st;sdKarte(`<div class="i">🔢</div><b>Neues Sudoku</b><span>${st&&!st.fertig?'Das angefangene wird dabei verworfen.':'Wie schwer soll es sein?'}</span>`,!st||st.fertig?true:'weiter')}
+function sdKarte(inhalt,neu){const k=$('#sudo .sd-karte');if(!k)return;if(!$('#sudo .sd-dunkel'))k.insertAdjacentHTML('beforebegin','<div class="sd-dunkel"></div>');
+ k.innerHTML=inhalt+`<div class="row" style="gap:8px;margin-top:6px">${Object.entries(SD_STUFE).map(([s,v])=>`<button class="btn f s p" data-a="stufe:${s}">${v.i} ${v.name}</button>`).join('')}</div>
+  <button class="btn w" data-a="${neu==='weiter'?'weiter':'zu'}">${neu==='weiter'?'Weiterspielen':'Schließen'}</button>`;k.hidden=false}
+function sudoZu(sofort){const b=$('#sudo');if(SD){clearInterval(SD.timer);sdSpeichern(SD.st);SD=null}document.removeEventListener('keydown',sdTaste);if(!b)return;
+ b.remove();modalSperre();if(!sofort&&(S.tab==='spielecke'))rerender()}
+
+/* ---------- Zugang (Token) läuft ab ----------
+   Das Ablaufdatum kann die App nicht selbst auslesen (GitHub gibt es an Webseiten nicht heraus). Ein Admin trägt es im
+   Admin-Bereich beim Einladungslink ein (verein.zugangBis). Ab 30 Tagen vorher warnt die Startseite alle mit Rolle admin;
+   der GitHub-Ablauf (senden.cjs) erinnert sie zusätzlich per Mitteilung (30, 14, 7, 3, 1 Tag vorher und am Tag). */
+const zugangTage=()=>{const b=S.verein?.zugangBis;return b?Math.round((new Date(b+'T12:00:00')-new Date(todayISO()+'T12:00:00'))/864e5):null};
+function zugangHinweis(){const n=zugangTage();if(n===null||n>30||!(hasRole('admin')||adminOffen()))return'';
+ return`<div class="card leih ${n<=7?'faellig':''}"><div class="row" style="align-items:flex-start"><div style="font-size:30px;line-height:1">🔑</div><div class="f"><b>${n<0?'Der App-Zugang ist abgelaufen!':n===0?'Der App-Zugang läuft heute ab!':`Der App-Zugang läuft in ${n} ${n===1?'Tag':'Tagen'} ab`}</b>
+  <div class="small" style="margin-top:4px">Gültig bis ${fmtD(S.verein.zugangBis)}. Danach kann niemand mehr etwas speichern. So erneuerst du ihn (nur Admins sehen diesen Hinweis):</div>
+  <ol class="small" style="margin:6px 0 0;padding-left:18px;line-height:1.5"><li>Auf <b>github.com</b> einen <b>neuen</b> Zugangsschlüssel erstellen (Settings → Developer settings → Fine-grained tokens): nur Repo <b>App-Daten</b>, Contents: Read and write. Der alte gilt bis zum Ablauf weiter.</li>
+  <li>In der App <b>Mehr → Profil → Abmelden</b> und den neuen Schlüssel einfügen.</li><li><b>Admin-Bereich → Einladungslink</b> erzeugen und in die WhatsApp-Gruppe schicken – jeder öffnet ihn einmal.</li><li>Dort das <b>neue Ablaufdatum</b> eintragen.</li></ol>
+  <button class="btn s p" style="margin-top:8px" onclick="gehe('admin')">Zum Admin-Bereich</button></div></div></div>`}
+act.zugangSetzen=()=>{const v=$('#zg-bis')?.value||'';saveVerein(d=>{if(v)d.zugangBis=v;else delete d.zugangBis},v?'Zugang gültig bis '+v:'Ablaufdatum Zugang entfernt').then(()=>toast(v?'✓ Ablaufdatum gespeichert – die App warnt ab 30 Tagen vorher':'Ablaufdatum entfernt',3500))};
 
 /* ---------- Vereinsgegenstände & Verleih (inventar.json) ---------- */
 const INV_START=()=>({gegenstaende:[{id:'beamer',emoji:'📽️',name:'Beamer (groß)',lager:'bei Ortelt',ort:'bei Ortelt',leihe:null,verlauf:[]},{id:'soundbox',emoji:'🔊',name:'Soundbox (Musikbox)',lager:'bei Ortelt',ort:'bei Ortelt',leihe:null,verlauf:[]},{id:'starlink',emoji:'🛰️',name:'Starlink-Antenne',lager:'bei Ortelt',ort:'bei Ortelt',leihe:null,verlauf:[]}]});
@@ -1748,7 +2034,18 @@ act.invSave=id=>{const name=$('#iv-n').value.trim();if(!name)return toast('Bitte
  closeSheet();if(id)enqueue('inventar.json',{t:'invEdit',id,patch},'Gegenstand geändert',1500);else enqueue('inventar.json',{t:'invAdd',g:{id:'g'+Date.now().toString(36),...patch,ort:patch.lager,leihe:null,verlauf:[]}},'Gegenstand hinzugefügt',1500);rerender()};
 act.invDel=id=>ask('Gegenstand endgültig entfernen?','Entfernen',()=>{enqueue('inventar.json',{t:'invDel',id},'Gegenstand entfernt',1500);rerender()},true);
 /* ---------- Pinnwand: Bemerkungen für alle, laufen automatisch ab (max. 1 Monat) ---------- */
-const BEM_KAT={app:['💡','App-Wunsch'],allg:['💬','Allgemein'],hinweis:['📢','Hinweis']};
+const BEM_KAT={app:['💡','App-Wunsch'],allg:['💬','Allgemein'],hinweis:['📢','Hinweis'],umfrage:['📊','Umfrage']};
+/* Umfrage (ab 1.12): Eintrag mit umfrage:{optionen[],mehrfach,stimmen:{who:[index…]}} – Frage = Text. Jeder sieht, wer was gewählt hat. */
+function umfrageHtml(x){const U=x.umfrage,St=U.stimmen||{},mein=St[S.me]||[],n=Object.keys(St).length;
+ const cnt=U.optionen.map((_,i)=>Object.values(St).filter(w=>w.includes(i)).length);
+ return`<div class="umf" role="group" aria-label="Umfrage">${U.optionen.map((o,i)=>{const an=mein.includes(i),wer=Object.entries(St).filter(([,w])=>w.includes(i)).map(([k])=>nameOf(k));
+  return`<button class="umf-o ${an?'an':''}" aria-pressed="${an}" onclick="act.umfStimme('${x.id}',${i})"><span class="umf-bar" style="width:${n?Math.round(cnt[i]/n*100):0}%"></span><span class="umf-t"><span class="umf-c">${an?'✓':''}</span><b>${esc(o)}</b><span class="umf-z">${cnt[i]}</span></span>${wer.length?`<span class="umf-w">${esc(wer.join(', '))}</span>`:''}</button>`}).join('')}
+  <div class="muted small">${n} von ${aktive().length} abgestimmt${U.mehrfach?' · mehrere Antworten möglich':''}${mein.length?' · nochmal tippen nimmt zurück':' · antippen zum Abstimmen'}</div></div>`}
+act.umfStimme=(id,i)=>{const e=S.bem?.eintraege?.find(x=>x.id===id);if(!e?.umfrage)return;const m=e.umfrage.stimmen?.[S.me]||[];
+ const w=e.umfrage.mehrfach?(m.includes(i)?m.filter(x=>x!==i):[...m,i].sort((a,b)=>a-b)):(m.length===1&&m[0]===i?[]:[i]);
+ enqueue('bemerkungen.json',{t:'umfStimme',id,who:S.me,wahl:w},'Umfrage-Stimme',2500);rerender();vib()};
+const umfFeld=i=>`<input class="umf-in" maxlength="80" placeholder="Antwort ${i+1}" style="margin-bottom:6px">`;
+act.umfFeld=()=>{const l=$('#umf-opt');if(!l)return;const n=l.querySelectorAll('.umf-in').length;if(n>=6)return toast('Höchstens 6 Antworten');l.insertAdjacentHTML('beforeend',umfFeld(n));l.lastElementChild.focus()};
 const BEM_DAUER=[['1','24 Std.'],['7','1 Woche'],['30','1 Monat']];
 function pinnwand(){
  if(S.bem===undefined&&!S.bemLaden){S.bemLaden=true;afterHooks.push(()=>Store.get('bemerkungen.json').then(r=>{S.bem=r.data||{eintraege:[]}}).catch(()=>{S.bem=S.bem||{eintraege:[]}}).finally(()=>{S.bemLaden=false;if(S.tab==='start')rerender()}))}
@@ -1757,8 +2054,8 @@ function pinnwand(){
  const rest=iso=>{const h=(new Date(iso)-Date.now())/36e5;return h<1?'läuft gleich ab':h<24?'noch '+Math.ceil(h)+' Std.':'noch '+Math.ceil(h/24)+' Tage'};
  return`<div class="sec">📌 Pinnwand${L.length?' ('+L.length+')':''}</div><div class="card pinn">
   ${L.length?L.map(x=>`<div class="bem"><div class="bem-k"><span class="pill">${BEM_KAT[x.kat]?.[0]||'💬'} ${BEM_KAT[x.kat]?.[1]||''}</span><span class="muted small">${esc(nameOf(x.von))} · ${rel(x.ts)}</span>${x.von===S.me||isAdmin()?`<button class="bem-x" aria-label="Bemerkung löschen" onclick="act.bemDel('${x.id}')">✕</button>`:''}</div>
-   ${x.text?`<div class="bem-t">${esc(x.text)}</div>`:''}${x.fotos?.length?`<div class="fotos">${x.fotos.map(n=>`<button class="foto" onclick="act.fotoGross('${n}')" aria-label="Foto groß anzeigen"><img data-foto="${n}" alt="Foto von ${esc(nameOf(x.von))}" loading="lazy"></button>`).join('')}</div>`:''}<div class="bem-f"><span class="muted small f">${rest(x.bis)}</span>${daumen(x)}</div></div>`).join(''):`<p class="muted small" style="margin:0 0 4px">Noch nichts angepinnt. Hinweise, Wünsche für die App oder Allgemeines – für alle sichtbar.</p>`}
-  <button class="btn w" style="margin-top:10px" onclick="act.bemNeu()">+ Bemerkung / 📷 Foto anpinnen</button></div>`+(afterHooks.push(fotosNachladen),'')}
+   ${x.text?`<div class="bem-t">${x.umfrage?'<b>'+esc(x.text)+'</b>':esc(x.text)}</div>`:''}${x.umfrage?umfrageHtml(x):''}${x.fotos?.length?`<div class="fotos">${x.fotos.map(n=>`<button class="foto" onclick="act.fotoGross('${n}')" aria-label="Foto groß anzeigen"><img data-foto="${n}" alt="Foto von ${esc(nameOf(x.von))}" loading="lazy"></button>`).join('')}</div>`:''}<div class="bem-f"><span class="muted small f">${x.umfrage?'Umfrage '+rest(x.bis).replace('noch ','läuft noch '):rest(x.bis)}</span>${x.umfrage?'':daumen(x)}</div></div>`).join(''):`<p class="muted small" style="margin:0 0 4px">Noch nichts angepinnt. Hinweise, Wünsche für die App oder Allgemeines – für alle sichtbar.</p>`}
+  <div class="row" style="margin-top:10px;gap:8px"><button class="btn f" onclick="act.bemNeu()">+ Bemerkung / 📷 Foto</button><button class="btn f" onclick="act.bemNeu('umfrage')">📊 Umfrage</button></div></div>`+(afterHooks.push(fotosNachladen),'')}
 /* Daumen: jedes Mitglied einmal hoch ODER runter; nochmal tippen nimmt es zurück. Eigene Einträge kann man nicht bewerten. */
 function daumen(x){const V=x.votes||{},hoch=Object.values(V).filter(v=>v>0).length,runter=Object.values(V).filter(v=>v<0).length,mein=V[S.me]||0,eigen=x.von===S.me;
  const wer=v=>Object.entries(V).filter(([,w])=>w===v).map(([k])=>nameOf(k)).join(', ');
@@ -1768,19 +2065,22 @@ act.bemVote=(id,v)=>{const e=S.bem?.eintraege?.find(x=>x.id===id);if(!e||e.von==
 act.bemNeu=(kat='allg',tage='7')=>{S.bemF={kat,tage,fotos:[]};
  sheet(`<h3>📌 Bemerkung anpinnen</h3><p class="muted small" style="margin-top:0">Sichtbar für alle auf der Startseite – verschwindet automatisch.</p>
  <label>Art</label><div class="chips wrap" id="bem-k">${Object.entries(BEM_KAT).map(([k,[i,l]])=>`<button class="chip ${kat===k?'on':''}" aria-pressed="${kat===k}" onclick="act.bemWahl(this,'kat','${k}')">${i} ${l}</button>`).join('')}</div>
- <label>Text</label><textarea id="bem-t" rows="4" maxlength="500" placeholder="${BEM_PH[kat]}"></textarea>
+ <label id="bem-tl">${kat==='umfrage'?'Frage':'Text'}</label><textarea id="bem-t" rows="${kat==='umfrage'?2:4}" maxlength="500" placeholder="${BEM_PH[kat]}"></textarea>
+ <div id="bem-umf" ${kat==='umfrage'?'':'hidden'}><label>Antworten <span class="muted" style="font-weight:400">(2 bis 6)</span></label><div id="umf-opt">${[0,1,2].map(umfFeld).join('')}</div>
+  <button class="btn s" type="button" onclick="act.umfFeld()">+ Antwort</button>
+  <label class="row" style="margin-top:10px;gap:10px;cursor:pointer;font-weight:600"><input type="checkbox" id="umf-mehr" style="width:auto;min-height:0"><span class="f">Mehrere Antworten erlaubt</span></label></div>
  <label>📷 Fotos <span class="muted" style="font-weight:400">(höchstens ${FOTO_MAX}, werden stark verkleinert)</span></label>
  <div id="bem-fotos" class="fotos-neu"></div>
  <label>Sichtbar für</label><div class="chips wrap" id="bem-d">${BEM_DAUER.map(([t,l])=>`<button class="chip ${tage===t?'on':''}" aria-pressed="${tage===t}" onclick="act.bemWahl(this,'tage','${t}')">${l}</button>`).join('')}</div>
  <div class="small muted" id="bem-bis" style="margin:6px 2px 0"></div>
  <div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" id="bem-go" onclick="act.bemSave()">Anpinnen</button></div>`);
  bemFotosZeigen();bemBis()};
-const BEM_PH={app:'Was soll die App besser können?',hinweis:'z. B. Samstag 15 Min. später, Parkplatz gesperrt …',allg:'Was möchtest du allen sagen?'};
+const BEM_PH={umfrage:'z. B. Wohin geht die Kegeltour?',app:'Was soll die App besser können?',hinweis:'z. B. Samstag 15 Min. später, Parkplatz gesperrt …',allg:'Was möchtest du allen sagen?'};
 function bemBis(){const el=$('#bem-bis');if(!el||!S.bemF)return;const bis=new Date(Date.now()+(+S.bemF.tage||7)*864e5);
  el.innerHTML=`✓ Verschwindet am <b>${bis.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})} um ${bis.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</b>${S.bemF.fotos.length?' – mit den Fotos':''}`}
 /* Auswahl direkt umschalten (ohne das Fenster neu aufzubauen – sonst springt es auf dem iPhone) */
 act.bemWahl=(btn,feld,wert)=>{if(!S.bemF)return;S.bemF[feld]=wert;btn.parentNode.querySelectorAll('.chip').forEach(c=>{const an=c===btn;c.classList.toggle('on',an);c.setAttribute('aria-pressed',an)});
- if(feld==='kat'){const t=$('#bem-t');if(t)t.placeholder=BEM_PH[wert]||''}bemBis();vib()};
+ if(feld==='kat'){const t=$('#bem-t'),u=wert==='umfrage';if(t)t.placeholder=BEM_PH[wert]||'';const l=$('#bem-tl');if(l)l.textContent=u?'Frage':'Text';const b=$('#bem-umf');if(b)b.hidden=!u}bemBis();vib()};
 function bemFotosZeigen(){const el=$('#bem-fotos');if(!el||!S.bemF)return;const F=S.bemF.fotos;
  el.innerHTML=F.map((f,i)=>`<div class="foto-k"><img src="${f.url}" alt="Foto ${i+1}"><button class="x" aria-label="Foto entfernen" onclick="act.bemFotoWeg(${i})">✕</button><span>${Math.round(f.bytes/1024)} KB</span></div>`).join('')
   +(F.length<FOTO_MAX?`<label class="foto-k neu" role="button">${S.bemF.laedt?'<span class="spin">🎳</span>':'＋<small>Foto</small>'}<input type="file" accept="image/*" ${FOTO_MAX-F.length>1?'multiple':''} hidden onchange="act.bemFoto(this)"></label>`:'');bemBis()}
@@ -1790,15 +2090,19 @@ act.bemFoto=async inp=>{const files=[...(inp.files||[])];inp.value='';if(!files.
  try{for(const f of files.slice(0,FOTO_MAX-F.length)){const r=await fotoVerkleinern(f);if(S.bemF)S.bemF.fotos.push(r)}}catch(e){toast('⚠ Foto nicht lesbar: '+(e.message||e))}
  if(S.bemF){S.bemF.laedt=false;bemFotosZeigen()}};
 act.bemFotoWeg=i=>{S.bemF?.fotos.splice(i,1);bemFotosZeigen()};
-act.bemSave=async()=>{const text=($('#bem-t').value||'').trim(),F=S.bemF.fotos||[];if(!text&&!F.length)return toast('Bitte einen Text eingeben oder ein Foto wählen');
+act.bemSave=async()=>{const text=($('#bem-t').value||'').trim(),F=S.bemF.fotos||[],umf=S.bemF.kat==='umfrage';
+ let opt=[];if(umf){opt=[...new Set([...document.querySelectorAll('.umf-in')].map(i=>i.value.trim()).filter(Boolean))].slice(0,6);
+  if(!text)return toast('Bitte die Frage eintragen');if(opt.length<2)return toast('Bitte mindestens 2 Antworten eintragen')}
+ if(!text&&!F.length)return toast('Bitte einen Text eingeben oder ein Foto wählen');
  const tage=Math.min(30,+S.bemF.tage||7),jetzt=new Date(),id='b'+jetzt.getTime().toString(36)+Math.random().toString(36).slice(2,5);
  const e={id,von:S.me,ts:jetzt.toISOString(),kat:S.bemF.kat,text:text.slice(0,500),bis:new Date(jetzt.getTime()+tage*864e5).toISOString()};
+ if(umf)e.umfrage={optionen:opt,mehrfach:!!$('#umf-mehr')?.checked,stimmen:{}};
  if(F.length){if(!navigator.onLine&&!Store.isDemo())return toast('📴 Fotos brauchen Internet – bitte gleich nochmal');
   const btn=$('#bem-go');if(btn){btn.disabled=true;btn.textContent='Lade Fotos hoch …'}
   try{e.fotos=[];for(let i=0;i<F.length;i++){const n=`${id}-${i+1}.jpg`;await fotoHoch(n,F[i].b64,`${meName()}: Foto für Pinnwand`);FOTO_MEM[n]=F[i].url;e.fotos.push(n)}}
   catch(err){if(btn){btn.disabled=false;btn.textContent='Anpinnen'}return toast('⚠ Foto-Upload fehlgeschlagen: '+(err.message||err),5000)}}
  S.bem=S.bem||{eintraege:[]};S.bemF=null;closeSheet();enqueue('bemerkungen.json',{t:'bemAdd',e},'Bemerkung angepinnt'+(F.length?` (${F.length} Foto${F.length>1?'s':''})`:''),1500);rerender();
- toast(`📌 Angepinnt – sichtbar bis ${new Date(e.bis).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}`,3500)};
+ toast(`${e.umfrage?'📊 Umfrage':'📌 Angepinnt'} – sichtbar bis ${new Date(e.bis).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}`,3500)};
 /* ---------- Fotos: stark verkleinert, liegen im Daten-Repo auf dem eigenen Zweig „fotos“, der jede Nacht
    neu aufgebaut wird – abgelaufene Fotos verschwinden dabei samt Verlauf. Nur mit Internet. ---------- */
 const FOTO_MAX=2,FOTO_PX=720,FOTO_BR='fotos',FOTO_MEM={};
@@ -1885,7 +2189,7 @@ function vStart(){
   h+=`<div class="card" style="cursor:pointer;display:flex;gap:14px;align-items:center" onclick="S.selT='${sd.id}';go('termine')"><div style="font-size:40px;line-height:1">${emo(sd)}</div><div class="f" style="flex:1;min-width:0"><div class="muted small">Demnächst · ${bisText(sd.datum)}</div><b>${esc(titelOf(sd))}</b><div class="small muted">${fmtD(sd.datum,{weekday:'short',day:'numeric',month:'long'})}${sd.uhrzeit?', '+esc(sd.uhrzeit)+' Uhr':''} · ${ja} dabei</div></div>${my?`<span class="pill ${my}">${ZST[my]}</span>`:'<span class="pill y">Zusagen?</span>'}</div>`}
  // Meine Zahlen
  const fs=strafen().find(x=>x.id==='figur'),fg=figurGesamt(S.me),schnaps=fs?.schnapsJedesMal&&(fg+1)%fs.schnapsJedesMal===0,gb=naechsterGeburtstag();
- h+=gebHinweis()+vrHinweis()+leihHinweis()+pinnwand();
+ h+=zugangHinweis()+gebHinweis()+duellHinweis()+vrHinweis()+leihHinweis()+pinnwand();
  h+=`<div class="sec">Meine Zahlen</div><div class="tiles">
  <div class="tile" style="cursor:pointer" onclick="S.tab='mehr';S.sub='kasse';shell();render()"><div class="k">💶 Mein Konto</div><div class="v ${k.saldo>0.004?'rot':'gruen'}">${eur(Math.abs(k.saldo))}</div><div class="s">${k.saldo>0.004?'noch zu überweisen':k.saldo<-0.004?'Guthaben':'ausgeglichen'}${k.saldo>200?' · 🎭 Kostüm!':''}</div></div>
  <div class="tile"><div class="k">🗿 Figur vergessen</div><div class="v">${fg}×</div><div class="s">${schnaps?'⚠️ Nächstes Mal: 🥃 Runde Schnaps!':'Figur nicht vergessen!'}</div></div>`;
@@ -1907,7 +2211,6 @@ function vStart(){
  const kost=aktive().filter(q=>konto(q.id).saldo>200);if(kost.length)h+=`<li><span style="font-size:22px">🎭</span><div class="g"><b>Kostüm-Alarm</b><div class="small muted">über 200 € offen: ${kost.map(q=>esc(q.spitzname)).join(', ')}</div></div></li>`;
  const kon=S.kasse.konten||[];if(kon.length){const ks=kon.reduce((a,x)=>a+num(x.betrag),0);h+=`<li style="cursor:pointer" onclick="S.tab='mehr';S.sub='kassenstand';shell();render()"><span style="font-size:22px">🏦</span><div class="g"><b>Vereinskasse</b><div class="small muted">${eur(ks)} auf den Konten${S.kasse.kontenStand?' · Stand '+fmtD(S.kasse.kontenStand,{day:'2-digit',month:'2-digit'}):''}</div></div><span class="muted">›</span></li>`}
  h+=`</ul></div>`;
- miniLaden();h+=miniKarte();
  h+=`<button class="anl-link" onclick="S.tab='mehr';S.sub='anleitung';lsSet('kt_tab','mehr');shell();render();appTop()">📖 Neu hier? <u>So funktioniert die App</u> ›</button>
   <button class="anl-link upd-link" onclick="act.updateSuchen()">🔄 <u>Auf Updates prüfen</u> · Version ${APP_VERSION}</button>`;
  return h;
@@ -2392,10 +2695,11 @@ const ANL=[
  ['essen','🍽️','Essen bestellen',ILL.essen()+`<ol class="steps"><li>Reiter <b>Essen</b> öffnen – der nächste Abend ist schon gewählt.</li><li><b>Nummer</b> von der Samos-Karte eintippen, das Gericht erscheint automatisch. Sonderwunsch dazu, <b>+ Hinzufügen</b>.</li><li>In der <b>Speisekarte</b> (Kategorien zum Aufklappen) markierst du deine Lieblingsgerichte mit <b>☆</b> – sie stehen dann oben unter „⚡ Schnell hinzufügen“ und in „⭐ Meine Favoriten“. Deine Sterne siehst nur du.</li><li>Für andere bestellen: oben bei <b>„Für“</b> die Person wählen.</li><li>Deine häufigsten Bestellungen erscheinen als <b>⚡ Favoriten</b> – ein Tipp genügt.</li><li>Unten steht die fertige Bestellliste zum Vorlesen oder Teilen.</li></ol>`],
  ['abend','🎳','Kegelabend erfassen (Strichliste)',`<p class="small" style="margin-top:0"><b>Nur ein Gerät führt die Tafel</b> – am besten ein Handy oder Tablet quer auf dem Tisch. Alle anderen sehen den Stand.</p>`+ILL.strich()+`<ol class="steps"><li>Reiter <b>Abend</b> → <b>Strichliste starten</b>.</li><li>Unter <b>👥 Anwesend</b> abhaken, wer da ist; Gäste unten mit Namen hinzufügen.</li><li><b>Sitzordnung auslosen</b> – sie steht dann für den ganzen Abend (Teamspiele: Tafelseite gegen Türseite). Wer später kommt, wird über „Nachzügler zuordnen“ ergänzt.</li><li>Strafe <b>links</b> wählen (Pudel, Glöckchen, Alle Neune …), Spieler <b>rechts</b> antippen. Vertippt? <b>− Korrektur</b> einschalten und nochmal tippen.</li><li>Gespielte Spiele unter <b>🏆 Spiele heute</b> eintragen – Platzierungen und verlorene Teamspiele rechnet die Tafel selbst.</li><li>Am Ende <b>Rechnung Samos</b>: am einfachsten <b>📷 Kassenzettel fotografieren</b> – Gesamt, Essen und Gerichte über 20 € werden erkannt (das Foto bleibt auf dem Handy). Sonst von Hand: Gesamtbetrag, <b>davon Essen</b> und Trinkgeld. Wer nichts gegessen hat, antippen; teures Essen (nur der Teil über 20 € zählt extra) und Schnapsrunden der richtigen Person zuordnen. Dann <b>Abend abschließen</b>. Danach kommt der WhatsApp-Bericht zum Teilen.</li></ol>
   <p class="small muted">Kein Empfang auf der Bahn? Kein Problem – siehe „Ohne Empfang“.</p>`],
- ['pinnwand','📌','Pinnwand',`<ol class="steps"><li>Auf <b>Start</b> unter 📌 Pinnwand auf <b>+ Bemerkung anpinnen</b> tippen.</li><li>Art wählen: <b>💡 App-Wunsch</b>, <b>💬 Allgemein</b> oder <b>📢 Hinweis</b>.</li><li>Wie lange sichtbar: <b>24 Std.</b>, <b>1 Woche</b> oder <b>1 Monat</b> – danach verschwindet sie von selbst.</li><li>Bemerkungen der anderen mit <b>👍</b> oder <b>👎</b> bewerten – nochmal tippen nimmt die Bewertung zurück.</li><li>Eigene Bemerkungen mit ✕ wieder entfernen.</li></ol>`],
+ ['pinnwand','📌','Pinnwand',`<ol class="steps"><li>Auf <b>Start</b> unter 📌 Pinnwand auf <b>+ Bemerkung anpinnen</b> tippen.</li><li>Art wählen: <b>💡 App-Wunsch</b>, <b>💬 Allgemein</b> oder <b>📢 Hinweis</b>.</li><li>Wie lange sichtbar: <b>24 Std.</b>, <b>1 Woche</b> oder <b>1 Monat</b> – danach verschwindet sie von selbst.</li><li>Bemerkungen der anderen mit <b>👍</b> oder <b>👎</b> bewerten – nochmal tippen nimmt die Bewertung zurück.</li><li><b>📊 Umfrage</b>: Frage und 2 bis 6 Antworten eintragen, optional „Mehrere Antworten erlaubt“. Abgestimmt wird mit einem Tipp auf die Antwort – jeder sieht, wer was gewählt hat. Nochmal tippen nimmt die Stimme zurück.</li><li>Eigene Bemerkungen mit ✕ wieder entfernen.</li></ol>`],
  ['mitteilungen','🔔','Mitteilungen aufs Handy',`<ol class="steps"><li><b>iPhone:</b> die App zuerst über Safari → Teilen → <b>„Zum Home-Bildschirm“</b> installieren und über das neue Symbol öffnen (iOS 16.4 oder neuer). <b>Android:</b> geht direkt.</li><li><b>Mehr → Profil → 🔔 Mitteilungen erlauben</b> antippen und die Frage des Handys mit „Erlauben“ bestätigen.</li><li>Darunter wählst du, worüber du informiert werden willst – z. B. Erinnerung, wenn du noch nicht abgestimmt hast, oder wenn dich jemand im Auto mitnimmt.</li><li><b>📨 Test-Mitteilung an mich</b> zeigt sofort, ob alles klappt (die echte kommt nach 1–2 Minuten).</li><li>Antippen einer Mitteilung öffnet die App an der passenden Stelle. Ton und Zahl am App-Symbol stellst du in den Handy-Einstellungen ein.</li></ol>`],
  ['inventar','📦','Vereinsgegenstände ausleihen',`<ol class="steps"><li><b>Mehr → Vereinsgegenstände & Verleih</b>: Beamer, Soundbox, Starlink-Antenne & Co. – mit Lagerort.</li><li><b>Ausleihen</b> antippen, Person und Rückgabe (1 Tag bis 1 Monat) wählen.</li><li>Wer etwas hat, sieht es auf seiner <b>Startseite</b> – kurz vor Ablauf mit „Bring die Sachen zurück!“.</li><li>Zurückgebracht? <b>✓ Zurückgegeben</b> tippen und sagen, wo es jetzt liegt.</li></ol>`],
- ['minispiel','🎳','Minispiel „Kegelbahn“',`<ol class="steps"><li>Beim Öffnen der App (höchstens alle 3 Std.) oder jederzeit über <b>🎳 Minispiel</b> unten auf der Startseite.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Über den gelb umrandeten Knopf oben das <b>Spiel</b> wählen: 🎳 Freies Werfen (1–3 Würfe), 🏠 Große und 🏡 Kleine Hausnummer (nach jedem Wurf vorne, Mitte oder hinten wählen; Pudel = 0 bzw. 9) oder 🧹 Abräumen (3 Würfe, max. 27). Dazu die Stufe: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b>.</li><li>Die <b>Anzeigetafel</b> an der Rückwand zeigt, welche Kegel stehen, das Holz und den Stand der Runde.</li><li>🔊/🔇 schaltet die Töne, ✕ beendet das Spiel. Beim Start ganz abschalten: <b>Mehr → Profil → Minispiel</b>. Dort stehen auch deine Bilanz, die Bestenliste und die Rekorde je Spiel.</li></ol>`],
+ ['minispiel','🎳','Minispiel „Kegelbahn“',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten → Karte <b>Kegelbahn</b> → „Spielen“.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Über den gelb umrandeten Knopf oben das <b>Spiel</b> wählen: 🎳 Freies Werfen (1–3 Würfe), 🏠 Große und 🏡 Kleine Hausnummer (nach jedem Wurf vorne, Mitte oder hinten wählen; Pudel = 0 bzw. 9) oder 🧹 Abräumen (3 Würfe, max. 27). Dazu die Stufe: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b>.</li><li>Die <b>Anzeigetafel</b> an der Rückwand zeigt, welche Kegel stehen, das Holz und den Stand der Runde.</li><li>🔊/🔇 schaltet die Töne, ✕ beendet das Spiel. Deine Bilanz, die Bestenliste und die Rekorde je Spiel stehen in der <b>🕹️ Spielecke</b> unter der Kegelbahn.</li></ol>`],
+ ['spielecke','🕹️','Spielecke: Duelle & Sudoku',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten in der Leiste.</li><li><b>⚔️ Neues Duell starten</b>: Gegner wählen (oder „Egal – offen für alle“), 5 oder 10 Würfe und die Bahn (Locker oder Samos). Du legst mit dem ersten Wurf vor.</li><li>Danach wird <b>abwechselnd je ein Wurf</b> gemacht – jeder, wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt eine Mitteilung (Mehr → Profil → Mitteilungen → Spielecke).</li><li>Ein offenes Duell kann jeder annehmen: <b>⚔️ Einsteigen</b> – wer zuerst wirft, ist drin.</li><li>Nach allen Würfen gewinnt, wer mehr Holz hat. Wer <b>3 Tage</b> nicht wirft, verliert kampflos. Duell antippen zeigt alle Würfe, dort kannst du auch zurückziehen, ablehnen oder aufgeben.</li><li><b>🔢 Sudoku</b>: Stufe wählen, Feld antippen, Zahl unten tippen. <b>✏️ Notizen</b> für kleine Merkzahlen, <b>💡 Tipp</b> deckt ein Feld auf. Rot = die Zahl gibt es in Zeile, Spalte oder Block schon. Dein Stand bleibt gespeichert, ↻ startet ein neues.</li></ol>`],
  ['spiele','🎲','Spiele',`<ol class="steps"><li>Reiter <b>Spiele</b>: Ideen und Regeln für Einzel- und Teamspiele.</li><li>Eigene Spiele über <b>Eigenes Spiel anlegen</b> eintragen – mit Regeln und Strafe.</li><li>Ergebnisse trägt man am Abend im Reiter <b>Abend</b> unter „Spiele heute“ ein.</li></ol>`],
  ['kasse','💶','Kasse & mein Konto',ILL.konto()+`<ol class="steps"><li>Dein Kontostand steht auf <b>Start</b>. Antippen öffnet die Kasse – dort deinen Namen antippen, dann siehst du jede einzelne Buchung.</li><li><b>Mehr → Kasse</b> zeigt alle Mitgliederkonten, <b>Kassenstand</b> das Vereinsvermögen.</li><li>Regeln: ${eur(S.verein?.wochenbeitrag??5)} pro Woche ohne Termin, ${eur(S.verein?.pauschaleAusfall??15)} wenn ein Termin ausfällt, wer fehlt, zahlt die höchste Strafe des Abends.</li></ol>`],
  ['statistik','📊','Statistiken',`<ol class="steps"><li><b>Mehr → Statistiken</b>: Pudelkönig, Kranzkönig, Treueste Seele & Co. – für jedes Jahr seit 2017.</li><li>Oben das Jahr wählen, Balken antippen für Details.</li></ol>`],
@@ -2463,7 +2767,8 @@ const VAPID_PUB='BN00qq-k0jGVypudHpvPojBEfANo8w4sv3A1TmKfSo5lhS4ZfC7Qeer9Epz7YFW
 const MITT=[['termine','📅','Termine & Erinnerungen',['Neuer Termin, Absage, Verschiebung oder neue Uhrzeit','Erinnerung, wenn du noch nicht abgestimmt hast','Am Kegeltag morgens, wenn du dabei bist'],['termine','abstimmen','kegeltag']],
  ['fahrt','🚗','Fahrgemeinschaften',['Jemand nimmt dich mit oder steigt bei dir ein','Dein Fahrer fällt weg','Jemand sucht eine Mitfahrt und du hast Platz'],['fahrt']],
  ['kasse','💶','Kasse & mein Konto',['Abend abgerechnet – dein Anteil','Interne Verrechnung mit dir (neu, geändert, gelöscht)','Einzahlung, Belastung oder Gutschrift vom Kassenwart','Geburtstagsspende: Geburtstagskind und Kassenwart (überweisen)'],['abrechnung','verrechnung']],
- ['pinnwand','📌','Pinnwand & Vereinsgegenstände',['Neuer Eintrag auf der Pinnwand','Erinnerung ans Zurückbringen von Geliehenem'],['pinnwand','verleih']]];
+ ['pinnwand','📌','Pinnwand & Vereinsgegenstände',['Neuer Eintrag oder neue Umfrage auf der Pinnwand','Erinnerung ans Zurückbringen von Geliehenem'],['pinnwand','verleih']],
+ ['spiele','🕹️','Spielecke (Duelle)',['Du wirst herausgefordert oder bist im Duell dran','Jemand sucht einen Gegner für ein offenes Duell','Ergebnis deiner Duelle'],['duell']]];
 const MITT_ALT={abstimmen:true,fahrt:true,pinnwand:true,termine:true,kegeltag:false,verleih:true,abrechnung:false,verrechnung:true};
 const pushKann=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const istApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -2507,7 +2812,7 @@ act.pushTest=async()=>{const k=lsGet('kt_push_k');enqueue('push.json',{t:'pushTe
  try{const r=await navigator.serviceWorker.ready;await r.showNotification('🎳 So sieht eine Mitteilung aus',{body:'Diese kommt direkt vom Handy. In 1–2 Minuten folgt die echte Test-Mitteilung über den Versand.',icon:'icon-192.png',tag:'kt-vorschau'})}catch(_){}
  toast('📨 Test angefordert – die echte Mitteilung kommt in 1–2 Minuten',5000)};
 /* Antippen einer Mitteilung: ?go=termine o. ä. öffnet die richtige Stelle */
-function gehe(z){if(!z||!S.verein||!S.me)return;const subs=['inventar','profil','kasse','statistik','strafen','kassenstand','anleitung'];
+function gehe(z){if(!z||!S.verein||!S.me)return;const subs=['inventar','profil','kasse','statistik','strafen','kassenstand','anleitung','admin'];
  if(TABS.some(([k])=>k===z))go(z);else if(subs.includes(z)){S.tab='mehr';S.sub=z;lsSet('kt_tab','mehr');shell();render();appTop()}}
 function badgeWeg(){try{navigator.clearAppBadge?.()}catch(_){}navigator.serviceWorker?.controller?.postMessage('badge0')}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go){gehe(e.data.go);badgeWeg()}});
@@ -2515,7 +2820,7 @@ function vProfil(){const m=M(S.me);
  return`<div class="card">${pbKarte()}<div class="row" style="margin-top:10px"><div class="f"><b>${esc(m?.vorname||'')} ${esc(m?.nachname||'')}</b><div class="muted small">„${esc(m?.spitzname||'')}“ ${(m?.rollen||[]).map(r=>`<span class="pill y">${r}</span>`).join(' ')}</div></div></div>
  <p class="muted small">${Store.isDemo()?'Demo-Modus – Daten nur in diesem Browser.':'Verbunden mit '+OWNER+' / '+REPO+'.'}</p>
  <div class="row wrap"><button class="btn f" onclick="act.wechsel()">Person wechseln</button><button class="btn f" onclick="act.abmelden()">Abmelden</button></div></div>
- ${mitteilungenKarte()}${(miniLaden(),miniProfil())}<div class="card"><h3>🎨 Darstellung</h3><p class="muted small" style="margin-top:0">Gilt nur für dieses Gerät – jeder wählt selbst. Schnell umschalten: 🌙/☀️ oben rechts.</p>
+ ${mitteilungenKarte()}<div class="card"><h3>🎨 Darstellung</h3><p class="muted small" style="margin-top:0">Gilt nur für dieses Gerät – jeder wählt selbst. Schnell umschalten: 🌙/☀️ oben rechts.</p>
  <label>Stil</label><div class="stilwahl">${Object.entries(STILE).map(([k,t])=>`<button class="${stilWahl()===k?'on':''}" onclick="act.stil('${k}')"><div class="pv" style="${STIL_PV[k][0]}">${STIL_PV[k][1].map(c=>`<i style="background:${c};height:${c===STIL_PV[k][1][0]?40:24}px"></i>`).join('')}</div><div class="tx"><b>${t.name}</b><span>${t.sub}</span></div></button>`).join('')}</div>
  <label style="margin-top:14px">Farbwelt</label><div class="stilwahl">${Object.entries(FARBEN).map(([k,t])=>`<button class="${farbeWahl()===k?'on':''}" onclick="act.farbe('${k}')"><div class="pv" style="background:${k==='rw'?'#DC052D':'#0A0A0A'}"><i style="background:${k==='rw'?'#fff':'#FFD400'};height:40px"></i><i style="background:${k==='rw'?'#0066B2':'#FFD400'};height:24px"></i><i style="background:${k==='rw'?'#fff':'#333'};height:24px"></i></div><div class="tx"><b>${t.name}</b><span>${t.sub}</span></div></button>`).join('')}</div></div>
  <div class="card"><h3>Meine Kontaktdaten</h3><p class="muted small" style="margin-top:0">Bitte aktuell halten – z. B. nach einem Umzug. Sehen können das nur du und die Admins.</p>${kontaktForm(S.me,'pk')}
@@ -2566,7 +2871,9 @@ function vVerwaltung(){if(!isAdmin())return'<div class="card">Nur für Admins.</
  <p class="muted small">Jedes Mitglied pflegt seine Daten selbst unter Mehr → Profil.</p></details></div>
  <div class="card"><details><summary>🍽️ Speisekarte pflegen</summary><p class="muted small">Eine Zeile pro Gericht: <code>Nr;Gericht;Preis;Kategorie;Beschreibung;Merkmale</code> (Merkmal <code>getraenk</code> = nur zum Nachschauen, nicht bestellbar). Ersetzt die komplette Karte – am besten erst „Aktuelle Karte laden“ und dann ändern.</p>
  <textarea id="k-csv" rows="8" placeholder="Nr;Name;Preis;Kategorie;Beschreibung;Merkmal – z. B. 74;Peloponnes-Teller;20,90;Gemischte Grillplatten;Bifteki, Gyros …  (Merkmal getraenk = nur zum Nachschauen)"></textarea><div class="row" style="margin-top:8px"><button class="btn f" onclick="act.karteExport()">Aktuelle Karte laden</button><button class="btn p f" onclick="act.karteImport()">Speichern</button></div></details></div>
- ${Store.isDemo()?'':`<div class="card"><h3>🔗 Einladungslink</h3><p class="muted small">Enthält den Zugangsschlüssel – nur privat in der WhatsApp-Gruppe teilen. Wer ihn öffnet, ist sofort verbunden.</p><button class="btn p w" onclick="act.invite()">Link erzeugen & kopieren</button></div>`}`}
+ <div class="card" id="zugang"><h3>🔗 Einladungslink & Zugang</h3>${Store.isDemo()?'<p class="muted small">Im Demo-Modus gibt es keinen Zugangsschlüssel.</p>':`<p class="muted small">Enthält den Zugangsschlüssel – nur privat in der WhatsApp-Gruppe teilen. Wer ihn öffnet, ist sofort verbunden.</p><button class="btn p w" onclick="act.invite()">Link erzeugen & kopieren</button>`}
+ <label style="margin-top:14px">🔑 Zugang gültig bis <span class="muted" style="font-weight:400">(Ablaufdatum des Schlüssels auf GitHub)</span></label><div class="row"><div class="f"><input id="zg-bis" type="date" value="${esc(S.verein.zugangBis||'')}"></div><button class="btn" onclick="act.zugangSetzen()">Speichern</button></div>
+ <p class="muted small" style="margin-bottom:0">${(()=>{const n=zugangTage();return n===null?'Noch nicht eingetragen. Trag das Datum ein, dann warnt die App alle Admins ab 30 Tagen vorher – auf der Startseite und per Mitteilung.':n<0?'⚠ Abgelaufen!':`Noch ${n} ${n===1?'Tag':'Tage'} gültig. Ab 30 Tagen vorher warnt die App alle Admins.`})()}</p></div>`}
 act.reload=async()=>{await flushOutbox();if(saveTimer)await speichereAbend();setSync('⏳');try{await loadAll();S.karte=null;S.hist=null;S.katalog=null;S.abendFor=null;S.bestFor=null;S.sp=null;setSync('');toast('Aktualisiert ✓');rerender()}catch(e){setSync('⚠');toast('⚠ '+e.message,5000)}};
 act.wechsel=()=>{lsDel('kt_me');S.me=null;S.pushSt=undefined;boot()};
 act.abmelden=()=>ask('Abmelden? Der Zugang wird auf diesem Gerät gelöscht.','Abmelden',()=>{lsDel('kt_cfg');lsDel('kt_me');location.hash='';location.reload()},true);
@@ -2671,7 +2978,7 @@ async function boot(){
  if(/[?&]u=/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('✓ Aktualisiert auf '+APP_VERSION+(APP_NEU?' – '+APP_NEU:''),5000),400)}
  setTimeout(()=>updatePruefen(true),2500);setTimeout(nutzungMelden,4000);
  if(!lsGet('kt_tour'))setTimeout(()=>rundgang(0),600);
- miniLaden();miniBeimStart();
+ miniLaden();
  {const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname);setTimeout(()=>gehe(g),50)}}badgeWeg();
  if(pushKann()&&Notification.permission==='granted')setTimeout(pushPruefen,5000);
 }
@@ -2697,7 +3004,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',()=>{flushTermine();if(saveTimer)speichereAbend()});
 window.addEventListener('beforeunload',e=>{if(saveTimer||OUT.list.length){flushTermine();if(saveTimer)speichereAbend();e.preventDefault()}});
 /* Sicherheitsnetz: diese Aktionen laufen nur mit entsperrtem Admin-Bereich */
-['abendReset','abendResetGo','bLoeschen','buchen','ausgabe','excelStand','kAdd','kDel','kEdit','kSet','kStd','strafe','teuerGrenze','mEdit','mSave','terminNeu','serie','ausfall','tStatus','tLoeschen','karteImport','invite','kontakteImport','invDel','sitzReset','fuerAndere','gebUeberwiesen','gebBetragSetzen']
+['abendReset','abendResetGo','bLoeschen','buchen','ausgabe','excelStand','kAdd','kDel','kEdit','kSet','kStd','strafe','teuerGrenze','mEdit','mSave','terminNeu','serie','ausfall','tStatus','tLoeschen','karteImport','invite','kontakteImport','invDel','sitzReset','fuerAndere','gebUeberwiesen','gebBetragSetzen','zugangSetzen']
  .forEach(k=>{const f=act[k];if(f)act[k]=(...a)=>isAdmin()?f(...a):act.adminLogin(()=>act[k](...a))});
 boot();
 </script>

@@ -1,5 +1,20 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.12.0 · 07.12.2026
+- **🕹️ Neuer Reiter „Spielecke“** (7. Reiter unten): Kegel-Duelle, die Kegelbahn (Minispiel) und Sudoku an einem Ort.
+- **⚔️ Kegel-Duelle 1 gegen 1:** Gegner wählen oder offen lassen („wer zuerst wirft, ist drin“), 5 oder 10 Würfe, Bahn Locker
+  oder Samos. Abwechselnd je ein Wurf in die Vollen, jeder wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt
+  eine Mitteilung („… hat geworfen – du bist wieder dran“). Wer 3 Tage nicht wirft, verliert kampflos. Bilanz und Duell-Rangliste.
+- **🎳 Minispiel „Kegelbahn“ ist komplett in die Spielecke umgezogen:** samt Bilanz, Rekorden und Bestenliste (vorher im Profil).
+  Es springt beim Öffnen der App nicht mehr von selbst auf, die Karte auf der Startseite ist weg.
+- **🔢 Sudoku:** drei Stufen, Notizen, Tipp, Fehler in Rot, Stand bleibt gespeichert; nach dem Lösen direkt ein neues starten.
+- **📊 Umfragen auf der Pinnwand:** Frage mit 2–6 Antworten, optional Mehrfachauswahl; jeder sieht, wer was gewählt hat.
+- **🔑 Warnung vor Ablauf des Zugangs:** Admin trägt unter Admin → „Einladungslink & Zugang“ das Ablaufdatum des Schlüssels ein;
+  ab 30 Tagen vorher Hinweis auf der Startseite (nur Admins) und Mitteilungen 30/14/7/3/1/0 Tage vorher.
+- **📱 Strichliste für Tablet & Querformat:** ab 1000 px Breite im Querformat dreispaltig – Strafarten | große Spieler-Kacheln |
+  Tafel (immer offen, bleibt beim Scrollen stehen). Größere Kacheln auf Tablets, Kopfbereich im Querformat zweispaltig.
+- Mitteilungen (App-Daten): neue Gruppe „Spielecke“, Umfrage-Mitteilung, Duell-Erinnerung nach 20 Std., Zugang-Warnung.
+
 ## 1.11.0 · 05.12.2026
 - **🎂 Geburtstagsspende:** Hat ein Mitglied Geburtstag, bekommt jedes andere aktive Mitglied automatisch **7 €** aufs Konto
   („🎂 Geburtstagsspende für …“). Betrag im Strafenkatalog unter „Beiträge“ einstellbar (Admin, 0 = aus). Zählt ab 05.12.2026.
