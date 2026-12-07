@@ -356,6 +356,14 @@ body:has(#sudo) .toast{z-index:70}
 #sudo .sd-dunkel{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1}
 @media (orientation:landscape) and (max-height:540px){#sudo{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0 16px}#sudo .sd-top{max-width:none}#sudo .sd-gitter{width:min(calc(100dvh - 90px),60vw)}
  #sudo .sd-rechts{display:flex;flex-direction:column;justify-content:center;width:min(40vw,360px)}#sudo .sd-pad{grid-template-columns:repeat(5,1fr)}#sudo .sd-pad button{min-height:46px}}
+/* Spielecke-Übersicht: ein großer Knopf je Spiel */
+.spiel-w{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.spiel-k{position:relative;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--linie);padding:16px 14px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:170px;font:inherit}
+.spiel-k:active{transform:scale(.98)}.spiel-k .ic{font-size:46px;line-height:1;margin-bottom:6px}.spiel-k b{font-size:19px;font-family:var(--font-d)}
+.spiel-k small{color:var(--muted);font-size:13px;line-height:1.35}.spiel-k .bdg{position:absolute;top:10px;right:10px;font-size:11.5px}
+.spiel-k .los{margin-top:auto;padding-top:10px;font-weight:700;font-size:14px;color:var(--ink)}
+[data-stil=anzeigetafel] .spiel-k{box-shadow:0 0 0 2px var(--ink)}
+@media (min-width:760px){.spiel-w{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
 /* Strichliste auf Tablet & großen Bildschirmen (ab 1.12.0): .abl = Strafarten | Kacheln, darunter Spiele, Tafel, Rechnung;
    im Querformat ab 1000 px dreispaltig mit Tafel rechts (immer offen, abendBreit()) */
 @media (min-width:640px){.abl{grid-template-areas:"kat main" "sp sp" "taf taf" "re re";row-gap:0}
@@ -683,7 +691,7 @@ function shell(){
  <nav><div class="in">${TABS.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')" aria-label="${l}"><i>${i}</i><span>${l}</span></button>`).join('')}</div></nav>`;
  syncAnzeige();updateBanner();
 }
-function go(tab){flushTermine();if(saveTimer)speichereAbend();if(S.tab===tab&&tab==='mehr')S.sub=null;if(tab==='spiele')S.sp=null;S.tab=tab;lsSet('kt_tab',tab);shell();render();appTop()}
+function go(tab){flushTermine();if(saveTimer)speichereAbend();if(S.tab===tab&&tab==='mehr')S.sub=null;if(S.tab===tab&&tab==='spielecke')S.ecke=null;if(tab==='spiele')S.sp=null;S.tab=tab;lsSet('kt_tab',tab);shell();render();appTop()}
 function render(){const m=$('#main');if(!m)return;
  try{if(S.tab==='kasse'){S.tab='mehr';S.sub='kasse'}
  m.className=S.tab==='abend'?'wide':'';
@@ -702,6 +710,7 @@ document.addEventListener('touchstart',e=>{WISCH=null;if(e.touches.length!==1||$
 document.addEventListener('touchend',e=>{if(!WISCH)return;const t=e.changedTouches[0],dx=t.clientX-WISCH.x,dy=t.clientY-WISCH.y,dt=Date.now()-WISCH.t;WISCH=null;
  if(dt>800||Math.abs(dx)<Math.max(70,innerWidth*.18)||Math.abs(dx)<Math.abs(dy)*2.2)return;
  if(S.tab==='mehr'&&S.sub){if(dx>0){S.sub=null;render();appTop();wischAnim(1)}return}
+ if(S.tab==='spielecke'&&S.ecke){if(dx>0){S.ecke=null;render();appTop();wischAnim(1)}return}
  const i=TABS.findIndex(([k])=>k===S.tab),n=i+(dx<0?1:-1);if(i<0||n<0||n>=TABS.length)return;go(TABS[n][0]);wischAnim(dx<0?-1:1)},{passive:true});
 function wischAnim(r){const m=$('#main');if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;m.classList.remove('wl','wr');void m.offsetWidth;m.classList.add(r<0?'wl':'wr');setTimeout(()=>m.classList.remove('wl','wr'),260)}
 const SCR=()=>document.getElementById('app');
@@ -1758,8 +1767,6 @@ function miniZu(){const b=$('#mini');if(!b)return;if(MINI_SPIEL){MINI_SPIEL.stop
 function miniStat(id,stufe){const P=(S.mini?.personen||{})[id]||{},z={w:0,holz:0,neun:0,kranz:0,pudel:0};
  (stufe?[stufe]:['locker','samos']).forEach(k=>{const q=P[k]||{};for(const f in z)z[f]+=q[f]||0});return z}
 function miniLaden(){if(S.mini===undefined&&!S.miniLaden){S.miniLaden=true;Store.get(MINI_DATEI).then(r=>{S.mini=overlay(MINI_DATEI,r.data||{personen:{}})}).catch(()=>{S.mini=S.mini||overlay(MINI_DATEI,{personen:{}})}).finally(()=>{S.miniLaden=false;if(!$('#mini')&&!$('#sudo')&&S.tab==='spielecke')rerender()})}}
-function miniKarte(){const st=miniStat(S.me);
- return`<button class="mini-k" onclick="minispiel(true)"><span class="mi-ic">🎳</span><span class="g"><b>Minispiel: Kegelbahn</b><span class="small muted">${st.w?`${st.w} Würfe · ${st.neun}× Alle Neune · ${st.pudel}× Pudel`:'Hausnummer, Abräumen oder einfach werfen'}</span></span><span class="go">Spielen</span></button>`}
 act.miniProfilStufe=s=>{const c=miniCfg();c.stufe=s;miniCfg(c);rerender()};
 /* Vereinsrekord und eigene Bestleistung je Spiel für eine Stufe */
 function miniRekorde(s){const P=S.mini?.personen||{};
@@ -1769,7 +1776,7 @@ function miniRekorde(s){const P=S.mini?.personen||{};
 /* Spielecke → Kegelbahn: Bilanz, Rekorde und Bestenliste je Stufe (bis 1.12 im Profil) */
 function miniBereich(){const s=miniStufe(),st=miniStat(S.me,s),P=S.mini?.personen||{};
  const top=Object.entries(P).map(([k,v])=>[k,v[s]||{}]).filter(([k,v])=>M(k)&&v.w).sort((a,b)=>(b[1].neun-a[1].neun)||(b[1].holz/b[1].w-a[1].holz/a[1].w)).slice(0,5),rek=miniRekorde(s);
- return`<div class="card"><h3>📊 Deine Bilanz & Rekorde</h3>
+ return`<div class="card"><h3>Deine Bilanz & Rekorde</h3>
   <div class="chips wrap">${MINI_STUFEN.map(([k,t])=>`<button class="chip ${k===s?'on':''}" onclick="act.miniProfilStufe('${k}')">${t}</button>`).join('')}</div>
   <div class="tiles" style="margin-top:12px"><div class="tile"><div class="k">Würfe</div><div class="v">${st.w}</div><div class="s">Ø ${st.w?fmtN(st.holz/st.w):'–'} Holz</div></div><div class="tile"><div class="k">🎉 Alle Neune</div><div class="v">${st.neun}</div><div class="s">👑 Kranz: ${st.kranz}</div></div><div class="tile"><div class="k">🐩 Pudel</div><div class="v">${st.pudel}</div><div class="s">${st.w?Math.round(st.pudel/st.w*100)+' %':'–'}</div></div></div>
   <div class="sec" style="margin-top:12px">Rekorde ${esc(KSTUFE[s].name)}</div><ul class="l">${rek.map(r=>`<li><div class="g"><b>${r.t}</b><div class="muted small">Vereinsrekord: ${r.rek?esc(r.rek):'noch keiner'} · Deine Bestleistung: ${r.mein}</div></div></li>`).join('')}</ul>
@@ -1832,10 +1839,24 @@ function duellZeile(d){const me=S.me,dr=duellDran(d),g=d.gegner,na=dW(d,d.von).l
  const btn=dr===me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">🎳 Werfen</button>`:dr==='*'&&d.von!==me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">⚔️ Einsteigen</button>`:'';
  return`<li class="duell" onclick="act.duellZeigen('${d.id}')"><div class="d-st" aria-label="Stand"><b>${dSum(d,d.von)}</b><span>:</span><b>${g?dSum(d,g):'–'}</b></div>
   <div class="g"><div><b>${esc(nameOf(d.von))}</b> <span class="muted small">gegen</span> <b>${g?esc(nameOf(g)):'?'}</b></div><div class="small muted">${duellStatus(d)} · Wurf ${Math.max(na,nb)}/${d.n} · ${dStufe(d)}</div></div>${btn}</li>`}
+/* Spielecke: Übersicht mit einem Knopf je Spiel (S.ecke = null), dahinter die Seite des Spiels (S.ecke = 'kegel' | 'sudoku').
+   Neues Spiel: Eintrag in ECKE_SPIELE + Seite in vSpielecke ergänzen. Zurück: Knopf, nach rechts wischen oder Reiter nochmal antippen. */
+const ECKE_SPIELE=[['kegel','🎳','Kegelbahn'],['sudoku','🔢','Sudoku']];
+act.ecke=k=>{S.ecke=k||null;render();appTop()};
 function vSpielecke(){duelleLaden(15000);miniLaden();
- const L=duellListen(),B=S.duelle?.bilanz||{},mb=B[S.me];
- let h=`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">🕹️ Spielecke</h3><div class="muted small">Für zwischendurch: Kegel-Duelle 1 gegen 1, die Kegelbahn und Sudoku.</div></div><div style="font-size:40px;line-height:1">⚔️</div></div>
-  <button class="btn p w" style="margin-top:12px" onclick="act.duellNeu()">⚔️ Neues Duell starten</button></div>`;
+ if(!ECKE_SPIELE.some(([k])=>k===S.ecke))S.ecke=null;
+ const L=duellListen();
+ if(!S.ecke){const st=miniStat(S.me),sd=sdLaden(),sdLauf=sd&&!sd.fertig;
+  const info={kegel:[st.w?`${st.w} Würfe · ${st.neun}× Alle Neune`:'Freies Werfen, Hausnummer, Abräumen','⚔️ Duelle 1 gegen 1 · Statistik',L.dran.length?`⚔️ Du bist dran${L.dran.length>1?' ('+L.dran.length+')':''}`:L.offen.length?'⚔️ Duell offen':''],
+   sudoku:[sdLauf?`Angefangen: ${(SD_STUFE[sd.stufe]||SD_STUFE.mittel).name} · ${sdZeitTxt(sd.zeit||0)}`:'Leicht, mittel oder schwer','Zahlen-Rätsel für die Pause',sdLauf?'▶ weiterspielen':'']};
+  return`<div class="card hero"><div class="row" style="align-items:center"><div class="f"><h3 style="margin:0">🕹️ Spielecke</h3><div class="muted small">Für zwischendurch – such dir ein Spiel aus.</div></div><div style="font-size:40px;line-height:1">🕹️</div></div></div>
+   <div class="spiel-w">${ECKE_SPIELE.map(([k,ic,t])=>{const [a,b,bdg]=info[k];return`<button class="spiel-k" onclick="act.ecke('${k}')">${bdg?`<span class="pill y bdg">${bdg}</span>`:''}<span class="ic">${ic}</span><b>${t}</b><small>${esc(a)}</small><small>${esc(b)}</small><span class="los">Öffnen ›</span></button>`}).join('')}</div>`}
+ const zurueck=`<button class="btn s" style="margin-bottom:12px" onclick="act.ecke(null)">‹ Spielecke</button>`;
+ if(S.ecke==='sudoku')return zurueck+`<div class="sec" style="margin-top:4px">🔢 Sudoku</div>${sudokuKarte()}<p class="muted small" style="margin:4px 6px">Sudoku läuft nur auf deinem Gerät – ohne Statistik. Dein Stand bleibt gespeichert, auch wenn du zwischendurch die App schließt.</p>`;
+ /* Kegelbahn: Spielen, Duelle, Statistik */
+ const B=S.duelle?.bilanz||{},mb=B[S.me];
+ let h=zurueck+`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">🎳 Kegelbahn</h3><div class="muted small">Freies Werfen, Hausnummer und Abräumen – oder 1 gegen 1 im Duell.</div></div><div style="font-size:40px;line-height:1">🎳</div></div>
+  <div class="row" style="margin-top:12px;gap:8px"><button class="btn p f" onclick="minispiel(true)">🎳 Spielen</button><button class="btn p f" onclick="act.duellNeu()">⚔️ Duell starten</button></div></div>`;
  h+=`<div class="sec">⚔️ Duelle</div><div class="card">`;
  if(S.duelle===undefined)h+='<p class="muted small" style="margin:0">Lade …</p>';
  else{const teil=(t,l)=>l.length?`<div class="d-k">${t}</div><ul class="l">${l.map(duellZeile).join('')}</ul>`:'';
@@ -1843,17 +1864,16 @@ function vSpielecke(){duelleLaden(15000);miniLaden();
   if(!L.dran.length&&!L.offen.length&&!L.warte.length&&!L.andere.length)h+=`<p class="muted small" style="margin:0">Gerade läuft kein Duell. Fordere jemanden heraus – abwechselnd je ein Wurf in die Vollen, wer am Ende mehr Holz hat, gewinnt.</p>`;
   h+=`<p class="muted small" style="margin:10px 0 0">${mb?`Deine Bilanz: <b>${mb.s}</b> ${mb.s===1?'Sieg':'Siege'} · <b>${mb.u}</b> unentschieden · <b>${mb.n}</b> ${mb.n===1?'Niederlage':'Niederlagen'} · `:''}Wer 3 Tage nicht wirft, verliert kampflos.</p>`}
  h+=`</div>`;
- if(L.fertig.length)h+=`<div class="sec">Letzte Ergebnisse</div><div class="card"><ul class="l">${L.fertig.slice(0,6).map(duellZeile).join('')}</ul></div>`;
+ if(L.fertig.length)h+=`<div class="sec">Letzte Duelle</div><div class="card"><ul class="l">${L.fertig.slice(0,6).map(duellZeile).join('')}</ul></div>`;
+ h+=`<div class="sec">📊 Statistik</div>${miniBereich()}`;
  const rang=Object.entries(B).filter(([k,v])=>M(k)&&v.s+v.u+v.n).sort((a,b)=>(b[1].s-a[1].s)||(a[1].n-b[1].n)||(b[1].holz/Math.max(1,b[1].w)-a[1].holz/Math.max(1,a[1].w)));
- if(rang.length)h+=`<div class="sec">🏅 Duell-Rangliste</div><div class="card"><ul class="l">${rang.slice(0,10).map(([k,v],i)=>`<li${k===S.me?' style="font-weight:700"':''}><span class="av s">${i+1}</span>${av(k,nameOf(k))}<div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.s} S · ${v.u} U · ${v.n} N · Ø ${fmtN(v.holz/Math.max(1,v.w))} Holz je Wurf</div></div>${k!==S.me?`<button class="btn s" onclick="act.duellNeu('${k}')" aria-label="${esc(nameOf(k))} herausfordern">⚔️</button>`:''}</li>`).join('')}</ul></div>`;
- miniLaden();h+=`<div class="sec">🎳 Kegelbahn</div><div class="card" style="padding:4px 8px">${miniKarte()}</div>${miniBereich()}`;
- h+=`<div class="sec">🔢 Sudoku</div>${sudokuKarte()}`;
+ if(rang.length)h+=`<div class="card"><h3>🏅 Duell-Rangliste</h3><ul class="l">${rang.slice(0,10).map(([k,v],i)=>`<li${k===S.me?' style="font-weight:700"':''}><span class="av s">${i+1}</span>${av(k,nameOf(k))}<div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.s} S · ${v.u} U · ${v.n} N · Ø ${fmtN(v.holz/Math.max(1,v.w))} Holz je Wurf</div></div>${k!==S.me?`<button class="btn s" onclick="act.duellNeu('${k}')" aria-label="${esc(nameOf(k))} herausfordern">⚔️</button>`:''}</li>`).join('')}</ul></div>`;
  return h}
 /* Startseite: Hinweis, wenn ich im Duell dran bin oder ein offenes Duell wartet */
 function duellHinweis(){duelleLaden(60000);if(!S.duelle)return'';const L=duellListen(),l=[...L.dran,...L.offen];if(!l.length)return'';
  return`<div class="card leih"><div class="row" style="align-items:flex-start"><div style="font-size:30px;line-height:1">⚔️</div><div class="f"><b>${L.dran.length?'Du bist im Duell dran!':'Ein Duell sucht einen Gegner'}</b>
   ${l.slice(0,3).map(d=>{const er=duellAnderer(d,S.me)||d.von,neuF=d.gegner===S.me&&!dW(d,S.me).length;return`<div class="small" style="margin-top:4px">${neuF?'Herausforderung von':duellDran(d)==='*'?'Offen von':'Gegen'} <b>${esc(nameOf(er))}</b> · ${dSum(d,S.me)} : ${dSum(d,er)} · Wurf ${dW(d,S.me).length+1}/${d.n}</div>`}).join('')}
-  <button class="btn s p" style="margin-top:8px" onclick="go('spielecke')">Zur Spielecke</button></div></div></div>`}
+  <button class="btn s p" style="margin-top:8px" onclick="gehe('kegelbahn')">Zum Duell</button></div></div></div>`}
 act.duellNeu=gegner=>{S.dF={gegner:gegner||'',n:10,stufe:miniStufe()};const f=S.dF;
  const chip=(feld,v,l)=>`<button class="chip ${String(f[feld])===String(v)?'on':''}" aria-pressed="${String(f[feld])===String(v)}" onclick="act.dWahl(this,'${feld}','${v}')">${l}</button>`;
  sheet(`<h3>⚔️ Neues Duell</h3><p class="muted small" style="margin-top:0">Abwechselnd je ein Wurf in die Vollen. Wer nach allen Würfen mehr Holz hat, gewinnt. Du legst mit dem ersten Wurf vor.</p>
@@ -2698,8 +2718,8 @@ const ANL=[
  ['pinnwand','📌','Pinnwand',`<ol class="steps"><li>Auf <b>Start</b> unter 📌 Pinnwand auf <b>+ Bemerkung anpinnen</b> tippen.</li><li>Art wählen: <b>💡 App-Wunsch</b>, <b>💬 Allgemein</b> oder <b>📢 Hinweis</b>.</li><li>Wie lange sichtbar: <b>24 Std.</b>, <b>1 Woche</b> oder <b>1 Monat</b> – danach verschwindet sie von selbst.</li><li>Bemerkungen der anderen mit <b>👍</b> oder <b>👎</b> bewerten – nochmal tippen nimmt die Bewertung zurück.</li><li><b>📊 Umfrage</b>: Frage und 2 bis 6 Antworten eintragen, optional „Mehrere Antworten erlaubt“. Abgestimmt wird mit einem Tipp auf die Antwort – jeder sieht, wer was gewählt hat. Nochmal tippen nimmt die Stimme zurück.</li><li>Eigene Bemerkungen mit ✕ wieder entfernen.</li></ol>`],
  ['mitteilungen','🔔','Mitteilungen aufs Handy',`<ol class="steps"><li><b>iPhone:</b> die App zuerst über Safari → Teilen → <b>„Zum Home-Bildschirm“</b> installieren und über das neue Symbol öffnen (iOS 16.4 oder neuer). <b>Android:</b> geht direkt.</li><li><b>Mehr → Profil → 🔔 Mitteilungen erlauben</b> antippen und die Frage des Handys mit „Erlauben“ bestätigen.</li><li>Darunter wählst du, worüber du informiert werden willst – z. B. Erinnerung, wenn du noch nicht abgestimmt hast, oder wenn dich jemand im Auto mitnimmt.</li><li><b>📨 Test-Mitteilung an mich</b> zeigt sofort, ob alles klappt (die echte kommt nach 1–2 Minuten).</li><li>Antippen einer Mitteilung öffnet die App an der passenden Stelle. Ton und Zahl am App-Symbol stellst du in den Handy-Einstellungen ein.</li></ol>`],
  ['inventar','📦','Vereinsgegenstände ausleihen',`<ol class="steps"><li><b>Mehr → Vereinsgegenstände & Verleih</b>: Beamer, Soundbox, Starlink-Antenne & Co. – mit Lagerort.</li><li><b>Ausleihen</b> antippen, Person und Rückgabe (1 Tag bis 1 Monat) wählen.</li><li>Wer etwas hat, sieht es auf seiner <b>Startseite</b> – kurz vor Ablauf mit „Bring die Sachen zurück!“.</li><li>Zurückgebracht? <b>✓ Zurückgegeben</b> tippen und sagen, wo es jetzt liegt.</li></ol>`],
- ['minispiel','🎳','Minispiel „Kegelbahn“',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten → Karte <b>Kegelbahn</b> → „Spielen“.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Über den gelb umrandeten Knopf oben das <b>Spiel</b> wählen: 🎳 Freies Werfen (1–3 Würfe), 🏠 Große und 🏡 Kleine Hausnummer (nach jedem Wurf vorne, Mitte oder hinten wählen; Pudel = 0 bzw. 9) oder 🧹 Abräumen (3 Würfe, max. 27). Dazu die Stufe: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b>.</li><li>Die <b>Anzeigetafel</b> an der Rückwand zeigt, welche Kegel stehen, das Holz und den Stand der Runde.</li><li>🔊/🔇 schaltet die Töne, ✕ beendet das Spiel. Deine Bilanz, die Bestenliste und die Rekorde je Spiel stehen in der <b>🕹️ Spielecke</b> unter der Kegelbahn.</li></ol>`],
- ['spielecke','🕹️','Spielecke: Duelle & Sudoku',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten in der Leiste.</li><li><b>⚔️ Neues Duell starten</b>: Gegner wählen (oder „Egal – offen für alle“), 5 oder 10 Würfe und die Bahn (Locker oder Samos). Du legst mit dem ersten Wurf vor.</li><li>Danach wird <b>abwechselnd je ein Wurf</b> gemacht – jeder, wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt eine Mitteilung (Mehr → Profil → Mitteilungen → Spielecke).</li><li>Ein offenes Duell kann jeder annehmen: <b>⚔️ Einsteigen</b> – wer zuerst wirft, ist drin.</li><li>Nach allen Würfen gewinnt, wer mehr Holz hat. Wer <b>3 Tage</b> nicht wirft, verliert kampflos. Duell antippen zeigt alle Würfe, dort kannst du auch zurückziehen, ablehnen oder aufgeben.</li><li><b>🔢 Sudoku</b>: Stufe wählen, Feld antippen, Zahl unten tippen. <b>✏️ Notizen</b> für kleine Merkzahlen, <b>💡 Tipp</b> deckt ein Feld auf. Rot = die Zahl gibt es in Zeile, Spalte oder Block schon. Dein Stand bleibt gespeichert, ↻ startet ein neues.</li></ol>`],
+ ['minispiel','🎳','Minispiel „Kegelbahn“',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten → Knopf <b>🎳 Kegelbahn</b> → „Spielen“.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Über den gelb umrandeten Knopf oben das <b>Spiel</b> wählen: 🎳 Freies Werfen (1–3 Würfe), 🏠 Große und 🏡 Kleine Hausnummer (nach jedem Wurf vorne, Mitte oder hinten wählen; Pudel = 0 bzw. 9) oder 🧹 Abräumen (3 Würfe, max. 27). Dazu die Stufe: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b>.</li><li>Die <b>Anzeigetafel</b> an der Rückwand zeigt, welche Kegel stehen, das Holz und den Stand der Runde.</li><li>🔊/🔇 schaltet die Töne, ✕ beendet das Spiel. Deine Bilanz, die Bestenliste und die Rekorde je Spiel stehen in der <b>🕹️ Spielecke</b> unter der Kegelbahn.</li></ol>`],
+ ['spielecke','🕹️','Spielecke: Duelle & Sudoku',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten in der Leiste – dort hat jedes Spiel einen großen Knopf (<b>🎳 Kegelbahn</b>, <b>🔢 Sudoku</b>). Zurück mit „‹ Spielecke“ oder nach rechts wischen.</li><li>Kegelbahn → <b>⚔️ Duell starten</b>: Gegner wählen (oder „Egal – offen für alle“), 5 oder 10 Würfe und die Bahn (Locker oder Samos). Du legst mit dem ersten Wurf vor.</li><li>Danach wird <b>abwechselnd je ein Wurf</b> gemacht – jeder, wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt eine Mitteilung (Mehr → Profil → Mitteilungen → Spielecke).</li><li>Ein offenes Duell kann jeder annehmen: <b>⚔️ Einsteigen</b> – wer zuerst wirft, ist drin.</li><li>Nach allen Würfen gewinnt, wer mehr Holz hat. Wer <b>3 Tage</b> nicht wirft, verliert kampflos. Duell antippen zeigt alle Würfe, dort kannst du auch zurückziehen, ablehnen oder aufgeben.</li><li>Ebenfalls auf der Kegelbahn-Seite: <b>🎳 Spielen</b> (freies Spiel), deine Bilanz, Rekorde, Bestenliste und die Duell-Rangliste.</li><li><b>🔢 Sudoku</b>: Stufe wählen, Feld antippen, Zahl unten tippen. <b>✏️ Notizen</b> für kleine Merkzahlen, <b>💡 Tipp</b> deckt ein Feld auf. Rot = die Zahl gibt es in Zeile, Spalte oder Block schon. Dein Stand bleibt gespeichert, ↻ startet ein neues.</li></ol>`],
  ['spiele','🎲','Spiele',`<ol class="steps"><li>Reiter <b>Spiele</b>: Ideen und Regeln für Einzel- und Teamspiele.</li><li>Eigene Spiele über <b>Eigenes Spiel anlegen</b> eintragen – mit Regeln und Strafe.</li><li>Ergebnisse trägt man am Abend im Reiter <b>Abend</b> unter „Spiele heute“ ein.</li></ol>`],
  ['kasse','💶','Kasse & mein Konto',ILL.konto()+`<ol class="steps"><li>Dein Kontostand steht auf <b>Start</b>. Antippen öffnet die Kasse – dort deinen Namen antippen, dann siehst du jede einzelne Buchung.</li><li><b>Mehr → Kasse</b> zeigt alle Mitgliederkonten, <b>Kassenstand</b> das Vereinsvermögen.</li><li>Regeln: ${eur(S.verein?.wochenbeitrag??5)} pro Woche ohne Termin, ${eur(S.verein?.pauschaleAusfall??15)} wenn ein Termin ausfällt, wer fehlt, zahlt die höchste Strafe des Abends.</li></ol>`],
  ['statistik','📊','Statistiken',`<ol class="steps"><li><b>Mehr → Statistiken</b>: Pudelkönig, Kranzkönig, Treueste Seele & Co. – für jedes Jahr seit 2017.</li><li>Oben das Jahr wählen, Balken antippen für Details.</li></ol>`],
@@ -2813,6 +2833,7 @@ act.pushTest=async()=>{const k=lsGet('kt_push_k');enqueue('push.json',{t:'pushTe
  toast('📨 Test angefordert – die echte Mitteilung kommt in 1–2 Minuten',5000)};
 /* Antippen einer Mitteilung: ?go=termine o. ä. öffnet die richtige Stelle */
 function gehe(z){if(!z||!S.verein||!S.me)return;const subs=['inventar','profil','kasse','statistik','strafen','kassenstand','anleitung','admin'];
+ const ecke={kegelbahn:'kegel',sudoku:'sudoku'}[z];if(ecke){S.ecke=ecke;S.tab='spielecke';lsSet('kt_tab','spielecke');shell();render();appTop();return}
  if(TABS.some(([k])=>k===z))go(z);else if(subs.includes(z)){S.tab='mehr';S.sub=z;lsSet('kt_tab','mehr');shell();render();appTop()}}
 function badgeWeg(){try{navigator.clearAppBadge?.()}catch(_){}navigator.serviceWorker?.controller?.postMessage('badge0')}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go){gehe(e.data.go);badgeWeg()}});

@@ -1,7 +1,8 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
 ## 1.12.0 · 07.12.2026
-- **🕹️ Neuer Reiter „Spielecke“** (7. Reiter unten): Kegel-Duelle, die Kegelbahn (Minispiel) und Sudoku an einem Ort.
+- **🕹️ Neuer Reiter „Spielecke“** (7. Reiter unten): Übersicht mit einem großen Knopf je Spiel – **🎳 Kegelbahn** (Spielen,
+  Duelle und Statistik) und **🔢 Sudoku**. Wer im Duell dran ist, sieht es schon auf dem Knopf.
 - **⚔️ Kegel-Duelle 1 gegen 1:** Gegner wählen oder offen lassen („wer zuerst wirft, ist drin“), 5 oder 10 Würfe, Bahn Locker
   oder Samos. Abwechselnd je ein Wurf in die Vollen, jeder wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt
   eine Mitteilung („… hat geworfen – du bist wieder dran“). Wer 3 Tage nicht wirft, verliert kampflos. Bilanz und Duell-Rangliste.

@@ -196,7 +196,7 @@ Physik `kpNeu(cfg, stehen)/kpWurf/kpSchritt/kpErgebnis` (Ergebnis mit `stehen[]`
 Spiele `MINI_SPIELE`: frei (1–3 Würfe) · gross/klein (Hausnummer, Platzwahl; Pudel = 0 bzw. 9) · abr (Abräumen, max. 27).
 Stufen `KSTUFE` locker | samos (Samos bewusst hart: ≈18 % Pudel, 0,7 % Neune). Einstellungen je Gerät `kt_mini_cfg2`.
 Statistik `kegelspiel.json`: je Wurf Op `miniWurf` (pro Stufe), je Runde Op `miniRunde` → `best['<spiel>[wuerfe]_<stufe>']`
-(klein: niedriger ist besser). Seit 1.12 **nur noch in der Spielecke**: `miniKarte()` (Spielen) + `miniBereich()` (Bilanz, Rekorde =
+(klein: niedriger ist besser). Seit 1.12 **nur noch in der Spielecke → Kegelbahn**: Knopf „Spielen“ + `miniBereich()` (Bilanz, Rekorde =
 Vereinsrekord + eigene, Bestenliste meiste Neune). Kein automatisches Aufspringen beim Start mehr, keine Karte auf Startseite/im Profil), Admin (Übersicht „Wer nutzt die App?“, Kontakte-Import).
 
 ## 9. Arbeitsweise & Lieferung
@@ -315,7 +315,11 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
 
 ## 19. Spielecke: Kegel-Duelle & Sudoku (ab 1.12)
 - Reiter `spielecke` (🕹️, `vSpielecke()`), Abschnitt `SPIELECKE` in index.html (Kopfkommentar beschreibt das Datenformat).
-  Inhalt: Duelle, Kegelbahn (`miniKarte()` + `miniBereich()` – das Minispiel ist komplett hierher umgezogen), Sudoku (`sudokuKarte()`). 7 Reiter → Leiste per CSS schmaler (`nav button{min-width:0}`).
+  Aufbau: **Übersicht** mit einem großen Knopf je Spiel (`ECKE_SPIELE`, `.spiel-k`, Hinweis-Pille z. B. „⚔️ Du bist dran“), dahinter
+  die Seite des Spiels über `S.ecke` (`act.ecke(k)`; zurück = „‹ Spielecke“, nach rechts wischen oder Reiter nochmal antippen).
+  **Kegelbahn** (`kegel`): Spielen + Duell starten, Duelle, Letzte Duelle, Statistik (`miniBereich()` + Duell-Rangliste) – das Minispiel
+  ist komplett hierher umgezogen. **Sudoku** (`sudoku`): `sudokuKarte()`, keine Statistik. `gehe('kegelbahn'|'sudoku')` springt direkt
+  hin (Startseite „Zum Duell“, Push-Links `./?go=kegelbahn`). Neues Spiel = Eintrag in `ECKE_SPIELE` + Seite in `vSpielecke()`. 7 Reiter → Leiste per CSS schmaler (`nav button{min-width:0}`).
 - **Duell** (`duelle.json`): `{id, von, gegner|null, stufe locker|samos, n 5|10, ts, zuletzt, w{pid:[{h,t,ts}]}, status laeuft|fertig|abgebrochen,
   ende{ts,sieger,grund punkte|aufgabe|zeit|zurueck|abgelehnt|verfallen,von}}`. Abwechselnd je **ein** Wurf in die Vollen auf der
   Minispiel-Bahn (`minispiel(true, dm)` mit Duell-Optionen: 1 Wurf, Stufe fest, eigene Anzeigetafel, Ergebnis-Karte über `dm.onErgebnis`).
