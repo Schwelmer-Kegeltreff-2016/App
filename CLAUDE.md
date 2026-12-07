@@ -293,6 +293,8 @@ Beim Start max. alle 3 Std., abschaltbar im Profil, nicht im Reiter Abend), Admi
 - Startseite `gebHinweis()`: Geburtstagskind → „Alles Gute zum Geburtstag“ + `act.gebSpende` (Ziel optional, leer = nur „gespendet“);
   Kassenwart (`kassenwarte()` = Rolle kassenwart, sonst admin) → offene Überweisungen, `act.gebUeberwiesen` (Admin-Passwort)
   setzt `ueberwiesen` und legt eine Ausgabe (`kategorie:'Geburtstagsspende'`, `geb:id`) an. `gebMannschaft()` → „Rund um die Mannschaft“ (14 Tage).
-- Push (Gruppe **kasse**): in `senden.cjs` noch umzusetzen – am Geburtstag morgens an Kassenwart („bitte überweisen“) und
-  Geburtstagskind („Alles Gute“), bei neuem `ueberwiesen` ans Geburtstagskind.
+- Push (Thema `geburtstag`, Gruppe **kasse**, `senden.cjs` mit eigenem `gebListe()` = gleiche Rechnung wie die App): morgens am
+  Geburtstag Glückwunsch ans Geburtstagskind (`geb:<id>` im push-log) und an den Kassenwart „bitte überweisen“; solange nicht
+  `ueberwiesen`, Erinnerung an den Kassenwart alle 3 Tage (max. 30 Tage). Bei Push auf kasse.json: neues `ueberwiesen` →
+  Geburtstagskind, neue `spende` → Kassenwart.
 
