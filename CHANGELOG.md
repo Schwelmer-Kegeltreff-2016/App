@@ -4,7 +4,9 @@
 - **🕹️ Neuer Reiter „Spielecke“** (7. Reiter unten): Übersicht mit einem großen Knopf je Spiel – **🎳 Kegelbahn** (Spielen,
   Duelle und Statistik), **🍺 Zapf-König** und **🔢 Sudoku**. Wer im Duell dran ist, sieht es schon auf dem Knopf.
 - **🍺 Zapf-König:** Bier zapfen bis genau zum Eichstrich – gedrückt halten, Schaum setzen lassen, nachzapfen. Jedes Fass schäumt
-  anders, Überlauf gibt 0 Punkte. 3 Gläser pro Runde, „Zapf-König des Monats“, ewiger Rekord und eigene Zapf-Duelle (3 oder 5 Gläser).
+  anders, Überlauf gibt 0 Punkte. 3 Gläser pro Runde, „Zapf-König des Monats“ und ewiger Rekord. Duelle gibt es vorerst nur auf der Kegelbahn.
+- **Aufgeräumte Kopfzeile:** „Schwelmer Kegeltreff“ steht immer ausgeschrieben in der ersten Zeile, darunter Name und Knöpfe –
+  egal wie viele Knöpfe (Admin, Offline-Hinweis …) gerade dazukommen.
 - **⚔️ Kegel-Duelle 1 gegen 1:** Gegner wählen oder offen lassen („wer zuerst wirft, ist drin“), 5 oder 10 Würfe, Bahn Locker
   oder Samos. Abwechselnd je ein Wurf in die Vollen, jeder wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt
   eine Mitteilung („… hat geworfen – du bist wieder dran“). Wer 3 Tage nicht wirft, verliert kampflos. Bilanz und Duell-Rangliste.
@@ -16,8 +18,7 @@
   ab 30 Tagen vorher Hinweis auf der Startseite (nur Admins) und Mitteilungen 30/14/7/3/1/0 Tage vorher.
 - **📱 Strichliste für Tablet & Querformat:** ab 1000 px Breite im Querformat dreispaltig – Strafarten | große Spieler-Kacheln |
   Tafel (immer offen, bleibt beim Scrollen stehen). Größere Kacheln auf Tablets, Kopfbereich im Querformat zweispaltig.
-- Mitteilungen (App-Daten): neue Gruppe „Spielecke“, Umfrage-Mitteilung, Duell-Erinnerung nach 20 Std., Zugang-Warnung,
-  Zapf-Duell-Texte mit Link direkt zum Zapf-König.
+- Mitteilungen (App-Daten): neue Gruppe „Spielecke“, Umfrage-Mitteilung, Duell-Erinnerung nach 20 Std., Zugang-Warnung.
 
 ## 1.11.0 · 05.12.2026
 - **🎂 Geburtstagsspende:** Hat ein Mitglied Geburtstag, bekommt jedes andere aktive Mitglied automatisch **7 €** aufs Konto

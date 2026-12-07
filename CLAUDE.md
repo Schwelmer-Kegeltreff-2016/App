@@ -155,6 +155,9 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
   Bereich (`--vvt`/`--vvh` aus `visualViewport`, NICHT am unteren Seitenrand – das iPhone verschiebt die Ansicht bei Tastatur),
   dahinter ist die Seite gesperrt (`html.modal` → `#app` overflow hidden, `modalSperre()` merkt/stellt die Position wieder her).
   Fokus in einem Fenster → `feldZeigen()` scrollt das Fenster, bis das Feld über der Tastatur steht.
+  **Kopfzeile** (`shell()`, ab 1.12): Logo links über zwei Zeilen; Zeile 1 = „Schwelmer Kegeltreff“ immer ausgeschrieben (`#htitle`, Schrift per
+  `clamp` an die Breite angepasst, auf Unterseiten deren Titel); Zeile 2 (`.hz`) = Name · Demo · Spruch (kürzt mit „…“), `#sync`, Knöpfe in `.hbs`
+  (Profil, Admin, Hell/Dunkel, ↻). Unter 420 px zeigt die Admin-Pille nur 🔓. `--hdr` 72 px; Querformat niedrig: alles in einer Zeile.
   Kopf/Leiste neu zeichnen ohne Hochspringen: `shellBleib()` statt `shell();rerender()`.
   `closeSheet()` nimmt vorher den Fokus weg (Tastatur zu), `focusout` rückt die iPhone-Ansicht zurück – sonst
   „hängt“ die App nach dem Schließen eines Fensters mit Eingabefeld.
@@ -339,8 +342,10 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
   Fässer unschaffbar). Je Glas zufälliges Fass (`druck`, Schaumanteil `sa`). Punkte = 90 × (1 − |Bier − 0,8| / 0,08) + 10 Schaumkrone
   (Schaum 0,025–0,09, nur wenn Bier im Bereich); Überlauf = 0. Freies Spiel 3 Gläser (Ops `zapfGlas`/`zapfRunde` → `zapf.json`),
   `zapfBereich()` = Bilanz + „Zapf-König des Monats“ + ewiger Rekord.
-- **Duelle für mehrere Spiele:** `DSPIEL` (Texte, Anzahl, Bilanz-Schlüssel, Ziel-Seite je Spiel), `dSp(d)`/`dCfg(d)`. Zapf-Duell: 3 oder 5
-  Gläser, je Zug ein Glas, `h` = Punkte. `duellBereich(sp)`/`duellRang(sp)` zeigen nur Duelle des Spiels. senden.cjs: `dArt(d)` liefert die Texte.
+- **Duelle für mehrere Spiele vorbereitet:** `DSPIEL` (Texte, Anzahl, Bilanz-Schlüssel, Ziel-Seite je Spiel), `dSp(d)`/`dCfg(d)`,
+  `duellBereich(sp)`/`duellRang(sp)`, senden.cjs `dArt(d)`. **Zapf-Duelle sind auf Max' Wunsch ausgeblendet** (kein Knopf, keine Liste auf der
+  Zapf-Seite); Duelle gibt es vorerst nur auf der Kegelbahn. Wieder einschalten = in `vSpielecke()` Knopf `act.duellNeu('','zapf')`, `duellBereich('zapf')`,
+  `duellRang('zapf')` und `pille('zapf')` ergänzen – der übrige Code (Zapf-Zug in `duellSpielen`, Texte) ist noch da.
 
 ## 20. Umfragen & Zugang (ab 1.12)
 - **Umfrage** = Pinnwand-Eintrag mit `kat:'umfrage'` und `umfrage{optionen[2–6], mehrfach, stimmen{id:[i]}}`. `umfrageHtml()`, Op `umfStimme`
