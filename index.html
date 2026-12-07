@@ -356,6 +356,20 @@ body:has(#sudo) .toast{z-index:70}
 #sudo .sd-dunkel{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1}
 @media (orientation:landscape) and (max-height:540px){#sudo{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0 16px}#sudo .sd-top{max-width:none}#sudo .sd-gitter{width:min(calc(100dvh - 90px),60vw)}
  #sudo .sd-rechts{display:flex;flex-direction:column;justify-content:center;width:min(40vw,360px)}#sudo .sd-pad{grid-template-columns:repeat(5,1fr)}#sudo .sd-pad button{min-height:46px}}
+/* Zapf-König (Vollbild) */
+#zapf{position:fixed;inset:0;z-index:39;background:#24150b;color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;
+ padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+body:has(#zapf) .toast{z-index:70}
+#zapf .zp-top{display:flex;align-items:center;gap:10px;max-width:640px;width:100%;margin:0 auto 6px}
+#zapf .zp-top .f{flex:1;min-width:0;display:flex;flex-direction:column}#zapf .zp-top b{font-size:17px;font-family:var(--font-d)}#zapf .zp-top small{font-size:13px;color:rgba(255,255,255,.75)}
+#zapf .zp-sum{font-size:18px;font-variant-numeric:tabular-nums}
+#zapf .zp-rund{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;min-width:44px;min-height:44px;font-size:17px;font-weight:700;cursor:pointer}
+#zapf .zp-cv{flex:1;width:100%;min-height:0;display:block;border-radius:18px;touch-action:none}
+#zapf .zp-hahn{flex:0 0 auto;width:100%;max-width:520px;margin:12px auto 0;min-height:68px;border:0;border-radius:20px;background:#f2c200;color:#1a1a1a;font:inherit;font-size:19px;font-weight:800;cursor:pointer;touch-action:none;box-shadow:0 6px 0 #b38f00;transition:transform .05s}
+#zapf .zp-hahn.an{transform:translateY(4px);box-shadow:0 2px 0 #b38f00;background:#ffd84d}#zapf .zp-hahn:disabled{opacity:.5}
+#zapf .zp-karte{position:fixed;left:0;right:0;margin:0 auto;top:calc(env(safe-area-inset-top) + 70px);width:min(90vw,380px);background:var(--card);color:var(--ink);border-radius:22px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);z-index:2}
+#zapf .zp-karte[hidden]{display:none}#zapf .zp-karte .i{font-size:46px;line-height:1}#zapf .zp-karte b{font-size:23px;font-family:var(--font-d)}#zapf .zp-karte small{color:var(--muted);font-size:13px}
+@media (orientation:landscape) and (max-height:540px){#zapf .zp-hahn{min-height:52px;margin-top:8px}#zapf .zp-karte{top:8%}}
 /* Spielecke-Übersicht: ein großer Knopf je Spiel */
 .spiel-w{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .spiel-k{position:relative;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--linie);padding:16px 14px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:170px;font:inherit}
@@ -394,7 +408,7 @@ const APP_VERSION='1.12.0';
 /* Kein Zoomen in der App: Doppeltippen (CSS touch-action), Zwei-Finger-Zoom auf dem iPhone (gesture*), Zoom beim Antippen von Feldern (maximum-scale) */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
-const APP_NEU='🕹️ Neue Spielecke: Kegel-Duelle 1 gegen 1 und Sudoku · 📊 Umfragen auf der Pinnwand';
+const APP_NEU='🕹️ Neue Spielecke: Kegelbahn mit Duellen, 🍺 Zapf-König und Sudoku · 📊 Umfragen auf der Pinnwand';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -526,12 +540,12 @@ const OPS={
  spielDel:(d,o)=>{d.spiele=(d.spiele||[]).filter(g=>g.id!==o.id)},
  sitz:(d,o)=>{d.spiele=d.spiele||[];if(!d.sitz)d.sitz=o.sitz},
  nachz:(d,o)=>{const z=d.sitz;if(!z||z.tafel.some(q=>q.id===o.id)||z.tuer.some(q=>q.id===o.id))return;const k=z.tafel.length<z.tuer.length?'tafel':z.tuer.length<z.tafel.length?'tuer':o.seite;z[k].push({id:o.id,name:o.name})}};
-const defFor=p=>p.startsWith('bestellungen/')?{positionen:[]}:p.startsWith('spiele/')?{spiele:[]}:p==='bestellhistorie.json'||p==='nutzung.json'||p==='kegelspiel.json'?{personen:{}}:p==='bemerkungen.json'?{eintraege:[]}:p==='inventar.json'?INV_START():p==='termine.json'?{termine:[]}:p==='push.json'?{geraete:{},prefs:{}}:p==='duelle.json'?{duelle:[],bilanz:{}}:{};
+const defFor=p=>p.startsWith('bestellungen/')?{positionen:[]}:p.startsWith('spiele/')?{spiele:[]}:p==='bestellhistorie.json'||p==='nutzung.json'||p==='kegelspiel.json'||p==='zapf.json'?{personen:{}}:p==='bemerkungen.json'?{eintraege:[]}:p==='inventar.json'?INV_START():p==='termine.json'?{termine:[]}:p==='push.json'?{geraete:{},prefs:{}}:p==='duelle.json'?{duelle:[],bilanz:{}}:{};
 function overlay(path,data){const ops=OUT.list.filter(x=>x.path===path);if(!ops.length)return data;const d=clone(data??defFor(path));ops.forEach(x=>{try{OPS[x.op.t](d,x.op)}catch(_){}});return d}
-function lokal(path){if(path==='kegelspiel.json')return S.mini;if(path==='termine.json')return S.termine;if(path==='bemerkungen.json')return S.bem;if(path==='inventar.json')return S.inv;if(path==='push.json')return S.push||null;if(path==='bestellhistorie.json')return S.bh;if(path==='duelle.json')return S.duelle||null;
+function lokal(path){if(path==='kegelspiel.json')return S.mini;if(path==='zapf.json')return S.zapf;if(path==='termine.json')return S.termine;if(path==='bemerkungen.json')return S.bem;if(path==='inventar.json')return S.inv;if(path==='push.json')return S.push||null;if(path==='bestellhistorie.json')return S.bh;if(path==='duelle.json')return S.duelle||null;
  if(path.startsWith('bestellungen/'))return S.bestFor===path.slice(13,-5)?S.best:null;
  if(path.startsWith('spiele/')){const tid=path.slice(7,-5);return S.spielCache[tid]=S.spielCache[tid]||{spiele:[]}}return null}
-function setLokal(path,d){if(path==='kegelspiel.json')S.mini=d;else if(path==='inventar.json')S.inv=d;else if(path==='bemerkungen.json')S.bem=d;else if(path==='termine.json')S.termine=d;else if(path==='bestellhistorie.json')S.bh=d;else if(path==='duelle.json')S.duelle=d;else if(path.startsWith('bestellungen/')){if(S.bestFor===path.slice(13,-5))S.best=d}else if(path.startsWith('spiele/'))S.spielCache[path.slice(7,-5)]=d}
+function setLokal(path,d){if(path==='kegelspiel.json')S.mini=d;else if(path==='zapf.json')S.zapf=d;else if(path==='inventar.json')S.inv=d;else if(path==='bemerkungen.json')S.bem=d;else if(path==='termine.json')S.termine=d;else if(path==='bestellhistorie.json')S.bh=d;else if(path==='duelle.json')S.duelle=d;else if(path.startsWith('bestellungen/')){if(S.bestFor===path.slice(13,-5))S.best=d}else if(path.startsWith('spiele/'))S.spielCache[path.slice(7,-5)]=d}
 function enqueue(path,op,msg,delay=4000){OUT.list.push({id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),path,op,msg});lsSet('kt_outbox',JSON.stringify(OUT.list));
  const l=lokal(path);if(l)OPS[op.t](l,op);syncAnzeige();
  /* frühester Termin gewinnt: eine später eingereihte Meldung mit langer Wartezeit verschiebt eilige Änderungen nicht */
@@ -703,7 +717,7 @@ function render(){const m=$('#main');if(!m)return;
    Nicht beim Tippen in Felder, in seitlich scrollbaren Leisten, offenen Fenstern oder dem Rundgang. */
 let WISCH=null;
 const querScrollbar=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
-document.addEventListener('touchstart',e=>{WISCH=null;if(e.touches.length!==1||$('#sheet')||$('#tour')||$('.guthol')||$('#mini')||$('#sudo')||!$('#app nav'))return;
+document.addEventListener('touchstart',e=>{WISCH=null;if(e.touches.length!==1||$('#sheet')||$('#tour')||$('.guthol')||$('#mini')||$('#sudo')||$('#zapf')||!$('#app nav'))return;
  const t=e.touches[0],el=e.target;if(el.closest('input,textarea,select,[contenteditable],nav,header,.noswipe')||querScrollbar(el))return;
  if(t.clientX<18&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)return; // Browser-eigene Zurück-Geste am Rand nicht stören
  WISCH={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
@@ -719,7 +733,7 @@ function appTop(sanft){const a=SCR();if(a){if(sanft&&a.scrollTo)a.scrollTo({top:
 function navZustand(){if(SPERRE!=null)return;document.body.classList.toggle('unten',appY()>12)}
 /* Fenster (Sheets, Rundgang, Abschluss-Animation): solange offen, steht die App dahinter still – erst das Fenster erledigen. */
 let SPERRE=null;
-function modalSperre(){const auf=!!($('#sheet')||$('#tour')||$('.guthol')||$('#mini')||$('#sudo'));const b=document.body;
+function modalSperre(){const auf=!!($('#sheet')||$('#tour')||$('.guthol')||$('#mini')||$('#sudo')||$('#zapf'));const b=document.body;
  if(auf&&SPERRE==null){SPERRE=appY();document.documentElement.classList.add('modal')}
  else if(!auf&&SPERRE!=null){const y=SPERRE;SPERRE=null;document.documentElement.classList.remove('modal');const a=SCR();if(a)a.scrollTop=y;window.scrollTo(0,0);vvSetzen();navZustand()}}
 /* iPhone: Schließt die Tastatur in einem Fenster, bleibt die Ansicht sonst verschoben (Tipps landen daneben) → zurückrücken */
@@ -1793,6 +1807,10 @@ function miniBereich(){const s=miniStufe(),st=miniStat(S.me,s),P=S.mini?.persone
    Mitteilungen verschickt App-Daten/mitteilungen/senden.cjs (Gruppe „spiele“, Thema duell). */
 const DUELL_DATEI='duelle.json',DUELL_FRIST=3*864e5,DUELL_OFFEN=7*864e5,DUELL_WUERFE=[5,10];
 const duelle=()=>S.duelle?.duelle||[];
+/* Duelle gibt es für mehrere Spiele: d.spiel fehlt = Kegelbahn, 'zapf' = Zapf-König (eigene Bilanz bilanzZapf) */
+const DSPIEL={kegel:{ic:'🎳',name:'Kegelbahn',einheit:'Holz',zug:'Wurf',zuege:'Würfe',tun:'Werfen',n:[5,10],nStd:10,bil:'bilanz',ecke:'kegelbahn'},
+ zapf:{ic:'🍺',name:'Zapf-König',einheit:'Punkte',zug:'Glas',zuege:'Gläser',tun:'Zapfen',n:[3,5],nStd:3,bil:'bilanzZapf',ecke:'zapf'}};
+const dSp=d=>d&&d.spiel==='zapf'?'zapf':'kegel',dCfg=d=>DSPIEL[dSp(d)];
 const dW=(d,p)=>(p&&d.w?.[p])||[];
 const dSum=(d,p)=>dW(d,p).reduce((a,x)=>a+(+x.h||0),0);
 /* Wer ist dran? Spieler-ID · '*' = offen (jeder außer dem Herausforderer darf einsteigen) · null = vorbei */
@@ -1804,8 +1822,8 @@ function duellFrist(d,t){if(d.status!=='laeuft')return null;const dr=duellDran(d
  if(dr==='*')return alt>DUELL_OFFEN?{grund:'verfallen',sieger:null}:null;
  return dr&&alt>DUELL_FRIST?{grund:'zeit',sieger:duellAnderer(d,dr)}:null}
 /* Ergebnis einmalig in die Dauer-Bilanz buchen */
-function duellBuchen(root,x){root.bilanz=root.bilanz||{};const s=x.ende?.sieger;
- for(const p of [x.von,x.gegner]){if(!p)continue;const b=root.bilanz[p]=root.bilanz[p]||{s:0,u:0,n:0,holz:0,w:0};if(s===p)b.s++;else if(!s)b.u++;else b.n++;b.holz+=dSum(x,p);b.w+=dW(x,p).length}}
+function duellBuchen(root,x){const k=dCfg(x).bil;root[k]=root[k]||{};const s=x.ende?.sieger;
+ for(const p of [x.von,x.gegner]){if(!p)continue;const b=root[k][p]=root[k][p]||{s:0,u:0,n:0,holz:0,w:0};if(s===p)b.s++;else if(!s)b.u++;else b.n++;b.holz+=dSum(x,p);b.w+=dW(x,p).length}}
 Object.assign(OPS,{
  duellNeu:(d,o)=>{d.duelle=d.duelle||[];if(!d.duelle.some(x=>x.id===o.d.id))d.duelle.push(clone(o.d));const alt=new Date(Date.parse(o.d.ts)-30*864e5).toISOString();d.duelle=d.duelle.filter(x=>x.status==='laeuft'||(x.ende?.ts||x.ts)>alt)},
  duellWurf:(d,o)=>{const x=(d.duelle||[]).find(q=>q.id===o.id);if(!x||x.status!=='laeuft'||duellFrist(x,o.ts))return;const dr=duellDran(x);
@@ -1823,75 +1841,91 @@ function duelleLaden(maxAlter=15000){if(S.duelleLaden||(S.duelle!==undefined&&Da
 /* abgelaufene Duelle beenden (einmal je Duell und Sitzung) */
 function duelleFristen(){const t=new Date().toISOString();S.dFrist=S.dFrist||{};
  for(const d of duelle())if(duellFrist(d,t)&&!S.dFrist[d.id]){S.dFrist[d.id]=1;enqueue(DUELL_DATEI,{t:'duellAus',id:d.id,grund:'zeit',ts:t},'Duell abgelaufen',8000)}}
-function duellListen(){const me=S.me,t=new Date().toISOString(),lauf=duelle().filter(d=>d.status==='laeuft'&&!duellFrist(d,t));
+function duellListen(sp){const me=S.me,t=new Date().toISOString(),alle=sp?duelle().filter(d=>dSp(d)===sp):duelle(),lauf=alle.filter(d=>d.status==='laeuft'&&!duellFrist(d,t));
  return{dran:lauf.filter(d=>duellDran(d)===me),warte:lauf.filter(d=>(d.von===me||d.gegner===me)&&duellDran(d)!==me),offen:lauf.filter(d=>duellDran(d)==='*'&&d.von!==me),
   andere:lauf.filter(d=>d.von!==me&&d.gegner!==me&&duellDran(d)!=='*'),
-  fertig:duelle().filter(d=>d.status==='fertig').sort((a,b)=>(b.ende?.ts||'').localeCompare(a.ende?.ts||''))}}
-const dKurz=x=>x?(x.t==='pudel'?'🐩 0':x.t==='neun'?'9 🎉':x.t==='kranz'?'8 👑':String(x.h)):'';
-const dStufe=d=>d.stufe==='samos'?'🇬🇷 Samos':'😎 Locker';
+  fertig:alle.filter(d=>d.status==='fertig').sort((a,b)=>(b.ende?.ts||'').localeCompare(a.ende?.ts||''))}}
+const dKurz=x=>x?(x.t==='pudel'?'🐩 0':x.t==='neun'?'9 🎉':x.t==='kranz'?'8 👑':x.t==='ueber'?'💦 0':x.t==='perfekt'?'100 👑':String(x.h)):'';
+const dStufe=d=>dSp(d)==='zapf'?'🍺 Zapf-König':d.stufe==='samos'?'🇬🇷 Samos':'😎 Locker';
 function duellStatus(d){const me=S.me,dr=duellDran(d),e=d.ende||{};
- if(d.status==='fertig'){const s=e.sieger,g=e.grund==='aufgabe'?`${esc(nameOf(e.von))} hat aufgegeben`:e.grund==='zeit'?'kampflos (3 Tage kein Wurf)':'';return(s?`🏆 ${s===me?'Du hast gewonnen':esc(nameOf(s))+' gewinnt'}`:'🤝 Unentschieden')+(g?' · '+g:'')}
+ if(d.status==='fertig'){const s=e.sieger,g=e.grund==='aufgabe'?`${esc(nameOf(e.von))} hat aufgegeben`:e.grund==='zeit'?'kampflos (3 Tage nicht gespielt)':'';return(s?`🏆 ${s===me?'Du hast gewonnen':esc(nameOf(s))+' gewinnt'}`:'🤝 Unentschieden')+(g?' · '+g:'')}
  if(d.status==='abgebrochen')return e.grund==='abgelehnt'?`❌ ${esc(nameOf(e.von))} hat abgelehnt`:e.grund==='zurueck'?'zurückgezogen':'verfallen (kein Gegner)';
  if(dr===me)return d.gegner===me&&!dW(d,me).length?'<b>Du bist herausgefordert!</b>':'<b>Du bist dran!</b>';
  if(dr==='*')return d.von===me?'wartet auf einen Gegner':'offen – einfach einsteigen!';
  return`${esc(nameOf(dr))} ist dran`}
-function duellZeile(d){const me=S.me,dr=duellDran(d),g=d.gegner,na=dW(d,d.von).length,nb=dW(d,g).length;
- const btn=dr===me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">🎳 Werfen</button>`:dr==='*'&&d.von!==me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">⚔️ Einsteigen</button>`:'';
+function duellZeile(d){const me=S.me,dr=duellDran(d),g=d.gegner,na=dW(d,d.von).length,nb=dW(d,g).length,c=dCfg(d);
+ const btn=dr===me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">${c.ic} ${c.tun}</button>`:dr==='*'&&d.von!==me?`<button class="btn s p" onclick="event.stopPropagation();act.duellWerfen('${d.id}')">⚔️ Einsteigen</button>`:'';
  return`<li class="duell" onclick="act.duellZeigen('${d.id}')"><div class="d-st" aria-label="Stand"><b>${dSum(d,d.von)}</b><span>:</span><b>${g?dSum(d,g):'–'}</b></div>
-  <div class="g"><div><b>${esc(nameOf(d.von))}</b> <span class="muted small">gegen</span> <b>${g?esc(nameOf(g)):'?'}</b></div><div class="small muted">${duellStatus(d)} · Wurf ${Math.max(na,nb)}/${d.n} · ${dStufe(d)}</div></div>${btn}</li>`}
-/* Spielecke: Übersicht mit einem Knopf je Spiel (S.ecke = null), dahinter die Seite des Spiels (S.ecke = 'kegel' | 'sudoku').
+  <div class="g"><div><b>${esc(nameOf(d.von))}</b> <span class="muted small">gegen</span> <b>${g?esc(nameOf(g)):'?'}</b></div><div class="small muted">${duellStatus(d)} · ${c.zug} ${Math.max(na,nb)}/${d.n}${dSp(d)==='kegel'?' · '+dStufe(d):''}</div></div>${btn}</li>`}
+/* Spielecke: Übersicht mit einem Knopf je Spiel (S.ecke = null), dahinter die Seite des Spiels (S.ecke = 'kegel' | 'zapf' | 'sudoku').
    Neues Spiel: Eintrag in ECKE_SPIELE + Seite in vSpielecke ergänzen. Zurück: Knopf, nach rechts wischen oder Reiter nochmal antippen. */
-const ECKE_SPIELE=[['kegel','🎳','Kegelbahn'],['sudoku','🔢','Sudoku']];
+const ECKE_SPIELE=[['kegel','🎳','Kegelbahn'],['zapf','🍺','Zapf-König'],['sudoku','🔢','Sudoku']];
 act.ecke=k=>{S.ecke=k||null;render();appTop()};
-function vSpielecke(){duelleLaden(15000);miniLaden();
+/* Duell-Bereich einer Spielseite: laufende Duelle, letzte Duelle (sp = 'kegel' | 'zapf') */
+function duellBereich(sp){const L=duellListen(sp),c=DSPIEL[sp],mb=(S.duelle?.[c.bil]||{})[S.me];
+ let h=`<div class="sec">⚔️ Duelle</div><div class="card">`;
+ if(S.duelle===undefined)h+='<p class="muted small" style="margin:0">Lade …</p>';
+ else{const teil=(t,l)=>l.length?`<div class="d-k">${t}</div><ul class="l">${l.map(duellZeile).join('')}</ul>`:'';
+  h+=teil('Du bist dran',L.dran)+teil(`Offen – wer zuerst ${sp==='zapf'?'zapft':'wirft'}, ist drin`,L.offen)+teil('Warten auf den Gegner',L.warte)+teil('Laufen gerade bei den anderen',L.andere);
+  if(!L.dran.length&&!L.offen.length&&!L.warte.length&&!L.andere.length)h+=`<p class="muted small" style="margin:0">Gerade läuft kein Duell. Fordere jemanden heraus – ${sp==='zapf'?'abwechselnd je ein Glas, wer am Ende mehr Punkte hat, ist Zapf-König':'abwechselnd je ein Wurf in die Vollen, wer am Ende mehr Holz hat, gewinnt'}.</p>`;
+  h+=`<p class="muted small" style="margin:10px 0 0">${mb?`Deine Bilanz: <b>${mb.s}</b> ${mb.s===1?'Sieg':'Siege'} · <b>${mb.u}</b> unentschieden · <b>${mb.n}</b> ${mb.n===1?'Niederlage':'Niederlagen'} · `:''}Wer 3 Tage nicht spielt, verliert kampflos.</p>`}
+ h+=`</div>`;
+ if(L.fertig.length)h+=`<div class="sec">Letzte Duelle</div><div class="card"><ul class="l">${L.fertig.slice(0,6).map(duellZeile).join('')}</ul></div>`;
+ return h}
+function duellRang(sp){const c=DSPIEL[sp],B=S.duelle?.[c.bil]||{};
+ const rang=Object.entries(B).filter(([k,v])=>M(k)&&v.s+v.u+v.n).sort((a,b)=>(b[1].s-a[1].s)||(a[1].n-b[1].n)||(b[1].holz/Math.max(1,b[1].w)-a[1].holz/Math.max(1,a[1].w)));
+ if(!rang.length)return'';
+ return`<div class="card"><h3>🏅 Duell-Rangliste</h3><ul class="l">${rang.slice(0,10).map(([k,v],i)=>`<li${k===S.me?' style="font-weight:700"':''}><span class="av s">${i+1}</span>${av(k,nameOf(k))}<div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.s} S · ${v.u} U · ${v.n} N · Ø ${fmtN(v.holz/Math.max(1,v.w))} ${c.einheit} je ${c.zug}</div></div>${k!==S.me?`<button class="btn s" onclick="act.duellNeu('${k}','${sp}')" aria-label="${esc(nameOf(k))} herausfordern">⚔️</button>`:''}</li>`).join('')}</ul></div>`}
+function vSpielecke(){duelleLaden(15000);miniLaden();zapfLaden();
  if(!ECKE_SPIELE.some(([k])=>k===S.ecke))S.ecke=null;
- const L=duellListen();
- if(!S.ecke){const st=miniStat(S.me),sd=sdLaden(),sdLauf=sd&&!sd.fertig;
-  const info={kegel:[st.w?`${st.w} Würfe · ${st.neun}× Alle Neune`:'Freies Werfen, Hausnummer, Abräumen','⚔️ Duelle 1 gegen 1 · Statistik',L.dran.length?`⚔️ Du bist dran${L.dran.length>1?' ('+L.dran.length+')':''}`:L.offen.length?'⚔️ Duell offen':''],
+ if(!S.ecke){const st=miniStat(S.me),zq=(S.zapf?.personen||{})[S.me]||{},sd=sdLaden(),sdLauf=sd&&!sd.fertig;
+  const pille=sp=>{const L=duellListen(sp);return L.dran.length?`⚔️ Du bist dran${L.dran.length>1?' ('+L.dran.length+')':''}`:L.offen.length?'⚔️ Duell offen':''};
+  const info={kegel:[st.w?`${st.w} ${st.w===1?'Wurf':'Würfe'} ·${st.neun}× Alle Neune`:'Freies Werfen, Hausnummer, Abräumen','⚔️ Duelle 1 gegen 1 · Statistik',pille('kegel')],
+   zapf:[zq.g?`${zq.g} ${zq.g===1?'Glas':'Gläser'} · beste Runde ${zq.best??'–'}`:'Bier zapfen – genau bis zum Eichstrich','⚔️ Duelle · Zapf-König des Monats',pille('zapf')],
    sudoku:[sdLauf?`Angefangen: ${(SD_STUFE[sd.stufe]||SD_STUFE.mittel).name} · ${sdZeitTxt(sd.zeit||0)}`:'Leicht, mittel oder schwer','Zahlen-Rätsel für die Pause',sdLauf?'▶ weiterspielen':'']};
   return`<div class="card hero"><div class="row" style="align-items:center"><div class="f"><h3 style="margin:0">🕹️ Spielecke</h3><div class="muted small">Für zwischendurch – such dir ein Spiel aus.</div></div><div style="font-size:40px;line-height:1">🕹️</div></div></div>
    <div class="spiel-w">${ECKE_SPIELE.map(([k,ic,t])=>{const [a,b,bdg]=info[k];return`<button class="spiel-k" onclick="act.ecke('${k}')">${bdg?`<span class="pill y bdg">${bdg}</span>`:''}<span class="ic">${ic}</span><b>${t}</b><small>${esc(a)}</small><small>${esc(b)}</small><span class="los">Öffnen ›</span></button>`}).join('')}</div>`}
  const zurueck=`<button class="btn s" style="margin-bottom:12px" onclick="act.ecke(null)">‹ Spielecke</button>`;
  if(S.ecke==='sudoku')return zurueck+`<div class="sec" style="margin-top:4px">🔢 Sudoku</div>${sudokuKarte()}<p class="muted small" style="margin:4px 6px">Sudoku läuft nur auf deinem Gerät – ohne Statistik. Dein Stand bleibt gespeichert, auch wenn du zwischendurch die App schließt.</p>`;
+ if(S.ecke==='zapf')return zurueck+`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">🍺 Zapf-König</h3><div class="muted small">Hahn gedrückt halten, loslassen, Schaum setzen lassen – und nachzapfen, bis das Bier genau am Eichstrich steht, oben eine schöne Schaumkrone. Läuft's über, gibt's null Punkte!</div></div><div style="font-size:40px;line-height:1">🍺</div></div>
+  <div class="row" style="margin-top:12px;gap:8px"><button class="btn p f" onclick="zapfSpiel()">🍺 Zapfen</button><button class="btn p f" onclick="act.duellNeu('','zapf')">⚔️ Duell starten</button></div></div>`
+  +duellBereich('zapf')+`<div class="sec">📊 Statistik</div>${zapfBereich()}${duellRang('zapf')}`;
  /* Kegelbahn: Spielen, Duelle, Statistik */
- const B=S.duelle?.bilanz||{},mb=B[S.me];
- let h=zurueck+`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">🎳 Kegelbahn</h3><div class="muted small">Freies Werfen, Hausnummer und Abräumen – oder 1 gegen 1 im Duell.</div></div><div style="font-size:40px;line-height:1">🎳</div></div>
-  <div class="row" style="margin-top:12px;gap:8px"><button class="btn p f" onclick="minispiel(true)">🎳 Spielen</button><button class="btn p f" onclick="act.duellNeu()">⚔️ Duell starten</button></div></div>`;
- h+=`<div class="sec">⚔️ Duelle</div><div class="card">`;
- if(S.duelle===undefined)h+='<p class="muted small" style="margin:0">Lade …</p>';
- else{const teil=(t,l)=>l.length?`<div class="d-k">${t}</div><ul class="l">${l.map(duellZeile).join('')}</ul>`:'';
-  h+=teil('Du bist dran',L.dran)+teil('Offen – wer zuerst wirft, ist drin',L.offen)+teil('Warten auf den Gegner',L.warte)+teil('Laufen gerade bei den anderen',L.andere);
-  if(!L.dran.length&&!L.offen.length&&!L.warte.length&&!L.andere.length)h+=`<p class="muted small" style="margin:0">Gerade läuft kein Duell. Fordere jemanden heraus – abwechselnd je ein Wurf in die Vollen, wer am Ende mehr Holz hat, gewinnt.</p>`;
-  h+=`<p class="muted small" style="margin:10px 0 0">${mb?`Deine Bilanz: <b>${mb.s}</b> ${mb.s===1?'Sieg':'Siege'} · <b>${mb.u}</b> unentschieden · <b>${mb.n}</b> ${mb.n===1?'Niederlage':'Niederlagen'} · `:''}Wer 3 Tage nicht wirft, verliert kampflos.</p>`}
- h+=`</div>`;
- if(L.fertig.length)h+=`<div class="sec">Letzte Duelle</div><div class="card"><ul class="l">${L.fertig.slice(0,6).map(duellZeile).join('')}</ul></div>`;
- h+=`<div class="sec">📊 Statistik</div>${miniBereich()}`;
- const rang=Object.entries(B).filter(([k,v])=>M(k)&&v.s+v.u+v.n).sort((a,b)=>(b[1].s-a[1].s)||(a[1].n-b[1].n)||(b[1].holz/Math.max(1,b[1].w)-a[1].holz/Math.max(1,a[1].w)));
- if(rang.length)h+=`<div class="card"><h3>🏅 Duell-Rangliste</h3><ul class="l">${rang.slice(0,10).map(([k,v],i)=>`<li${k===S.me?' style="font-weight:700"':''}><span class="av s">${i+1}</span>${av(k,nameOf(k))}<div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">${v.s} S · ${v.u} U · ${v.n} N · Ø ${fmtN(v.holz/Math.max(1,v.w))} Holz je Wurf</div></div>${k!==S.me?`<button class="btn s" onclick="act.duellNeu('${k}')" aria-label="${esc(nameOf(k))} herausfordern">⚔️</button>`:''}</li>`).join('')}</ul></div>`;
- return h}
+ return zurueck+`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">🎳 Kegelbahn</h3><div class="muted small">Freies Werfen, Hausnummer und Abräumen – oder 1 gegen 1 im Duell.</div></div><div style="font-size:40px;line-height:1">🎳</div></div>
+  <div class="row" style="margin-top:12px;gap:8px"><button class="btn p f" onclick="minispiel(true)">🎳 Spielen</button><button class="btn p f" onclick="act.duellNeu('','kegel')">⚔️ Duell starten</button></div></div>`
+  +duellBereich('kegel')+`<div class="sec">📊 Statistik</div>${miniBereich()}${duellRang('kegel')}`}
 /* Startseite: Hinweis, wenn ich im Duell dran bin oder ein offenes Duell wartet */
 function duellHinweis(){duelleLaden(60000);if(!S.duelle)return'';const L=duellListen(),l=[...L.dran,...L.offen];if(!l.length)return'';
  return`<div class="card leih"><div class="row" style="align-items:flex-start"><div style="font-size:30px;line-height:1">⚔️</div><div class="f"><b>${L.dran.length?'Du bist im Duell dran!':'Ein Duell sucht einen Gegner'}</b>
-  ${l.slice(0,3).map(d=>{const er=duellAnderer(d,S.me)||d.von,neuF=d.gegner===S.me&&!dW(d,S.me).length;return`<div class="small" style="margin-top:4px">${neuF?'Herausforderung von':duellDran(d)==='*'?'Offen von':'Gegen'} <b>${esc(nameOf(er))}</b> · ${dSum(d,S.me)} : ${dSum(d,er)} · Wurf ${dW(d,S.me).length+1}/${d.n}</div>`}).join('')}
-  <button class="btn s p" style="margin-top:8px" onclick="gehe('kegelbahn')">Zum Duell</button></div></div></div>`}
-act.duellNeu=gegner=>{S.dF={gegner:gegner||'',n:10,stufe:miniStufe()};const f=S.dF;
+  ${l.slice(0,3).map(d=>{const er=duellAnderer(d,S.me)||d.von,neuF=d.gegner===S.me&&!dW(d,S.me).length,c=dCfg(d);return`<div class="small" style="margin-top:4px">${c.ic} ${neuF?'Herausforderung von':duellDran(d)==='*'?'Offen von':'Gegen'} <b>${esc(nameOf(er))}</b> · ${dSum(d,S.me)} : ${dSum(d,er)} · ${c.zug} ${dW(d,S.me).length+1}/${d.n}</div>`}).join('')}
+  <button class="btn s p" style="margin-top:8px" onclick="gehe('${dCfg(l[0]).ecke}')">Zum Duell</button></div></div></div>`}
+act.duellNeu=(gegner,sp)=>{sp=DSPIEL[sp]?sp:(S.ecke==='zapf'?'zapf':'kegel');const c=DSPIEL[sp],z=sp==='zapf';
+ S.dF={gegner:gegner||'',n:c.nStd,stufe:miniStufe(),spiel:sp};const f=S.dF;
  const chip=(feld,v,l)=>`<button class="chip ${String(f[feld])===String(v)?'on':''}" aria-pressed="${String(f[feld])===String(v)}" onclick="act.dWahl(this,'${feld}','${v}')">${l}</button>`;
- sheet(`<h3>⚔️ Neues Duell</h3><p class="muted small" style="margin-top:0">Abwechselnd je ein Wurf in die Vollen. Wer nach allen Würfen mehr Holz hat, gewinnt. Du legst mit dem ersten Wurf vor.</p>
+ sheet(`<h3>⚔️ Neues Duell · ${c.ic} ${c.name}</h3><p class="muted small" style="margin-top:0">${z?'Abwechselnd je ein Glas zapfen. Wer nach allen Gläsern mehr Punkte hat, ist Zapf-König. Du zapfst das erste Glas vor.':'Abwechselnd je ein Wurf in die Vollen. Wer nach allen Würfen mehr Holz hat, gewinnt. Du legst mit dem ersten Wurf vor.'}</p>
  <label>Gegner</label><div class="chips wrap">${chip('gegner','','🎲 Egal – offen für alle')}${aktive().filter(m=>m.id!==S.me).map(m=>chip('gegner',m.id,esc(m.spitzname))).join('')}</div>
- <label>Würfe pro Spieler</label><div class="chips wrap">${DUELL_WUERFE.map(n=>chip('n',n,n+' Würfe')).join('')}</div>
- <label>Bahn</label><div class="chips wrap">${MINI_STUFEN.map(([k,t])=>chip('stufe',k,t)).join('')}</div>
- <div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.duellLos()">🎳 Ersten Wurf machen</button></div>`)};
+ <label>${c.zuege} pro Spieler</label><div class="chips wrap">${c.n.map(n=>chip('n',n,n+' '+c.zuege)).join('')}</div>
+ ${z?'':`<label>Bahn</label><div class="chips wrap">${MINI_STUFEN.map(([k,t])=>chip('stufe',k,t)).join('')}</div>`}
+ <div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn p f" onclick="act.duellLos()">${z?'🍺 Erstes Glas zapfen':'🎳 Ersten Wurf machen'}</button></div>`)};
 act.dWahl=(btn,feld,v)=>{if(!S.dF)return;S.dF[feld]=feld==='n'?+v:v;btn.parentNode.querySelectorAll('.chip').forEach(c=>{const an=c===btn;c.classList.toggle('on',an);c.setAttribute('aria-pressed',an)});vib()};
 act.duellLos=()=>{const f=S.dF;if(!f)return;const ts=new Date().toISOString();
- const d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),von:S.me,gegner:f.gegner||null,stufe:f.stufe==='samos'?'samos':'locker',n:f.n||10,ts,zuletzt:ts,w:{},status:'laeuft'};
+ const z=f.spiel==='zapf',d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),von:S.me,gegner:f.gegner||null,...(z?{spiel:'zapf'}:{stufe:f.stufe==='samos'?'samos':'locker'}),n:f.n||DSPIEL[z?'zapf':'kegel'].nStd,ts,zuletzt:ts,w:{},status:'laeuft'};
  S.dF=null;closeSheet();if(S.duelle===undefined)S.duelle=overlay(DUELL_DATEI,{duelle:[],bilanz:{}});duellSpielen(d,true)};
 act.duellWerfen=async id=>{if(!Store.isDemo()&&navigator.onLine){try{S.duelle=(await Store.get(DUELL_DATEI)).data||S.duelle;S.duelleTs=Date.now()}catch(_){}}
  const d=duelle().find(x=>x.id===id);if(!d)return toast('Duell nicht gefunden');const dr=duellDran(d);closeSheet();
  if(duellFrist(d,new Date().toISOString())){duelleFristen();rerender();return toast('Dieses Duell ist abgelaufen')}
  if(dr!==S.me&&!(dr==='*'&&d.von!==S.me)){rerender();return toast(dr==='*'?'Ihr könnt nicht gegen euch selbst spielen 😉':dr?`${nameOf(dr)} ist gerade dran`:'Das Duell ist schon vorbei')}
  duellSpielen(d,false)};
-/* Ein Wurf im Duell auf der Minispiel-Bahn */
+/* Ein Zug im Duell: Zapf-König (ein Glas) oder Minispiel-Bahn (ein Wurf) */
 function duellSpielen(d,neu){const me=S.me,i=dW(d,me).length,er=duellAnderer(d,me);
+ if(dSp(d)==='zapf')return zapfSpiel({titel:`⚔️ ${er?'gegen '+nameOf(er):'offenes Duell'} · Glas ${i+1}/${d.n}`,
+  onErgebnis(e){const ts=new Date().toISOString();
+   if(neu){const x=clone(d);x.w={[me]:[{h:e.pkt,t:e.typ,ts}]};x.zuletzt=ts;enqueue(DUELL_DATEI,{t:'duellNeu',d:x},x.gegner?`Zapf-Duell gegen ${nameOf(x.gegner)} gestartet`:'Offenes Zapf-Duell gestartet',800)}
+   else enqueue(DUELL_DATEI,{t:'duellWurf',id:d.id,who:me,i,h:e.pkt,typ:e.typ,ts},`Zapf-Duell Glas ${i+1}/${d.n}: ${e.pkt} Punkte`,800);
+   const x=duelle().find(q=>q.id===d.id)||d,g=duellAnderer(x,me)||er,ich=dSum(x,me),du=g?dSum(x,g):0,[ic,ti]=zapfSpruch(e),letzt=`Letztes Glas: ${e.pkt} Punkte – ${ti}`;
+   if(x.status==='fertig'){const s=x.ende?.sieger;return s===me?{i:'👑',titel:'Du bist Zapf-König!',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:letzt}
+    :s?{i:'😬',titel:'Verloren – nächste Runde zahlst du',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:letzt}:{i:'🤝',titel:'Unentschieden!',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:letzt}}
+   return{i:ic,titel:`${e.pkt} Punkte · ${ti}`,text:`Stand ${ich} : ${du}${g?' gegen '+nameOf(g):''}`,klein:g?`Jetzt ist ${nameOf(g)} dran. Wer Mitteilungen erlaubt hat, bekommt Bescheid.`:'Jetzt kann jeder einsteigen – alle bekommen Bescheid.'}}});
  minispiel(true,{stufe:d.stufe,titel:`⚔️ ${er?'gegen '+nameOf(er):'offenes Duell'} · Wurf ${i+1}/${d.n}`,
   tafel:(lauf,phase,R)=>{const h=phase==='warten'?(R.letzt?R.letzt.holz:0):lauf;return{titel:'DUELL',zahl:phase==='warten'&&!R.letzt?'–':String(h),z1:`WURF ${i+1}/${d.n}`,z2:`${dSum(d,me)+h} : ${er?dSum(d,er):0}`}},
   onErgebnis(e){const ts=new Date().toISOString();
@@ -1902,19 +1936,131 @@ function duellSpielen(d,neu){const me=S.me,i=dW(d,me).length,er=duellAnderer(d,m
    if(x.status==='fertig'){const s=x.ende?.sieger;return s===me?{i:'🏆',titel:'Duell gewonnen!',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:`Letzter Wurf: ${wurf}`,gut:true}
     :s?{i:'😬',titel:'Knapp vorbei – verloren',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:`Letzter Wurf: ${wurf}`,schlecht:true}:{i:'🤝',titel:'Unentschieden!',text:`${ich} : ${du} gegen ${nameOf(g)}`,klein:`Letzter Wurf: ${wurf}`}}
    return{i:e.typ==='neun'||e.typ==='kranz'?'🎉':e.typ==='pudel'?'🐩':'🎳',titel:wurf,text:`Stand ${ich} : ${du}${g?' gegen '+nameOf(g):''}`,klein:g?`Jetzt ist ${nameOf(g)} dran. Wer Mitteilungen erlaubt hat, bekommt Bescheid.`:'Jetzt kann jeder einsteigen – alle bekommen Bescheid.',gut:e.typ==='neun'||e.typ==='kranz'}}})}
-act.duellZeigen=id=>{const d=duelle().find(x=>x.id===id);if(!d)return;const me=S.me,g=d.gegner,dr=duellDran(d),ich=d.von===me||g===me,lauf=d.status==='laeuft';
+act.duellZeigen=id=>{const d=duelle().find(x=>x.id===id);if(!d)return;const me=S.me,g=d.gegner,dr=duellDran(d),ich=d.von===me||g===me,lauf=d.status==='laeuft',c=dCfg(d),z=dSp(d)==='zapf';
  const zeilen=[...Array(d.n).keys()].map(i=>`<tr><td>${i+1}</td><td>${dKurz(dW(d,d.von)[i])}</td><td>${dKurz(dW(d,g)[i])}</td></tr>`).join('');
  const knoepfe=[];
- if(lauf&&(dr===me||(dr==='*'&&d.von!==me)))knoepfe.push(`<button class="btn p f" onclick="act.duellWerfen('${d.id}')">${dr==='*'?'⚔️ Einsteigen & werfen':'🎳 Jetzt werfen'}</button>`);
+ if(lauf&&(dr===me||(dr==='*'&&d.von!==me)))knoepfe.push(`<button class="btn p f" onclick="act.duellWerfen('${d.id}')">${dr==='*'?(z?'⚔️ Einsteigen & zapfen':'⚔️ Einsteigen & werfen'):(z?'🍺 Jetzt zapfen':'🎳 Jetzt werfen')}</button>`);
  if(lauf&&me===d.von&&!dW(d,g).length)knoepfe.push(`<button class="btn f" onclick="act.duellAus('${d.id}','zurueck')">Zurückziehen</button>`);
  else if(lauf&&me===g&&!dW(d,g).length)knoepfe.push(`<button class="btn f" onclick="act.duellAus('${d.id}','abgelehnt')">Ablehnen</button>`);
  else if(lauf&&ich&&dW(d,g).length)knoepfe.push(`<button class="btn f" onclick="act.duellAus('${d.id}','aufgabe')">🏳️ Aufgeben</button>`);
- sheet(`<h3>⚔️ ${esc(nameOf(d.von))} gegen ${g?esc(nameOf(g)):'?'}</h3><div class="muted small">${d.n} Würfe in die Vollen · ${dStufe(d)} · gestartet ${fmtD(d.ts.slice(0,10),{day:'numeric',month:'long'})}</div>
+ sheet(`<h3>⚔️ ${esc(nameOf(d.von))} gegen ${g?esc(nameOf(g)):'?'}</h3><div class="muted small">${z?`🍺 Zapf-König · ${d.n} Gläser`:`${d.n} Würfe in die Vollen · ${dStufe(d)}`} · gestartet ${fmtD(d.ts.slice(0,10),{day:'numeric',month:'long'})}</div>
  <div class="banner" style="margin:10px 0">${duellStatus(d)}</div>
- <table class="d-tab"><tr><th>Wurf</th><th>${esc(nameOf(d.von))}</th><th>${g?esc(nameOf(g)):'?'}</th></tr>${zeilen}<tr class="sum"><td>Holz</td><td>${dSum(d,d.von)}</td><td>${g?dSum(d,g):'–'}</td></tr></table>
+ <table class="d-tab"><tr><th>${c.zug}</th><th>${esc(nameOf(d.von))}</th><th>${g?esc(nameOf(g)):'?'}</th></tr>${zeilen}<tr class="sum"><td>${c.einheit}</td><td>${dSum(d,d.von)}</td><td>${g?dSum(d,g):'–'}</td></tr></table>
  <div class="row wrap" style="margin-top:14px">${knoepfe.join('')}<button class="btn f" onclick="closeSheet()">Schließen</button></div>`)};
 act.duellAus=(id,grund)=>{const txt={zurueck:['Duell zurückziehen?','Zurückziehen'],abgelehnt:['Herausforderung ablehnen?','Ablehnen'],aufgabe:['Wirklich aufgeben? Das zählt als Niederlage.','Aufgeben']}[grund];
  ask(txt[0],txt[1],()=>{enqueue(DUELL_DATEI,{t:'duellAus',id,who:S.me,grund,ts:new Date().toISOString()},grund==='aufgabe'?'Duell aufgegeben':grund==='abgelehnt'?'Duell abgelehnt':'Duell zurückgezogen',800);rerender()},true)};
+
+/* ---------- ZAPF-KÖNIG (ab 1.12) ----------
+   Bier zapfen: Hahn gedrückt halten (Knopf, Glas oder Leertaste) – Bier läuft, Schaum steigt. Jedes Glas hat EINEN Zapfvorgang.
+   Nach dem Loslassen setzt sich der Schaum 1,6 s lang, ein Teil wird zu Bier (der Pegel steigt also noch – das muss man einplanen).
+   Ziel: Bier genau bis zum Eichstrich (ZP.ziel) + Schaumkrone. Nachzapfen: in der Phase 'setzen' (ZP.setzen s) wieder drücken → zurück auf 'zapfen'. Punkte je Glas: 90 × (1 − Abweichung/0,08) + 10 für die Krone
+   (Schaum 2,5–9 % der Glashöhe). Überlauf = 0. Je Glas zufällig: Druck des Hahns und Schaumanteil („frisch angestochen“ schäumt mehr).
+   Freies Spiel: ZP.glaeser Gläser je Runde (max. 300). Statistik zapf.json {personen:{id:{g,pkt,perfekt,ueber,runden,best,monat:{'JJJJ-MM':best}}}}
+   (Ops zapfGlas, zapfRunde). Duell: duelle.json mit spiel:'zapf', je Zug EIN Glas, h = Punkte, t = 'ueber'|'perfekt'|'glas'. */
+const ZAPF_DATEI='zapf.json',ZP={ziel:.8,glaeser:3,ex:2.2,setzen:2.5,sinken:.9};
+Object.assign(OPS,{
+ zapfGlas:(d,o)=>{d.personen=d.personen||{};const q=d.personen[o.who]=d.personen[o.who]||{};q.g=(q.g||0)+1;q.pkt=(q.pkt||0)+(+o.pkt||0);if(o.pkt>=100)q.perfekt=(q.perfekt||0)+1;if(o.ueber)q.ueber=(q.ueber||0)+1},
+ zapfRunde:(d,o)=>{d.personen=d.personen||{};const q=d.personen[o.who]=d.personen[o.who]||{};q.runden=(q.runden||0)+1;if(!(q.best>=o.summe))q.best=o.summe;
+  const m=q.monat=q.monat||{},ym=o.ts.slice(0,7),grenze=(+ym.slice(0,4)-1)+ym.slice(4);if(!(m[ym]>=o.summe))m[ym]=o.summe;for(const k of Object.keys(m))if(k<grenze)delete m[k]}});
+function zapfLaden(){if(S.zapf===undefined&&!S.zapfLaden){S.zapfLaden=true;Store.get(ZAPF_DATEI).then(r=>{S.zapf=overlay(ZAPF_DATEI,r.data||{personen:{}})}).catch(()=>{S.zapf=S.zapf||overlay(ZAPF_DATEI,{personen:{}})})
+ .finally(()=>{S.zapfLaden=false;if(!$('#zapf')&&!$('#mini')&&!$('#sudo')&&!$('#sheet')&&S.tab==='spielecke')rerender()})}}
+/* Spruch zum Glas → [Symbol, Titel, Text] */
+function zapfSpruch(e){if(e.ueber)return['💦','Überlauf!','Die Sauerei wischst du weg – und die Runde geht auf dich.'];
+ const p=e.pkt;if(p>=100)return['👑','Perfekt gezapft!','Zapf-König! Der Samos-Wirt will dich einstellen.'];
+ if(p>=85)return['🍺','Wie vom Wirt','Da kann keiner meckern.'];
+ if(p>=60)return['👍','Trinkbar','Hätte der Wirt auch so rausgegeben.'];
+ if(e.zuWenig)return['🥛','Halbe Sache','Ist das ein Kinderbier?'];
+ if(p>=30)return['🤨','Geht so','Der Wirt guckt schon schief.'];
+ return['😬','Plörre',e.B>ZP.ziel?'Zu voll – das gibt Ärger mit dem Eichamt.':'Da fehlt ordentlich was im Glas.']}
+let ZS=null;
+/* dm (Duell): {titel, onErgebnis(e) → Karte {i,titel,text,klein}} – dann nur EIN Glas */
+function zapfSpiel(dm){if($('#zapf'))return;zapfLaden();if(S.zapf===undefined)S.zapf=overlay(ZAPF_DATEI,{personen:{}});
+ const box=document.createElement('div');box.id='zapf';box.setAttribute('role','dialog');box.setAttribute('aria-label','Zapf-König');
+ box.innerHTML=`<div class="zp-top"><button class="zp-rund" data-a="zu" aria-label="Spiel verlassen">✕</button><div class="f"><b class="zp-t"></b><small class="zp-i"></small></div><b class="zp-sum"></b></div>
+  <canvas class="zp-cv" aria-hidden="true"></canvas><button class="zp-hahn">🍺 Gedrückt halten zum Zapfen</button><div class="zp-karte" hidden></div>`;
+ document.body.appendChild(box);modalSperre();
+ const Z=ZS={dm,box,cv:$('.zp-cv',box),glas:0,summe:0,raf:0,lt:0,zeit:0,bl:[]};
+ const anz=dm?1:ZP.glaeser;
+ const neuesGlas=()=>{Object.assign(Z,{B:0,F:0,ueber:false,druck:.15+Math.random()*.08,sa:.22+Math.random()*.2,ph:Math.random()*6,phase:'bereit',ev:0,bl:[]});
+  $('.zp-t',box).textContent=dm?dm.titel:`🍺 Zapf-König · Glas ${Z.glas+1}/${anz}`;
+  $('.zp-i',box).textContent=(Z.sa>.36?'Fass frisch angestochen – schäumt ordentlich!':Z.sa<.27?'Ruhiges Fass – wenig Schaum':'Normales Fass')+(Z.druck>.2?' · Hahn läuft kräftig':'');
+  $('.zp-sum',box).textContent=dm?'':`Σ ${Z.summe}`;$('.zp-karte',box).hidden=true;$('.zp-hahn',box).disabled=false;$('.zp-hahn',box).textContent='🍺 Gedrückt halten zum Zapfen'};
+ const karte=(c,kn)=>{const k=$('.zp-karte',box);k.innerHTML=`<div class="i">${c.i}</div><b>${esc(c.titel)}</b>${c.text?`<span>${esc(c.text)}</span>`:''}${c.klein?`<small>${esc(c.klein)}</small>`:''}
+   <div class="row" style="gap:8px;margin-top:8px">${kn.map(([a,t],j)=>`<button class="btn f ${j===0?'p':''}" data-a="${a}">${esc(t)}</button>`).join('')}</div>`;k.hidden=false;$('.zp-hahn',box).disabled=true;$('.zp-hahn',box).classList.remove('an');$('.zp-hahn',box).textContent='🍺 Gedrückt halten zum Zapfen'};
+ const druecken=e=>{e?.preventDefault?.();if((Z.phase!=='bereit'&&Z.phase!=='setzen')||!$('.zp-karte',box).hidden)return;try{e?.pointerId!=null&&e.target.setPointerCapture(e.pointerId)}catch(_){}Z.phase='zapfen';$('.zp-hahn',box).classList.add('an');$('.zp-hahn',box).textContent='🍺 Läuft … loslassen zum Stoppen';zapfTon(true);kvib(15)};
+ const loslassen=()=>{if(Z.phase!=='zapfen')return;Z.phase='setzen';Z.ev=0;$('.zp-hahn',box).classList.remove('an');$('.zp-hahn',box).textContent='… Schaum setzt sich – drücken = nachzapfen';zapfTon(false)};
+ const auswerten=()=>{const dev=Math.abs(Z.B-ZP.ziel),krone=!Z.ueber&&Z.F>=.025&&Z.F<=.09;
+  const pkt=Z.ueber?0:Math.round(90*Math.max(0,1-dev/.08))+(krone&&dev<.08?10:0);
+  const e={pkt,ueber:Z.ueber,krone,B:Z.B,zuWenig:Z.B<ZP.ziel-.15,typ:Z.ueber?'ueber':pkt>=100?'perfekt':'glas'};
+  Z.phase='fertig';Z.summe+=pkt;$('.zp-sum',box).textContent=dm?'':`Σ ${Z.summe}`;
+  enqueue(ZAPF_DATEI,{t:'zapfGlas',who:S.me,pkt,ueber:Z.ueber,ts:new Date().toISOString()},'Zapf-König',15000);
+  if(pkt>=100){KT.start();KT.jubel();kvib([30,60,30])}else if(Z.ueber)kvib([60,40,60]);
+  if(dm)return karte(dm.onErgebnis(e),[['zu','Zurück zur Spielecke']]);
+  const [i,ti,tx]=zapfSpruch(e),kl=Z.ueber?'':krone?'Mit schöner Schaumkrone 👌':'Ohne ordentliche Schaumkrone – sieht schal aus.';
+  if(Z.glas+1<anz)return karte({i,titel:`${pkt} Punkte · ${ti}`,text:tx,klein:kl},[['weiter',`Weiter: Glas ${Z.glas+2} von ${anz}`]]);
+  const best=S.zapf?.personen?.[S.me]?.best,neuB=!(best>=Z.summe);
+  enqueue(ZAPF_DATEI,{t:'zapfRunde',who:S.me,summe:Z.summe,ts:new Date().toISOString()},'Zapf-König',15000);
+  if(neuB&&Z.summe>0){KT.start();KT.jubel()}
+  karte({i:neuB&&Z.summe>0?'🏆':'🍻',titel:`${Z.summe} von ${anz*100} Punkten`,text:`Letztes Glas: ${pkt} Punkte – ${ti}`,klein:neuB&&Z.summe>0?'Neue persönliche Bestleistung!':best!=null?`Deine Bestleistung: ${best} Punkte`:''},[['neu','🍺 Neue Runde'],['zu','Schließen']])};
+ const schritt=t=>{if(!$('#zapf')||ZS!==Z)return;const dt=Math.min(.05,Z.lt?(t-Z.lt)/1000:0);Z.lt=t;Z.zeit+=dt;
+  if(Z.phase==='zapfen'){const v=Z.druck*(.85+.3*Math.sin(Z.zeit*1.7+Z.ph))*dt;Z.B+=v*(1-Z.sa);Z.F+=v*Z.sa*ZP.ex;const s=Z.F*.18*dt;Z.F-=s;Z.B+=s/ZP.ex;
+   if(Z.B+Z.F>=1){Z.F=Math.max(0,1-Z.B);Z.ueber=true;loslassen()}}
+  else if(Z.phase==='setzen'){const s=Z.F*(1-Math.exp(-ZP.sinken*dt));Z.F-=s;Z.B+=s/ZP.ex;Z.ev+=dt;if(Z.ev>=ZP.setzen)auswerten()}
+  if(Z.B>.03&&Z.bl.length<26&&Math.random()<.5)Z.bl.push({x:Math.random()*.8+.1,v:Math.random()*.15,s:1+Math.random()*1.6,g:.12+Math.random()*.2});
+  Z.bl=Z.bl.filter(b=>(b.v+=b.g*dt)<Z.B);zapfZeichne(Z);Z.raf=requestAnimationFrame(schritt)};
+ const hahn=$('.zp-hahn',box);
+ for(const el of [hahn,Z.cv]){el.addEventListener('pointerdown',druecken);el.addEventListener('contextmenu',e=>e.preventDefault())}
+ for(const ev of ['pointerup','pointercancel','pointerleave'])for(const el of [hahn,Z.cv])el.addEventListener(ev,loslassen);
+ Z.taste=e=>{if(e.code!=='Space'&&e.key!==' ')return;e.preventDefault();if(e.type==='keydown'&&!e.repeat)druecken();else if(e.type==='keyup')loslassen()};
+ document.addEventListener('keydown',Z.taste);document.addEventListener('keyup',Z.taste);
+ box.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='zu'){if(dm&&(Z.phase==='zapfen'||Z.phase==='setzen'))return toast('Erst fertig zapfen – dann zählt das Glas.');zapfZu()}
+  else if(a==='weiter'){Z.glas++;neuesGlas()}else if(a==='neu'){Z.glas=0;Z.summe=0;neuesGlas()}});
+ neuesGlas();Z.raf=requestAnimationFrame(schritt)}
+function zapfZu(){const Z=ZS;if(Z){cancelAnimationFrame(Z.raf);zapfTon(false);document.removeEventListener('keydown',Z.taste);document.removeEventListener('keyup',Z.taste)}ZS=null;
+ const b=$('#zapf');if(b)b.remove();modalSperre();if(S.tab==='spielecke')rerender()}
+/* Zapfgeräusch: gefiltertes Rauschen über die Ton-Engine der Kegelbahn (KT, Schalter kt_mini_ton) */
+function zapfTon(an){try{if(an){KT.start();if(!KT.ok()||!ZS)return;const c=KT.ctx,s=c.createBufferSource();s.buffer=KT.noise;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;f.Q.value=.7;
+  const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.2,c.currentTime,.04);s.connect(f).connect(g).connect(KT.out);s.start();ZS.ton={s,g}}
+ else if(ZS?.ton){const {s,g}=ZS.ton;g.gain.setTargetAtTime(0,KT.ctx.currentTime,.05);setTimeout(()=>{try{s.stop()}catch(_){}},300);ZS.ton=null}}catch(_){}}
+/* Zeichnen: Holzwand, Theke, Zapfhahn, Glas mit Eichstrich, Bier, Bläschen, Schaum */
+function zapfZeichne(Z){const cv=Z.cv,W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W||!H)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#4a2c17');g.addColorStop(1,'#24150b');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=2;for(let x=(W/2)%48;x<W;x+=48){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
+ const th=H*.86;c.fillStyle='#6b3f1d';c.fillRect(0,th,W,H-th);c.fillStyle='#8a5a2b';c.fillRect(0,th,W,7);
+ const gh=Math.min(H*.5,330),gw=Math.min(W*.44,gh*.62),gy=th-gh,mx=W/2,hw=v=>(gw*.78+gw*.22*v)/2,y=v=>gy+gh*(1-v);
+ const band=(v0,v1,fill)=>{if(v1<=v0)return;c.beginPath();c.moveTo(mx-hw(v0),y(v0));c.lineTo(mx-hw(v1),y(v1));c.lineTo(mx+hw(v1),y(v1));c.lineTo(mx+hw(v0),y(v0));c.closePath();c.fillStyle=fill;c.fill()};
+ /* Zapfhahn */
+ const my=gy-34,an=Z.phase==='zapfen';c.fillStyle='#b9bec6';c.fillRect(mx-7,0,14,my-26);
+ g=c.createLinearGradient(mx-24,0,mx+24,0);g.addColorStop(0,'#8d939c');g.addColorStop(.5,'#eef1f5');g.addColorStop(1,'#8d939c');c.fillStyle=g;
+ c.beginPath();c.roundRect?c.roundRect(mx-24,my-34,48,26,8):c.rect(mx-24,my-34,48,26);c.fill();c.fillRect(mx-6,my-10,12,12);
+ c.save();c.translate(mx,my-34);c.rotate(an?-.75:0);c.fillStyle='#1c1c1c';c.beginPath();c.roundRect?c.roundRect(-6,-58,12,58,6):c.rect(-6,-58,12,58);c.fill();c.fillStyle='#f2c200';c.fillRect(-7,-60,14,14);c.restore();
+ /* Strahl */
+ if(an){c.strokeStyle='rgba(242,183,5,.9)';c.lineWidth=5+Math.sin(Z.zeit*30);c.beginPath();c.moveTo(mx,my+2);c.lineTo(mx+Math.sin(Z.zeit*9)*1.5,y(Math.min(1,Z.B+Z.F)));c.stroke()}
+ /* Bier, Bläschen, Schaum */
+ g=c.createLinearGradient(0,y(Z.B),0,y(0));g.addColorStop(0,'#f6c443');g.addColorStop(1,'#c97a06');band(0,Z.B,g);
+ c.fillStyle='rgba(255,255,255,.55)';for(const b of Z.bl){c.beginPath();c.arc(mx-hw(b.v)+b.x*hw(b.v)*2,y(b.v),b.s,0,7);c.fill()}
+ if(Z.F>.002){const top=Math.min(1,Z.B+Z.F);band(Z.B,top,'#fffaf0');c.fillStyle='#fffaf0';const r=Math.max(3,gw/22),wl=hw(top);
+  for(let x=mx-wl+r;x<=mx+wl-r+.1;x+=r*1.6){c.beginPath();c.arc(x,y(top)+1,r*(.8+.3*Math.sin(x*1.3+Z.zeit*2)),Math.PI,0);c.fill()}
+  if(Z.ueber){c.fillStyle='rgba(255,250,240,.92)';for(const s of [-1,1]){c.beginPath();c.roundRect?c.roundRect(mx+s*hw(1)-6,gy-4,12,gh*.55,6):c.rect(mx+s*hw(1)-6,gy-4,12,gh*.55);c.fill()}}}
+ /* Glas */
+ c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=3;c.beginPath();c.moveTo(mx-hw(1),y(1));c.lineTo(mx-hw(0),y(0));c.lineTo(mx+hw(0),y(0));c.lineTo(mx+hw(1),y(1));c.stroke();
+ c.fillStyle='rgba(255,255,255,.12)';c.fillRect(mx-hw(.5)+6,y(.95),6,gh*.85);
+ /* Eichstrich */
+ const ey=y(ZP.ziel);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(mx+hw(ZP.ziel)-16,ey);c.lineTo(mx+hw(ZP.ziel)+6,ey);c.moveTo(mx-hw(ZP.ziel)-6,ey);c.lineTo(mx-hw(ZP.ziel)+16,ey);c.stroke();
+ c.fillStyle='#fff';c.font=`700 ${Math.round(Math.max(13,gw/9))}px system-ui,sans-serif`;c.textBaseline='middle';c.fillText('0,3 l',mx+hw(ZP.ziel)+12,ey)}
+function zapfBereich(){zapfLaden();const P=S.zapf?.personen||{},q=P[S.me]||{},ym=todayISO().slice(0,7);
+ const monat=Object.entries(P).filter(([k,v])=>M(k)&&v.monat?.[ym]!=null).sort((a,b)=>b[1].monat[ym]-a[1].monat[ym]).slice(0,5);
+ const ewig=Object.entries(P).filter(([k,v])=>M(k)&&v.best!=null).sort((a,b)=>b[1].best-a[1].best)[0];
+ return`<div class="card"><h3>Deine Bilanz</h3><div class="tiles">
+  <div class="tile"><div class="k">Gläser</div><div class="v">${q.g||0}</div><div class="s">Ø ${q.g?Math.round(q.pkt/q.g):'–'} Punkte</div></div>
+  <div class="tile"><div class="k">🏆 Beste Runde</div><div class="v">${q.best??'–'}</div><div class="s">von ${ZP.glaeser*100} Punkten</div></div>
+  <div class="tile"><div class="k">👑 Perfekt</div><div class="v">${q.perfekt||0}</div><div class="s">Gläser mit 100 Punkten</div></div>
+  <div class="tile"><div class="k">💦 Überlauf</div><div class="v">${q.ueber||0}</div><div class="s">${q.g?Math.round((q.ueber||0)/q.g*100)+' % der Gläser':'–'}</div></div></div>
+  <div class="sec" style="margin-top:14px">👑 Zapf-König des Monats</div>${monat.length?`<ul class="l">${monat.map(([k,v],i)=>`<li${k===S.me?' style="font-weight:700"':''}><span class="av s">${i===0?'👑':i+1}</span>${av(k,nameOf(k))}<div class="g"><b>${esc(nameOf(k))}</b><div class="muted small">beste Runde: ${v.monat[ym]} Punkte</div></div></li>`).join('')}</ul>`:'<p class="muted small">Diesen Monat hat noch keiner eine Runde gezapft – der Thron ist frei!</p>'}
+  ${ewig?`<p class="muted small" style="margin-bottom:0">Ewiger Rekord: <b>${ewig[1].best}</b> Punkte von ${esc(nameOf(ewig[0]))}</p>`:''}</div>`}
 
 /* ---------- Sudoku ----------
    Rätsel entstehen auf dem Gerät (immer eindeutig lösbar), Stand pro Gerät in kt_sudoku, keine Statistik.
@@ -2719,7 +2865,7 @@ const ANL=[
  ['mitteilungen','🔔','Mitteilungen aufs Handy',`<ol class="steps"><li><b>iPhone:</b> die App zuerst über Safari → Teilen → <b>„Zum Home-Bildschirm“</b> installieren und über das neue Symbol öffnen (iOS 16.4 oder neuer). <b>Android:</b> geht direkt.</li><li><b>Mehr → Profil → 🔔 Mitteilungen erlauben</b> antippen und die Frage des Handys mit „Erlauben“ bestätigen.</li><li>Darunter wählst du, worüber du informiert werden willst – z. B. Erinnerung, wenn du noch nicht abgestimmt hast, oder wenn dich jemand im Auto mitnimmt.</li><li><b>📨 Test-Mitteilung an mich</b> zeigt sofort, ob alles klappt (die echte kommt nach 1–2 Minuten).</li><li>Antippen einer Mitteilung öffnet die App an der passenden Stelle. Ton und Zahl am App-Symbol stellst du in den Handy-Einstellungen ein.</li></ol>`],
  ['inventar','📦','Vereinsgegenstände ausleihen',`<ol class="steps"><li><b>Mehr → Vereinsgegenstände & Verleih</b>: Beamer, Soundbox, Starlink-Antenne & Co. – mit Lagerort.</li><li><b>Ausleihen</b> antippen, Person und Rückgabe (1 Tag bis 1 Monat) wählen.</li><li>Wer etwas hat, sieht es auf seiner <b>Startseite</b> – kurz vor Ablauf mit „Bring die Sachen zurück!“.</li><li>Zurückgebracht? <b>✓ Zurückgegeben</b> tippen und sagen, wo es jetzt liegt.</li></ol>`],
  ['minispiel','🎳','Minispiel „Kegelbahn“',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten → Knopf <b>🎳 Kegelbahn</b> → „Spielen“.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Über den gelb umrandeten Knopf oben das <b>Spiel</b> wählen: 🎳 Freies Werfen (1–3 Würfe), 🏠 Große und 🏡 Kleine Hausnummer (nach jedem Wurf vorne, Mitte oder hinten wählen; Pudel = 0 bzw. 9) oder 🧹 Abräumen (3 Würfe, max. 27). Dazu die Stufe: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b>.</li><li>Die <b>Anzeigetafel</b> an der Rückwand zeigt, welche Kegel stehen, das Holz und den Stand der Runde.</li><li>🔊/🔇 schaltet die Töne, ✕ beendet das Spiel. Deine Bilanz, die Bestenliste und die Rekorde je Spiel stehen in der <b>🕹️ Spielecke</b> unter der Kegelbahn.</li></ol>`],
- ['spielecke','🕹️','Spielecke: Duelle & Sudoku',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten in der Leiste – dort hat jedes Spiel einen großen Knopf (<b>🎳 Kegelbahn</b>, <b>🔢 Sudoku</b>). Zurück mit „‹ Spielecke“ oder nach rechts wischen.</li><li>Kegelbahn → <b>⚔️ Duell starten</b>: Gegner wählen (oder „Egal – offen für alle“), 5 oder 10 Würfe und die Bahn (Locker oder Samos). Du legst mit dem ersten Wurf vor.</li><li>Danach wird <b>abwechselnd je ein Wurf</b> gemacht – jeder, wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt eine Mitteilung (Mehr → Profil → Mitteilungen → Spielecke).</li><li>Ein offenes Duell kann jeder annehmen: <b>⚔️ Einsteigen</b> – wer zuerst wirft, ist drin.</li><li>Nach allen Würfen gewinnt, wer mehr Holz hat. Wer <b>3 Tage</b> nicht wirft, verliert kampflos. Duell antippen zeigt alle Würfe, dort kannst du auch zurückziehen, ablehnen oder aufgeben.</li><li>Ebenfalls auf der Kegelbahn-Seite: <b>🎳 Spielen</b> (freies Spiel), deine Bilanz, Rekorde, Bestenliste und die Duell-Rangliste.</li><li><b>🔢 Sudoku</b>: Stufe wählen, Feld antippen, Zahl unten tippen. <b>✏️ Notizen</b> für kleine Merkzahlen, <b>💡 Tipp</b> deckt ein Feld auf. Rot = die Zahl gibt es in Zeile, Spalte oder Block schon. Dein Stand bleibt gespeichert, ↻ startet ein neues.</li></ol>`],
+ ['spielecke','🕹️','Spielecke: Duelle & Sudoku',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten in der Leiste – dort hat jedes Spiel einen großen Knopf (<b>🎳 Kegelbahn</b>, <b>🍺 Zapf-König</b>, <b>🔢 Sudoku</b>). Zurück mit „‹ Spielecke“ oder nach rechts wischen.</li><li>Kegelbahn → <b>⚔️ Duell starten</b>: Gegner wählen (oder „Egal – offen für alle“), 5 oder 10 Würfe und die Bahn (Locker oder Samos). Du legst mit dem ersten Wurf vor.</li><li>Danach wird <b>abwechselnd je ein Wurf</b> gemacht – jeder, wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt eine Mitteilung (Mehr → Profil → Mitteilungen → Spielecke).</li><li>Ein offenes Duell kann jeder annehmen: <b>⚔️ Einsteigen</b> – wer zuerst wirft, ist drin.</li><li>Nach allen Würfen gewinnt, wer mehr Holz hat. Wer <b>3 Tage</b> nicht wirft, verliert kampflos. Duell antippen zeigt alle Würfe, dort kannst du auch zurückziehen, ablehnen oder aufgeben.</li><li>Ebenfalls auf der Kegelbahn-Seite: <b>🎳 Spielen</b> (freies Spiel), deine Bilanz, Rekorde, Bestenliste und die Duell-Rangliste.</li><li><b>🍺 Zapf-König</b>: Den gelben Knopf (oder das Glas) <b>gedrückt halten</b> – das Bier läuft. Loslassen, bevor es überläuft: Der Schaum setzt sich und ein Teil wird zu Bier. Solange „Schaum setzt sich“ dasteht, kannst du durch erneutes Drücken <b>nachzapfen</b> – wie beim Wirt. Gewertet wird, wenn du ca. 2,5 Sekunden nicht mehr drückst. Ziel: Bier genau am Eichstrich „0,3 l“. Volle Punktzahl (100) gibt es für Bier genau am Strich plus schöne Schaumkrone, Überlauf gibt 0. Jedes Fass ist anders – mal schäumt es mehr, mal läuft der Hahn kräftiger. Eine Runde = 3 Gläser, die beste Runde des Monats macht dich zum <b>Zapf-König des Monats</b>. Duelle wie beim Kegeln, nur mit Gläsern statt Würfen.</li><li><b>🔢 Sudoku</b>: Stufe wählen, Feld antippen, Zahl unten tippen. <b>✏️ Notizen</b> für kleine Merkzahlen, <b>💡 Tipp</b> deckt ein Feld auf. Rot = die Zahl gibt es in Zeile, Spalte oder Block schon. Dein Stand bleibt gespeichert, ↻ startet ein neues.</li></ol>`],
  ['spiele','🎲','Spiele',`<ol class="steps"><li>Reiter <b>Spiele</b>: Ideen und Regeln für Einzel- und Teamspiele.</li><li>Eigene Spiele über <b>Eigenes Spiel anlegen</b> eintragen – mit Regeln und Strafe.</li><li>Ergebnisse trägt man am Abend im Reiter <b>Abend</b> unter „Spiele heute“ ein.</li></ol>`],
  ['kasse','💶','Kasse & mein Konto',ILL.konto()+`<ol class="steps"><li>Dein Kontostand steht auf <b>Start</b>. Antippen öffnet die Kasse – dort deinen Namen antippen, dann siehst du jede einzelne Buchung.</li><li><b>Mehr → Kasse</b> zeigt alle Mitgliederkonten, <b>Kassenstand</b> das Vereinsvermögen.</li><li>Regeln: ${eur(S.verein?.wochenbeitrag??5)} pro Woche ohne Termin, ${eur(S.verein?.pauschaleAusfall??15)} wenn ein Termin ausfällt, wer fehlt, zahlt die höchste Strafe des Abends.</li></ol>`],
  ['statistik','📊','Statistiken',`<ol class="steps"><li><b>Mehr → Statistiken</b>: Pudelkönig, Kranzkönig, Treueste Seele & Co. – für jedes Jahr seit 2017.</li><li>Oben das Jahr wählen, Balken antippen für Details.</li></ol>`],
@@ -2833,7 +2979,7 @@ act.pushTest=async()=>{const k=lsGet('kt_push_k');enqueue('push.json',{t:'pushTe
  toast('📨 Test angefordert – die echte Mitteilung kommt in 1–2 Minuten',5000)};
 /* Antippen einer Mitteilung: ?go=termine o. ä. öffnet die richtige Stelle */
 function gehe(z){if(!z||!S.verein||!S.me)return;const subs=['inventar','profil','kasse','statistik','strafen','kassenstand','anleitung','admin'];
- const ecke={kegelbahn:'kegel',sudoku:'sudoku'}[z];if(ecke){S.ecke=ecke;S.tab='spielecke';lsSet('kt_tab','spielecke');shell();render();appTop();return}
+ const ecke={kegelbahn:'kegel',zapf:'zapf',sudoku:'sudoku'}[z];if(ecke){S.ecke=ecke;S.tab='spielecke';lsSet('kt_tab','spielecke');shell();render();appTop();return}
  if(TABS.some(([k])=>k===z))go(z);else if(subs.includes(z)){S.tab='mehr';S.sub=z;lsSet('kt_tab','mehr');shell();render();appTop()}}
 function badgeWeg(){try{navigator.clearAppBadge?.()}catch(_){}navigator.serviceWorker?.controller?.postMessage('badge0')}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go){gehe(e.data.go);badgeWeg()}});

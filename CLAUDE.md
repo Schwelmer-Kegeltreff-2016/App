@@ -53,7 +53,8 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | `spielekatalog.json` | eigene Spiele |
 | `nutzung.json` | wer die App wann/mit welchem Gerät/welcher Version geöffnet hat (Admin-Übersicht) |
 | `bemerkungen.json` | Pinnwand-Einträge (kat app/allg/hinweis/umfrage, `bis` max. 30 Tage, `votes{id:±1}`, `fotos[]` = Dateinamen auf Zweig `fotos`, `umfrage{optionen[],mehrfach,stimmen{id:[i]}}`) |
-| `duelle.json` | Kegel-Duelle (§19): `duelle[]` + `bilanz{id:{s,u,n,holz,w}}` |
+| `duelle.json` | Duelle (§19): `duelle[]` (`spiel:'zapf'` = Zapf-König, fehlt = Kegelbahn) + `bilanz{id:{s,u,n,holz,w}}` (Kegel) + `bilanzZapf{…}` |
+| `zapf.json` | Zapf-König-Statistik: `personen{id:{g,pkt,perfekt,ueber,runden,best,monat{'JJJJ-MM':beste Runde}}}` (Monate 12 Monate aufbewahrt) |
 | `inventar.json` | Vereinsgegenstände (Beamer, Soundbox, Starlink …) mit `lager`, `ort`, `leihe{wer,seit,bis,tage,notiz}`, `verlauf[]` |
 | `kegelspiel.json` | Minispiel-Statistik je Person und Stufe: `personen{id:{locker:{w,holz,neun,kranz,pudel,zuletzt},samos:{…},best:{'gross_locker':975,…}}}` (alte `minispiel.json` stillgelegt, darf gelöscht werden) |
 | `push.json` | Mitteilungen: `geraete{k:{who,sub,ua,ts}}` (Push-Abo je Gerät), `prefs{who:{thema:bool}}`, `tests[]` |
@@ -80,7 +81,7 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - **Offline-Warteschlange:** `enqueue(path, op, msg, delay)` → `OUT.list` (persistiert in `kt_outbox`; der früheste Sendetermin gewinnt) →
   `flushOutbox()` gruppiert je Datei und wendet die Operationen aus `OPS` per `mutate` an.
   `OPS`: zusage, zusageDel, bestAdd, bestDel, bhAdd, bhDel, spielAdd, spielDel, sitz, nachz, nutz, bemAdd, bemDel,
-  bemVote, umfStimme, invAdd, invEdit, invDel, invLeihe, invZurueck, miniWurf, duellNeu, duellWurf, duellAus (u. a.). `lokal()/setLokal()` halten die lokale Kopie aktuell.
+  bemVote, umfStimme, invAdd, invEdit, invDel, invLeihe, invZurueck, miniWurf, miniRunde, zapfGlas, zapfRunde, duellNeu, duellWurf, duellAus (u. a.). `lokal()/setLokal()` halten die lokale Kopie aktuell.
   Kopfzeile zeigt „📴 Offline · n wartet“, Antippen = jetzt senden; Wiederholung alle 30 s.
 - **Strichliste offline:** lokal in `kt_abend_backup`, „schmutzig“-Flag `kt_abend_dirty`; nur ein Gerät führt die
   Tafel (`act.uebernehmen`). Abschließen braucht kurz Netz.
@@ -313,13 +314,13 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
   `ueberwiesen`, Erinnerung an den Kassenwart alle 3 Tage (max. 30 Tage). Bei Push auf kasse.json: neues `ueberwiesen` →
   Geburtstagskind, neue `spende` → Kassenwart.
 
-## 19. Spielecke: Kegel-Duelle & Sudoku (ab 1.12)
+## 19. Spielecke: Kegelbahn, Zapf-König, Duelle & Sudoku (ab 1.12)
 - Reiter `spielecke` (🕹️, `vSpielecke()`), Abschnitt `SPIELECKE` in index.html (Kopfkommentar beschreibt das Datenformat).
   Aufbau: **Übersicht** mit einem großen Knopf je Spiel (`ECKE_SPIELE`, `.spiel-k`, Hinweis-Pille z. B. „⚔️ Du bist dran“), dahinter
   die Seite des Spiels über `S.ecke` (`act.ecke(k)`; zurück = „‹ Spielecke“, nach rechts wischen oder Reiter nochmal antippen).
   **Kegelbahn** (`kegel`): Spielen + Duell starten, Duelle, Letzte Duelle, Statistik (`miniBereich()` + Duell-Rangliste) – das Minispiel
-  ist komplett hierher umgezogen. **Sudoku** (`sudoku`): `sudokuKarte()`, keine Statistik. `gehe('kegelbahn'|'sudoku')` springt direkt
-  hin (Startseite „Zum Duell“, Push-Links `./?go=kegelbahn`). Neues Spiel = Eintrag in `ECKE_SPIELE` + Seite in `vSpielecke()`. 7 Reiter → Leiste per CSS schmaler (`nav button{min-width:0}`).
+  ist komplett hierher umgezogen. **Sudoku** (`sudoku`): `sudokuKarte()`, keine Statistik. `gehe('kegelbahn'|'zapf'|'sudoku')` springt direkt
+  hin (Startseite „Zum Duell“, Push-Links `./?go=kegelbahn` bzw. `./?go=zapf`). Neues Spiel = Eintrag in `ECKE_SPIELE` + Seite in `vSpielecke()`. 7 Reiter → Leiste per CSS schmaler (`nav button{min-width:0}`).
 - **Duell** (`duelle.json`): `{id, von, gegner|null, stufe locker|samos, n 5|10, ts, zuletzt, w{pid:[{h,t,ts}]}, status laeuft|fertig|abgebrochen,
   ende{ts,sieger,grund punkte|aufgabe|zeit|zurueck|abgelehnt|verfallen,von}}`. Abwechselnd je **ein** Wurf in die Vollen auf der
   Minispiel-Bahn (`minispiel(true, dm)` mit Duell-Optionen: 1 Wurf, Stufe fest, eigene Anzeigetafel, Ergebnis-Karte über `dm.onErgebnis`).
@@ -333,6 +334,13 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
 - **Sudoku** (nur auf dem Gerät, keine Statistik): `sdErzeuge(stufe)` erzeugt mit dem Bitmasken-Löser `sdSuche` ein Rätsel mit genau
   einer Lösung (Vorgaben leicht 38 / mittel 31 / schwer 25). Stand in `kt_sudoku` `{stufe,p,s,u,no[],zeit,tipps,fertig}` (p/s/u = 81-stellige
   Strings). Vollbild `#sudo` (z-index 39, in `modalSperre`/Wischgesten-Ausnahmen), Notizen, Tipp, Konflikte rot, Tastatur am Laptop.
+- **Zapf-König** (`zapf`, Abschnitt `ZAPF-KÖNIG`): Vollbild `#zapf` (`zapfSpiel(dm)`, Canvas `zapfZeichne`). Knopf/Glas gedrückt halten = zapfen,
+  loslassen = Schaum setzt sich (`ZP.setzen` 2,5 s, `ZP.sinken`); in dieser Zeit erneut drücken = **nachzapfen** (sonst wären schäumende
+  Fässer unschaffbar). Je Glas zufälliges Fass (`druck`, Schaumanteil `sa`). Punkte = 90 × (1 − |Bier − 0,8| / 0,08) + 10 Schaumkrone
+  (Schaum 0,025–0,09, nur wenn Bier im Bereich); Überlauf = 0. Freies Spiel 3 Gläser (Ops `zapfGlas`/`zapfRunde` → `zapf.json`),
+  `zapfBereich()` = Bilanz + „Zapf-König des Monats“ + ewiger Rekord.
+- **Duelle für mehrere Spiele:** `DSPIEL` (Texte, Anzahl, Bilanz-Schlüssel, Ziel-Seite je Spiel), `dSp(d)`/`dCfg(d)`. Zapf-Duell: 3 oder 5
+  Gläser, je Zug ein Glas, `h` = Punkte. `duellBereich(sp)`/`duellRang(sp)` zeigen nur Duelle des Spiels. senden.cjs: `dArt(d)` liefert die Texte.
 
 ## 20. Umfragen & Zugang (ab 1.12)
 - **Umfrage** = Pinnwand-Eintrag mit `kat:'umfrage'` und `umfrage{optionen[2–6], mehrfach, stimmen{id:[i]}}`. `umfrageHtml()`, Op `umfStimme`
