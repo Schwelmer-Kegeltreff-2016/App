@@ -5,6 +5,11 @@
   Duelle und Statistik), **🍺 Zapf-König** und **🔢 Sudoku**. Wer im Duell dran ist, sieht es schon auf dem Knopf.
 - **🍺 Zapf-König:** Bier zapfen bis genau zum Eichstrich – gedrückt halten, Schaum setzen lassen, nachzapfen. Jedes Fass schäumt
   anders, Überlauf gibt 0 Punkte. 3 Gläser pro Runde, „Zapf-König des Monats“ und ewiger Rekord. Duelle gibt es vorerst nur auf der Kegelbahn.
+- **🚽 Pissoir-Profi:** Finger aufs Becken und laufen lassen – Fliege, Klostein und Kippe treffen, nicht danebenpinkeln. Je mehr Bier, desto
+  wackeliger (mit Pegel-Bonus), gegen Ende lässt der Druck nach.
+- **🥙 Gyros-Fresser:** 20 Sekunden futtern, aber nicht zu gierig – sonst gibt der Ouzo nochmal Pfötchen. „Mehr Tzatze!“ und Ouzo aufs Haus.
+- **📱 Kellnerin-Ausrede:** Schatz ruft an – in 8 Sekunden die richtige Ausrede wählen. Jeder kann eigene Ausreden ergänzen, die dann bei allen auftauchen.
+- **🔊 Echtere Töne:** Holzklang der Kegel, rumpelnde Kugel, Hall wie auf der Bahn, Jubel mit Klatschen, „Ooohh“ beim Pudel, Plätschern beim Zapfen.
 - **Aufgeräumte Kopfzeile:** „Schwelmer Kegeltreff“ steht immer ausgeschrieben in der ersten Zeile, darunter Name und Knöpfe –
   egal wie viele Knöpfe (Admin, Offline-Hinweis …) gerade dazukommen.
 - **⚔️ Kegel-Duelle 1 gegen 1:** Gegner wählen oder offen lassen („wer zuerst wirft, ist drin“), 5 oder 10 Würfe, Bahn Locker

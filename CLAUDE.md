@@ -54,6 +54,8 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | `nutzung.json` | wer die App wann/mit welchem Gerät/welcher Version geöffnet hat (Admin-Übersicht) |
 | `bemerkungen.json` | Pinnwand-Einträge (kat app/allg/hinweis/umfrage, `bis` max. 30 Tage, `votes{id:±1}`, `fotos[]` = Dateinamen auf Zweig `fotos`, `umfrage{optionen[],mehrfach,stimmen{id:[i]}}`) |
 | `duelle.json` | Duelle (§19): `duelle[]` (`spiel:'zapf'` = Zapf-König, fehlt = Kegelbahn) + `bilanz{id:{s,u,n,holz,w}}` (Kegel) + `bilanzZapf{…}` |
+| `spielecke.json` | Statistik der Spaß-Spiele: `{pissoir|gyros|ausrede:{personen:{id:{runden,summe,best,monat{'JJJJ-MM'},x{zähler}}}}}` (Op `eckeRunde`) |
+| `ausreden.json` | Eigene Ausreden für die Kellnerin-Ausrede: `eigene[{id,text,lage,w top|mittel|mies,von,ts}]` (Ops `ausredeAdd`/`ausredeDel`) |
 | `zapf.json` | Zapf-König-Statistik: `personen{id:{g,pkt,perfekt,ueber,runden,best,monat{'JJJJ-MM':beste Runde}}}` (Monate 12 Monate aufbewahrt) |
 | `inventar.json` | Vereinsgegenstände (Beamer, Soundbox, Starlink …) mit `lager`, `ort`, `leihe{wer,seit,bis,tage,notiz}`, `verlauf[]` |
 | `kegelspiel.json` | Minispiel-Statistik je Person und Stufe: `personen{id:{locker:{w,holz,neun,kranz,pudel,zuletzt},samos:{…},best:{'gross_locker':975,…}}}` (alte `minispiel.json` stillgelegt, darf gelöscht werden) |
@@ -81,7 +83,7 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - **Offline-Warteschlange:** `enqueue(path, op, msg, delay)` → `OUT.list` (persistiert in `kt_outbox`; der früheste Sendetermin gewinnt) →
   `flushOutbox()` gruppiert je Datei und wendet die Operationen aus `OPS` per `mutate` an.
   `OPS`: zusage, zusageDel, bestAdd, bestDel, bhAdd, bhDel, spielAdd, spielDel, sitz, nachz, nutz, bemAdd, bemDel,
-  bemVote, umfStimme, invAdd, invEdit, invDel, invLeihe, invZurueck, miniWurf, miniRunde, zapfGlas, zapfRunde, duellNeu, duellWurf, duellAus (u. a.). `lokal()/setLokal()` halten die lokale Kopie aktuell.
+  bemVote, umfStimme, invAdd, invEdit, invDel, invLeihe, invZurueck, miniWurf, miniRunde, zapfGlas, zapfRunde, eckeRunde, ausredeAdd, ausredeDel, duellNeu, duellWurf, duellAus (u. a.). `lokal()/setLokal()` halten die lokale Kopie aktuell.
   Kopfzeile zeigt „📴 Offline · n wartet“, Antippen = jetzt senden; Wiederholung alle 30 s.
 - **Strichliste offline:** lokal in `kt_abend_backup`, „schmutzig“-Flag `kt_abend_dirty`; nur ein Gerät führt die
   Tafel (`act.uebernehmen`). Abschließen braucht kurz Netz.
@@ -317,7 +319,7 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
   `ueberwiesen`, Erinnerung an den Kassenwart alle 3 Tage (max. 30 Tage). Bei Push auf kasse.json: neues `ueberwiesen` →
   Geburtstagskind, neue `spende` → Kassenwart.
 
-## 19. Spielecke: Kegelbahn, Zapf-König, Duelle & Sudoku (ab 1.12)
+## 19. Spielecke (ab 1.12): Kegelbahn + Duelle, Zapf-König, Pissoir-Profi, Gyros-Fresser, Kellnerin-Ausrede, Sudoku
 - Reiter `spielecke` (🕹️, `vSpielecke()`), Abschnitt `SPIELECKE` in index.html (Kopfkommentar beschreibt das Datenformat).
   Aufbau: **Übersicht** mit einem großen Knopf je Spiel (`ECKE_SPIELE`, `.spiel-k`, Hinweis-Pille z. B. „⚔️ Du bist dran“), dahinter
   die Seite des Spiels über `S.ecke` (`act.ecke(k)`; zurück = „‹ Spielecke“, nach rechts wischen oder Reiter nochmal antippen).
@@ -342,6 +344,20 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
   Fässer unschaffbar). Je Glas zufälliges Fass (`druck`, Schaumanteil `sa`). Punkte = 90 × (1 − |Bier − 0,8| / 0,08) + 10 Schaumkrone
   (Schaum 0,025–0,09, nur wenn Bier im Bereich); Überlauf = 0. Freies Spiel 3 Gläser (Ops `zapfGlas`/`zapfRunde` → `zapf.json`),
   `zapfBereich()` = Bilanz + „Zapf-König des Monats“ + ewiger Rekord.
+- **Spaß-Spiele** (Abschnitt „Spaß-Spiele“ vor Sudoku): gemeinsames Vollbild `#ecke` (`ecOeffnen(titel, html)`, `ecZu()`, laufendes Spiel `EC`,
+  gleiche CSS wie `#zapf` über `:is(#zapf,#ecke)`; in `modalSperre`, Wischgesten- und touchmove-Ausnahmen eingetragen). Statistik gemeinsam in
+  `spielecke.json` (`ecSpeichern(sp,pkt,x)`, `ecBereich(sp)` = Bilanz + „… des Monats“ + ewiger Rekord, Texte in `EC_INFO`). Seiten über `seite()` in `vSpielecke()`.
+  · **Pissoir-Profi** `pissoirSpiel()` (`PIS`): Finger halten = zielen (Zielpunkt 70 px über dem Finger, verzögert, wackelt je Pegel 1–5 Bier),
+    Blase 10 s Strahl, Druck lässt nach (Strahl fällt bis 12 % tiefer). Ziel 1 s getroffen = erledigt +25; daneben −30/s; Ende × Pegel-Bonus.
+    Perfekter Test-Bot ≈ 420–480 Punkte → Stufen 110/220/330.
+  · **Gyros-Fresser** `gyrosSpiel()` (`GY`): 20 s tippen, Happen 25 g, Übelkeit +0,08 × (1 + g/2500) je Happen, −0,42/s. Voll → „Da gibt der Ouzo nochmal
+    Pfötchen“, die Hälfte zählt. Ereignisse „Mehr Tzatze!“ (3 s ×2) und „Ouzo aufs Haus“ (−35 %, ab dem 4. +15 %). Mit Gefühl ≈ 2 kg ohne Ereignisse.
+  · **Kellnerin-Ausrede** `ausredeSpiel()` (`AR`, Textfläche `.ar-feld` statt Canvas): 5 Anrufe aus `AUSR_LAGEN` (7 Lagen), je eine Top/Mittel/Mies-Ausrede,
+    8 s. Eigene Ausreden aller Nutzer (`ausreden.json`, `arListe()`, `act.arNeu/arSpeichern/arDel`) werden 3× gewichtet, eingebaute „passt immer“ 0,35×.
+    Löschen: Verfasser oder Admin (zweimal tippen).
+- **Töne** (`KT`, ohne Sounddateien): Kompressor + Raumhall; `holz()` mit festen Eigenfrequenzen (modal), `rollen()` braunes Rauschen mit Rumpeln, `jubel()`
+  Menge + Klatschen + Pfiff, `pudel()` „Ooohh“ (Stimmen mit Formanten), `fluss(art)` Plätschern mit Blubberblasen (zapf/strahl/boden), `ding/mampf/wuerg/klingel`.
+  Pegel mit OfflineAudioContext gemessen (Spitzen ≈ 0,3–1,2 vor dem Kompressor).
 - **Duelle für mehrere Spiele vorbereitet:** `DSPIEL` (Texte, Anzahl, Bilanz-Schlüssel, Ziel-Seite je Spiel), `dSp(d)`/`dCfg(d)`,
   `duellBereich(sp)`/`duellRang(sp)`, senden.cjs `dArt(d)`. **Zapf-Duelle sind auf Max' Wunsch ausgeblendet** (kein Knopf, keine Liste auf der
   Zapf-Seite); Duelle gibt es vorerst nur auf der Kegelbahn. Wieder einschalten = in `vSpielecke()` Knopf `act.duellNeu('','zapf')`, `duellBereich('zapf')`,
