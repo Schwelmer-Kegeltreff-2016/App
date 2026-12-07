@@ -196,19 +196,28 @@ Statistik `kegelspiel.json`: je Wurf Op `miniWurf` (pro Stufe), je Runde Op `min
 Beim Start max. alle 3 Std., abschaltbar im Profil, nicht im Reiter Abend), Admin (Übersicht „Wer nutzt die App?“, Kontakte-Import).
 
 ## 9. Arbeitsweise & Lieferung
-1. Änderung in `index.html` (und nur bei Bedarf `sw.js`), `APP_VERSION` + `APP_NEU` anpassen, ggf. Anleitung (`ANL`) ergänzen.
-2. Syntax prüfen: Skript-Teil aus `index.html` extrahieren und `node --check`.
+Gearbeitet wird **lokal mit Claude Code**. Beide Repos liegen als Ordner nebeneinander (`App`, `App-Daten`),
+dazu ein Ordner `node` mit Node.js ohne Installation. Hochladen macht Max selbst über **GitHub Desktop** –
+Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pull, branch).
+1. Änderung direkt in `App/index.html` (und nur bei Bedarf `sw.js`), `APP_VERSION` + `APP_NEU` anpassen, ggf. Anleitung (`ANL`)
+   ergänzen, `CHANGELOG.md` und diese Datei mitpflegen.
+2. Syntax prüfen: Skript-Teil aus `index.html` in eine temporäre Datei extrahieren und `node --check` darauf ausführen
+   (Ergebnis-Datei nicht im Repo ablegen).
 3. Tests (siehe `App-Daten/dev/README.md`): Offline-Sync, Admin, Update mit echtem Service Worker, Kontrast,
    betroffene Funktion. Neue `act.*`-Funktionen **nach** `const act={}` definieren (sonst Absturz beim Start).
-4. Lieferung an Max: Datei(en) + kurze deutsche Anleitung, wohin hochladen (Repo **App** = Code, **App-Daten/data** = Daten).
-   Mit Claude Code: Pull Request statt direkt auf `main` (main = sofort live).
+   Pakete für Tests nur lokal installieren, nichts global.
+4. Abschluss: Claude nennt, welche Dateien in welchem Repo geändert wurden. Max prüft die Änderungen in GitHub Desktop,
+   schreibt eine kurze Commit-Nachricht und pusht. `main` von `App` ist **sofort live** (GitHub Pages) – also erst
+   pushen, wenn die Tests grün sind.
+5. `App-Daten` ist für Claude nur zum Lesen und Testen da. Daten in `App-Daten/data` nur auf ausdrücklichen Wunsch ändern,
+   vorher in GitHub Desktop „Pull“ machen (die App schreibt laufend in dieses Repo). Nie Inhalte aus `App-Daten` nach `App` kopieren.
 
-## 10. Start in einem neuen Chat (bis Claude Code verfügbar ist)
-1. Aktuellen Code holen: `git clone https://github.com/Schwelmer-Kegeltreff-2016/App` (öffentlich).
-   Version steht in `index.html` unter `const APP_VERSION`.
-2. Vereinsdaten nur bei Bedarf (für Tests/Statistik): Max lädt `App-Daten` als ZIP hoch (GitHub → Code → Download ZIP).
-   Tests dann aus `App-Daten/dev/` (siehe dortige README).
-3. Arbeiten, testen, Dateien mit kurzer Upload-Anleitung liefern; `CLAUDE.md`/`CHANGELOG.md` mitpflegen.
+## 10. Start in einer neuen Sitzung
+1. Max holt in GitHub Desktop für **beide** Repos den aktuellen Stand („Fetch origin“ → „Pull origin“).
+2. Claude Code im übergeordneten Ordner (der `App`, `App-Daten` und `node` enthält) starten; die dortige `CLAUDE.md`
+   bindet diese Datei ein und enthält die festen Arbeitsregeln.
+3. Aktuelle Version steht in `index.html` unter `const APP_VERSION`.
+4. Arbeiten, testen, Ergebnis wie in §9 Punkt 4 übergeben; `CLAUDE.md`/`CHANGELOG.md` mitpflegen.
 
 ## 11. Offene Punkte / Ideen
 - Vollständige 2025-Excel (Pudel Aug–Dez fehlen im Detail).
