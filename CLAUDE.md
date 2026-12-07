@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.12.0** (07.12.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.12.1** (07.12.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -347,13 +347,15 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
 - **Spaß-Spiele** (Abschnitt „Spaß-Spiele“ vor Sudoku): gemeinsames Vollbild `#ecke` (`ecOeffnen(titel, html)`, `ecZu()`, laufendes Spiel `EC`,
   gleiche CSS wie `#zapf` über `:is(#zapf,#ecke)`; in `modalSperre`, Wischgesten- und touchmove-Ausnahmen eingetragen). Statistik gemeinsam in
   `spielecke.json` (`ecSpeichern(sp,pkt,x)`, `ecBereich(sp)` = Bilanz + „… des Monats“ + ewiger Rekord, Texte in `EC_INFO`). Seiten über `seite()` in `vSpielecke()`.
-  · **Pissoir-Profi** `pissoirSpiel()` (`PIS`): Finger halten = zielen (Zielpunkt 70 px über dem Finger, verzögert, wackelt je Pegel 1–5 Bier),
+  · **Pissoir-Profi** `pissoirSpiel()` (`PIS`): Zielen über das **Lenkfeld** unten (`geo()` → `pad`, verkleinertes Becken `m`
+    bildet auf den Zielbereich `A` ab, `zielAus()`; Finger = `P.fgx/fgy` – nicht `P.fx`, das ist die Liste der Schwebetexte). Finger oberhalb
+    des Lenkfelds: Zielpunkt 70 px über dem Finger. Verzögert, wackelt je Pegel 1–5 Bier.
     Blase 10 s Strahl, Druck lässt nach (Strahl fällt bis 12 % tiefer). Ziel 1 s getroffen = erledigt +25; daneben −30/s; Ende × Pegel-Bonus.
-    Perfekter Test-Bot ≈ 420–480 Punkte → Stufen 110/220/330.
+    Perfekter Test-Bot über das Lenkfeld ≈ 550 Punkte → Stufen 110/220/330.
   · **Gyros-Fresser** `gyrosSpiel()` (`GY`): 20 s tippen, Happen 25 g, Übelkeit +0,08 × (1 + g/2500) je Happen, −0,42/s. Voll → „Da gibt der Ouzo nochmal
     Pfötchen“, die Hälfte zählt. Ereignisse „Mehr Tzatze!“ (3 s ×2) und „Ouzo aufs Haus“ (−35 %, ab dem 4. +15 %). Mit Gefühl ≈ 2 kg ohne Ereignisse.
-  · **Kellnerin-Ausrede** `ausredeSpiel()` (`AR`, Textfläche `.ar-feld` statt Canvas): 5 Anrufe aus `AUSR_LAGEN` (7 Lagen), je eine Top/Mittel/Mies-Ausrede,
-    8 s. Eigene Ausreden aller Nutzer (`ausreden.json`, `arListe()`, `act.arNeu/arSpeichern/arDel`) werden 3× gewichtet, eingebaute „passt immer“ 0,35×.
+  · **Kellnerin-Ausrede** `ausredeSpiel()` (`AR`, Textfläche `.ar-feld` statt Canvas): 5 Anrufe aus `AUSR_LAGEN` (10 Lagen, je 2 Top/Mittel/Mies, bewusst herb – ab 18),
+    12 s (`AR.zeit`). Eigene Ausreden aller Nutzer (`ausreden.json`, `arListe()`, `act.arNeu/arSpeichern/arDel`) werden 3× gewichtet, eingebaute „passt immer“ 0,35×.
     Löschen: Verfasser oder Admin (zweimal tippen).
 - **Töne** (`KT`, ohne Sounddateien): Kompressor + Raumhall; `holz()` mit festen Eigenfrequenzen (modal), `rollen()` braunes Rauschen mit Rumpeln, `jubel()`
   Menge + Klatschen + Pfiff, `pudel()` „Ooohh“ (Stimmen mit Formanten), `fluss(art)` Plätschern mit Blubberblasen (zapf/strahl/boden), `ding/mampf/wuerg/klingel`.

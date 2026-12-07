@@ -420,11 +420,11 @@ body:has(#zapf),body:has(#ecke) .toast{z-index:70}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.12.0';
+const APP_VERSION='1.12.1';
 /* Kein Zoomen in der App: Doppeltippen (CSS touch-action), Zwei-Finger-Zoom auf dem iPhone (gesture*), Zoom beim Antippen von Feldern (maximum-scale) */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
-const APP_NEU='🕹️ Neue Spielecke: Kegel-Duelle, 🍺 Zapf-König, 🚽 Pissoir-Profi, 🥙 Gyros-Fresser, 📱 Kellnerin-Ausrede & Sudoku · 📊 Umfragen';
+const APP_NEU='🚽 Pissoir-Profi mit Lenkfeld unten (Daumen verdeckt nichts mehr) · 📱 Kellnerin-Ausrede: mehr Zeit und herbere Ausreden';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1963,9 +1963,9 @@ function vSpielecke(){duelleLaden(15000);miniLaden();zapfLaden();eckeDLaden();
  if(S.ecke==='sudoku')return zurueck+`<div class="sec" style="margin-top:4px">🔢 Sudoku</div>${sudokuKarte()}<p class="muted small" style="margin:4px 6px">Sudoku läuft nur auf deinem Gerät – ohne Statistik. Dein Stand bleibt gespeichert, auch wenn du zwischendurch die App schließt.</p>`;
  const seite=(ic,t,txt,knopf,fn,mehr)=>zurueck+`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">${ic} ${t}</h3><div class="muted small">${txt}</div></div><div style="font-size:40px;line-height:1">${ic}</div></div>
    <div class="row" style="margin-top:12px;gap:8px"><button class="btn p f" onclick="${fn}()">${knopf}</button></div></div>`+(mehr||'')+`<div class="sec">📊 Statistik</div>${ecBereich(S.ecke)}`;
-  if(S.ecke==='pissoir')return seite('🚽','Pissoir-Profi','Finger aufs Becken und laufen lassen: Fliege, Klostein und Kippe treffen gibt Punkte, daneben kostet. Je mehr Bier intus, desto wackeliger – und gegen Ende lässt der Druck nach, also höher zielen!','🚽 Ab ans Becken','pissoirSpiel');
+  if(S.ecke==='pissoir')return seite('🚽','Pissoir-Profi','Daumen unten aufs Lenkfeld (eine Mini-Karte vom Becken) und laufen lassen: Fliege, Klostein und Kippe treffen gibt Punkte, daneben kostet. Je mehr Bier intus, desto wackeliger – und gegen Ende lässt der Druck nach, also höher zielen!','🚽 Ab ans Becken','pissoirSpiel');
   if(S.ecke==='gyros')return seite('🥙','Gyros-Fresser','20 Sekunden auf den Teller tippen – jeder Happen zählt. Aber nicht zu gierig: Wird dir schlecht, gibt der Ouzo nochmal Pfötchen! Zwischendurch „Mehr Tzatze!“ und „Ouzo aufs Haus“ antippen.','🥙 Ran an den Teller','gyrosSpiel');
-  if(S.ecke==='ausrede')return seite('📱','Kellnerin-Ausrede','Es ist spät, die Kellnerin kichert – und Schatz ruft an. Du hast 8 Sekunden: Wähl die Ausrede, mit der du durchkommst. Fünf Anrufe, ein Ergebnis.','📱 Ans Telefon','ausredeSpiel',arListe());
+  if(S.ecke==='ausrede')return seite('📱','Kellnerin-Ausrede','Es ist spät, die Kellnerin kichert – und Schatz ruft an. Du hast 12 Sekunden: Wähl die Ausrede, mit der du durchkommst. Fünf Anrufe, ein Ergebnis.','📱 Ans Telefon','ausredeSpiel',arListe());
   if(S.ecke==='zapf')return zurueck+`<div class="card hero"><div class="row" style="align-items:flex-start"><div class="f"><h3 style="margin:0">🍺 Zapf-König</h3><div class="muted small">Hahn gedrückt halten, loslassen, Schaum setzen lassen – und nachzapfen, bis das Bier genau am Eichstrich steht, oben eine schöne Schaumkrone. Läuft's über, gibt's null Punkte!</div></div><div style="font-size:40px;line-height:1">🍺</div></div>
   <div class="row" style="margin-top:12px;gap:8px"><button class="btn p f" onclick="zapfSpiel()">🍺 Jetzt zapfen</button></div></div>`
   +`<div class="sec">📊 Statistik</div>${zapfBereich()}`;
@@ -2191,11 +2191,14 @@ function ecFxZeichne(c,L,dt,W){c.textAlign='center';c.textBaseline='middle';
 const PIS={blase:10,bonus:25,daneben:30,ziele:[{k:'fliege',ic:'🪰',r:.075,p:30,weg:'Fliege ersoffen!'},{k:'stein',ic:'',r:.095,p:20,weg:'Klostein zerbröselt!'},{k:'kippe',ic:'🚬',r:.07,p:36,weg:'Kippe gelöscht!'}]};
 const PIS_PEGEL=['stocknüchtern','leicht angeheitert','gut dabei','ordentlich einen sitzen','voll wie ein Eimer'];
 function pissoirSpiel(){const E=ecOeffnen('🚽 Pissoir-Profi');if(!E)return;const P=E.st={};
-  const neu=()=>{Object.assign(P,{rest:PIS.blase,pkt:0,ziele:0,dan:0,lauf:0,drueck:false,ax:0,ay:0,px:null,py:null,hx:0,hy:0,pegel:1+(Math.random()*5|0),
+  const neu=()=>{Object.assign(P,{rest:PIS.blase,pkt:0,ziele:0,dan:0,lauf:0,drueck:false,ax:0,ay:0,px:null,py:null,fgx:null,fgy:null,neuStart:false,hx:0,hy:0,pegel:1+(Math.random()*5|0),
    ph1:Math.random()*6,ph2:Math.random()*6,z:null,pf:[],fx:[],sp:[],fertig:false,endT:0,aus:false,start:false,spruch:0});
    E.info(`Pegel: ${P.pegel} Bier ${'🍺'.repeat(P.pegel)} – ${PIS_PEGEL[P.pegel-1]}`);E.sum('0');$('.zp-karte',E.box).hidden=true};
-  const geo=(W,H)=>{const bw=Math.min(W*.68,H*.5),bh=Math.min(H*.64,bw*1.45),x0=W/2-bw/2,y0=Math.max(34,H*.07),i=bw*.09;
-   return{W,H,bw,bh,x0,y0,x1:x0+bw,y1:y0+bh,i,xi0:x0+i,xi1:x0+bw-i,yi0:y0+i*1.6,yi1:y0+bh-i,boden:Math.max(y0+bh+18,H*.84)}};
+  /* Lenkfeld unten (pad) = Mini-Karte des Zielbereichs A (Becken + Rand): Finger dort → Zielpunkt oben, nichts wird verdeckt */
+   const geo=(W,H)=>{const y0=Math.max(30,H*.05),ph=Math.max(110,Math.min(H*.3,230)),bw0=Math.min(W*.68,H*.46),bh=Math.max(120,Math.min(H-ph-y0-40,bw0*1.45)),bw=Math.min(bw0,bh/1.15),x0=W/2-bw/2,i=bw*.09,boden=y0+bh+14;
+    const pad={x:12,y:boden+14,w:W-24,h:Math.max(60,H-boden-24)},A={x:x0-bw*.2,y:y0-bh*.08,w:bw*1.4,h:bh*1.2};let mh=pad.h-16,mw=mh*A.w/A.h;if(mw>pad.w-16){mw=pad.w-16;mh=mw*A.h/A.w}
+    return{W,H,bw,bh,x0,y0,x1:x0+bw,y1:y0+bh,i,xi0:x0+i,xi1:x0+bw-i,yi0:y0+i*1.6,yi1:y0+bh-i,boden,pad,A,m:{x:W/2-mw/2,y:pad.y+(pad.h-mh)/2,w:mw,h:mh}}};
+   const zielAus=(g,fx,fy)=>{if(fy>=g.pad.y-10){const u=Math.min(1,Math.max(0,(fx-g.m.x)/g.m.w)),v=Math.min(1,Math.max(0,(fy-g.m.y)/g.m.h));return[g.A.x+u*g.A.w,g.A.y+v*g.A.h]}return[fx,fy-70]};
   const drin=(g,x,y)=>{const r=(g.xi1-g.xi0)*.42;if(x<g.xi0||x>g.xi1||y<g.yi0||y>g.yi1)return false;
    const cx=Math.min(Math.max(x,g.xi0+r),g.xi1-r),cy=Math.min(Math.max(y,g.yi0+r),g.yi1-r);return(x-cx)**2+(y-cy)**2<=r*r};
   const zielNeu=g=>{const t=PIS.ziele[Math.random()*PIS.ziele.length|0];let rx,ry,n=0;
@@ -2211,13 +2214,14 @@ function pissoirSpiel(){const E=ecOeffnen('🚽 Pissoir-Profi');if(!E)return;con
    if(neuB){KT.start();KT.jubel()}else if(anteil>.35)kvib([60,40,60]);
    E.karte({i:neuB?'🏆':i,titel:`${pkt} Punkte · ${ti}`,text:tx,klein:`${P.ziele} ${P.ziele===1?'Ziel':'Ziele'} erledigt · ${Math.round(anteil*100)} % daneben · Pegel-Bonus ×${fmtN(fak)}${neuB?' · Neue Bestleistung!':best!=null?` · Bestleistung: ${best}`:''}`},[['neu','🚽 Nochmal'],['zu','Schließen']])};
   E.cv.addEventListener('pointerdown',e=>{e.preventDefault();if(P.fertig||E.offen())return;try{E.cv.setPointerCapture(e.pointerId)}catch(_){}
-   const [x,y]=E.pos(e);P.ax=x;P.ay=y-70;if(!P.start||P.px==null){P.start=true;P.px=P.ax;P.py=P.ay+80}P.drueck=true;KT.start()});
-  E.cv.addEventListener('pointermove',e=>{if(!P.drueck)return;const [x,y]=E.pos(e);P.ax=x;P.ay=y-70});
+   const [x,y]=E.pos(e);P.fgx=x;P.fgy=y;if(!P.start||P.px==null){P.start=true;P.neuStart=true}P.drueck=true;KT.start()});
+  E.cv.addEventListener('pointermove',e=>{if(!P.drueck)return;const [x,y]=E.pos(e);P.fgx=x;P.fgy=y});
   for(const ev of['pointerup','pointercancel'])E.cv.addEventListener(ev,()=>{P.drueck=false});
   E.box.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(a==='zu')ecZu();else if(a==='neu')neu()});
   const SPR=['Druck auf der Leitung!','Läuft bei dir!','Nicht so wackeln!','Konzentration, Kollege!'];
   E.loop(dt=>{const cv=E.canvas();if(!cv)return;const {c,W,H}=cv,g=geo(W,H);if(!P.z)zielNeu(g);const z=P.z;
-   if(P.px==null){P.px=W/2;P.py=g.y1-g.bh*.3}
+    if(P.px==null){P.px=W/2;P.py=g.y1-g.bh*.3}
+    if(P.fgx!=null){[P.ax,P.ay]=zielAus(g,P.fgx,P.fgy);if(P.neuStart){P.neuStart=false;P.px=P.ax;P.py=P.ay+40}}
    const lauf=P.drueck&&P.rest>0&&!P.fertig;
    if(P.drueck){const k=1-Math.exp(-7*dt);P.px+=(P.ax-P.px)*k;P.py+=(P.ay-P.py)*k}
    const dr=Math.max(0,P.rest/PIS.blase),amp=W*.011*P.pegel*(.65+.35*Math.sin(E.zeit*.7));
@@ -2231,7 +2235,7 @@ function pissoirSpiel(){const E=ecOeffnen('🚽 Pissoir-Profi');if(!E)return;con
     const d=Math.hypot(P.hx-zx,P.hy-zy),innen=drin(g,P.hx,P.hy);
     if(d<zr){P.pkt+=z.p*dt;z.hit+=dt;if(z.hit>=1){P.pkt+=PIS.bonus;P.ziele++;ecFx(P.fx,`${z.weg} +${PIS.bonus}`,zx,zy-zr,'#ffe14d');KT.ding(1320);kvib(20);P.z=null}}
     else if(!innen){P.pkt-=PIS.daneben*dt;P.dan+=dt;
-     if(Math.random()<dt*10){const boden=P.hy>g.y1-4;P.pf.push(boden?{x:P.hx+(Math.random()-.5)*14,y:g.boden+8+Math.random()*(H-g.boden-16),r:6+Math.random()*8,b:1}:{x:P.hx,y:P.hy,r:2.5+Math.random()*2,b:0,l:0});if(P.pf.length>70)P.pf.shift()}
+     if(Math.random()<dt*10){const boden=P.hy>g.y1-4;P.pf.push(boden?{x:P.hx+(Math.random()-.5)*14,y:g.boden+4+Math.random()*9,r:6+Math.random()*8,b:1}:{x:P.hx,y:P.hy,r:2.5+Math.random()*2,b:0,l:0});if(P.pf.length>70)P.pf.shift()}
      if(P.dan>P.spruch+1.2){P.spruch=P.dan;ecFx(P.fx,['Daneben!','Die Putzfrau weint!','Sauerei!','Schuhe nass?'][Math.random()*4|0],P.hx,P.hy-20,'#ff8a80')}}
     for(let k=0;k<2;k++)P.sp.push({x:P.hx,y:P.hy,vx:(Math.random()-.5)*120,vy:-40-Math.random()*90,t:0});
     if(E.ton)E.ton.setz(innen?'strahl':'boden');
@@ -2257,14 +2261,21 @@ function pissoirSpiel(){const E=ecOeffnen('🚽 Pissoir-Profi');if(!E)return;con
    if(P.z){c.save();if(z.k==='stein'){c.fillStyle='#f48fb1';c.beginPath();c.ellipse(zx,zy,zr*.9,zr*.62,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(zx-zr*.25,zy-zr*.2,zr*.3,zr*.15,-.4,0,7);c.fill()}
     else{c.font=`${Math.round(zr*1.7)}px ${EMO}`;c.textAlign='center';c.textBaseline='middle';c.translate(zx,zy);if(z.k==='fliege')c.rotate(Math.atan2(z.vy,z.vx)+1.57);else c.rotate(.5);c.fillText(z.ic,0,0)}
     c.restore();if(z.hit>0){c.strokeStyle='#2ecc71';c.lineWidth=4;c.beginPath();c.arc(zx,zy,zr+5,-1.57,-1.57+z.hit*6.283);c.stroke()}}
-   if(lauf){const ox=W/2+(P.hx-W/2)*.2,oy=H+40,cx=(ox+P.hx)/2,cy=Math.min(P.hy,oy)-(oy-P.hy)*.18;
+   if(lauf){const ox=W/2+(P.hx-W/2)*.15,oy=g.pad.y+6,cx=(ox+P.hx)/2,cy=Math.min(P.hy,oy)-(oy-P.hy)*.18;
     c.lineCap='round';c.strokeStyle='rgba(240,190,20,.35)';c.lineWidth=5+7*dr;c.beginPath();c.moveTo(ox,oy);c.quadraticCurveTo(cx,cy,P.hx,P.hy);c.stroke();
     c.strokeStyle='rgba(250,212,50,.92)';c.lineWidth=2+4*dr+Math.sin(E.zeit*40)*.6;c.beginPath();c.moveTo(ox,oy);c.quadraticCurveTo(cx,cy,P.hx,P.hy);c.stroke()}
    c.fillStyle='rgba(250,212,50,.9)';for(const s of P.sp){c.beginPath();c.arc(s.x,s.y,2,0,7);c.fill()}
-   ecFxZeichne(c,P.fx,dt,W);
-   c.fillStyle='rgba(0,0,0,.45)';ecRR(c,10,10,124,24,12);c.fill();c.fillStyle='#f5c400';ecRR(c,12,12,120*dr,20,10);c.fill();
+    {const pd=g.pad,m=g.m,mp=(x,y)=>[m.x+(x-g.A.x)/g.A.w*m.w,m.y+(y-g.A.y)/g.A.h*m.h];
+     c.fillStyle='rgba(20,28,34,.84)';ecRR(c,pd.x,pd.y,pd.w,pd.h,18);c.fill();c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.5;ecRR(c,m.x,m.y,m.w,m.h,10);c.stroke();
+     const [a,b]=mp(g.x0,g.y0),[a2,b2]=mp(g.x1,g.y1);c.fillStyle='rgba(255,255,255,.14)';ecRR(c,a,b,a2-a,b2-b,(a2-a)*.42);c.fill();c.strokeStyle='rgba(255,255,255,.5)';c.stroke();
+     if(P.z){const [tx,ty]=mp(zx,zy);c.fillStyle=z.k==='stein'?'#f48fb1':'#ffe14d';c.beginPath();c.arc(tx,ty,Math.max(4,zr/g.A.w*m.w),0,7);c.fill()}
+     if(P.drueck){const [hx,hy]=mp(P.hx,P.hy);c.fillStyle=lauf?'#f5c400':'#999';c.beginPath();c.arc(hx,hy,4,0,7);c.fill();
+      if(P.fgy>=pd.y-10){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;c.beginPath();c.arc(Math.min(m.x+m.w,Math.max(m.x,P.fgx)),Math.min(m.y+m.h,Math.max(m.y,P.fgy)),18,0,7);c.stroke()}}
+     else{c.fillStyle='rgba(255,255,255,.75)';c.font='700 12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText('👆 Lenkfeld – Daumen drauf',pd.x+10,pd.y+8);c.textBaseline='middle'}}
+    ecFxZeichne(c,P.fx,dt,W);
+    c.fillStyle='rgba(0,0,0,.45)';ecRR(c,10,10,124,24,12);c.fill();c.fillStyle='#f5c400';ecRR(c,12,12,120*dr,20,10);c.fill();
    c.fillStyle='#fff';c.font='800 12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(dr>0?'Blase':'leer',20,22);
-   if(!P.start){const t='Finger aufs Becken – und laufen lassen!';c.font=`800 ${Math.round(Math.min(18,W/22))}px system-ui,sans-serif`;const tw=c.measureText(t).width;
+   if(!P.start){const t='Daumen aufs Lenkfeld unten – und laufen lassen!';c.font=`800 ${Math.round(Math.min(18,W/22))}px system-ui,sans-serif`;const tw=c.measureText(t).width;
     c.fillStyle='rgba(0,0,0,.6)';ecRR(c,W/2-tw/2-14,g.y1-g.bh*.55,tw+28,40,20);c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(t,W/2,g.y1-g.bh*.55+20)}});
   neu()}
 
@@ -2368,44 +2379,56 @@ function ecBereich(sp){eckeDLaden();const I=EC_INFO[sp],P=S.eckeD?.[sp]?.persone
    (löschen: Verfasser oder Admin). Eigene Ausreden werden dreifach gewichtet, damit sie oft drankommen.
    Spiel: AR.runden Anrufe, je eine Top-, Mittel- und Mies-Ausrede gemischt, AR.zeit Sekunden Bedenkzeit.
    Punkte: top 100 + bis 50 Zeitbonus, mittel 40 + bis 20, Eigentor/zu spät 0. Statistik über eckeRunde (sp 'ausrede'). */
-const AR={runden:5,zeit:8},AUSR_DATEI='ausreden.json';
+const AR={runden:5,zeit:12},AUSR_DATEI='ausreden.json';
 const AR_W={top:['🏆','Top-Ausrede'],mittel:['😐','Geht so'],mies:['💀','Eigentor']};
 const AUSR_LAGEN={
- anruf:{ic:'📱',kurz:'Anruf um 1:30 Uhr',t:'Deine Frau ruft um 1:30 Uhr an. Im Hintergrund kichert die Kellnerin.',a:[
-  {w:'top',t:'Schatz, das ist der Fernseher vom Wirt – da läuft gerade das Traumschiff.'},{w:'top',t:'Das ist die Oma vom Wirt, die feiert heute ihren 80sten.'},
-  {w:'mittel',t:'Welche Kellnerin? Hier ist nur der Wirt, und der kichert halt so.'},{w:'mittel',t:'Ich bin schon so gut wie zuhause – nur noch ein Ouzo.'},
-  {w:'mies',t:'Moment, ich frag sie mal, ob sie kurz mit dir reden will.'},{w:'mies',t:'Kann ich zurückrufen? Sie zeigt mir gerade was.'}]},
- heim:{ic:'🌙',kurz:'Heimkommen um 4 Uhr',t:'Du kommst um 4 Uhr nach Hause. Deine Frau sitzt im Dunkeln im Wohnzimmer.',a:[
-  {w:'top',t:'Ich hab noch einen Kegelbruder heimgebracht – der hätte die Haustür allein nicht gefunden.'},{w:'top',t:'Wir haben noch die Vereinskasse gezählt. Ehrenamt, Schatz.'},
-  {w:'mittel',t:'Die Uhr im Samos geht nach. Echt jetzt.'},{w:'mittel',t:'Wir mussten ewig aufs Taxi warten, samstags ist ja alles voll.'},
-  {w:'mies',t:'Ach, du bist noch wach? Super, machst du mir noch ein Brot?'},{w:'mies',t:'Die Kellnerin wollte unbedingt noch ein Foto mit mir.'}]},
- lippe:{ic:'💄',kurz:'Lippenstift am Kragen',t:'Am Hemdkragen ist ein Lippenstift-Abdruck.',a:[
-  {w:'top',t:'Das ist Paprika-Tzatziki – das Samos experimentiert neuerdings.'},{w:'top',t:'Der Wirt hat mich zum Abschied gedrückt. Der nimmt Lippenpflege mit Farbe.'},
-  {w:'mittel',t:'Beim Kranz sind sich alle um den Hals gefallen – Männerfreundschaft.'},{w:'mittel',t:'Das ist Ketchup. Rosa Ketchup.'},
-  {w:'mies',t:'Hemd? Das ist gar nicht meins.'},{w:'mies',t:'Welche Farbe hat dein Lippenstift noch mal?'}]},
- konto:{ic:'💸',kurz:'180 € auf dem Kontoauszug',t:'Auf dem Kontoauszug steht: 180 € im Samos.',a:[
-  {w:'top',t:'Ich hab die Strafkasse vorgestreckt – der Kassenwart überweist das zurück.'},{w:'top',t:'Das war die Sammelbestellung für alle, das krieg ich wieder.'},
-  {w:'mittel',t:'Inflation, Schatz. Ein Gyros kostet jetzt 90 Euro.'},{w:'mittel',t:'Gute Bedienung muss man halt belohnen.'},
-  {w:'mies',t:'Die Kellnerin hatte Geburtstag.'},{w:'mies',t:'Keine Sorge, davon waren nur 150 € Ouzo.'}]},
- duft:{ic:'🧄',kurz:'Knoblauch & fremdes Parfüm',t:'Du riechst nach Knoblauch, Ouzo – und fremdem Parfüm.',a:[
-  {w:'top',t:'Der Wirt hat neue Duftbäume auf dem Klo – Sorte „Ägäis-Brise“.'},{w:'top',t:'Das ist das neue Desinfektionsmittel für die Kegelkugeln.'},
-  {w:'mittel',t:'Wir saßen neben dem Damen-Kegelclub, war halt voll.'},{w:'mittel',t:'Das ist das Bartöl von einem Kegelbruder. Der übertreibt immer.'},
-  {w:'mies',t:'Ich riech nix. Seit dem dritten Ouzo bin ich taub in der Nase.'},{w:'mies',t:'Das ist das Parfüm von der Kellnerin. Riecht gut, oder?'}]},
- handy:{ic:'🔕',kurz:'6 Stunden nicht erreichbar',t:'Du warst sechs Stunden nicht erreichbar.',a:[
-  {w:'top',t:'Die Kegelbahn ist ein Funkloch, Schatz – alles Beton und Holz.'},{w:'top',t:'Handy lag in der Strafkasse. Regel ist Regel.'},
-  {w:'mittel',t:'Akku leer. Wie mein Portemonnaie.'},{w:'mittel',t:'Ich hatte auf lautlos – musste mich auf den Kranz konzentrieren.'},
-  {w:'mies',t:'Ich hab gesehen, dass du anrufst, aber du rufst ja eh noch mal an.'},{w:'mies',t:'Die Kellnerin hatte mein Handy – für Fotos.'}]},
- sonntag:{ic:'🤢',kurz:'Sonntag Kaffee bei Schwiegermutter',t:'Sonntag, 11 Uhr: Ihr seid zum Kaffee bei der Schwiegermutter eingeladen. Du liegst noch im Bett.',a:[
-  {w:'top',t:'Ich hab mir beim Kegeln die Schulter gezerrt. Sportverletzung, ganz schlimm.'},{w:'top',t:'Das Gyros war bestimmt schlecht – ich will deine Mutter nicht anstecken.'},
-  {w:'mittel',t:'Ich komm nach, ich muss noch die Strichliste abtippen.'},{w:'mittel',t:'Mein Kreislauf … das ist das Wetter.'},
-  {w:'mies',t:'Deine Mutter halt ich heute nicht aus. Nicht mal mit Restalkohol.'},{w:'mies',t:'Bringst du mir noch zwei Aspirin und ein Konterbier?'}]}};
-const AUSR_IMMER=[{w:'top',t:'Schatz, ich hab den ganzen Abend nur von dir erzählt.'},{w:'top',t:'Ich war nur dabei, damit die anderen keinen Mist bauen.'},
- {w:'mittel',t:'Das war ein Vereinstermin – steht so in der Satzung.'},{w:'mittel',t:'Frag die anderen, die waren alle dabei.'},
- {w:'mies',t:'Was im Samos passiert, bleibt im Samos.'},{w:'mies',t:'Wenn du wüsstest, was die anderen gemacht haben …'}];
-const AR_ANTWORT={top:['Sie glaubt dir. Glück gehabt!','Durchgekommen – Ehrenmann!','Oscarreif. Sie bringt dir sogar einen Kaffee.','Sauber rausgeredet. Der Kegelclub ist stolz auf dich.'],
- mittel:['Sie guckt skeptisch. Die Couch ist noch drin.','Na ja … du darfst ins Bett, aber auf die Kante.','Halbwegs gerettet – Blumen morgen wären klug.'],
- mies:['Eigentor! Heute Nacht schläfst du auf der Kegelbahn.','Der Koffer steht schon vor der Tür.','Das war’s. Ruf schon mal den Anwalt an.'],
- zeit:['Zu lange gezögert – Schweigen ist auch eine Antwort!','Aufgelegt. Und jetzt ist sie richtig sauer.']};
+ anruf:{ic:'📱',kurz:'Anruf um 1:30 Uhr',t:'1:30 Uhr, deine Frau ruft an. Im Hintergrund säuselt die Kellnerin: „Noch einen, Süßer?“',a:[
+  {w:'top',t:'Das ist der Wirt, Schatz. Der hat Stimmbruch, seit er den Ouzo selber brennt.'},{w:'top',t:'Das ist der Fernseher – da läuft so ein Schlager-Spezial, total öde.'},
+  {w:'mittel',t:'„Süßer“ sagt die zu jedem. Sogar zum Wirt, und der hat Rückenhaare.'},{w:'mittel',t:'Nur noch einer, dann komm ich. Ehrenwort. Also ungefähr.'},
+  {w:'mies',t:'Moment, Schatz – sie will grad meine Nummer.'},{w:'mies',t:'Leg auf, du ruinierst mir gerade die Chance meines Lebens!'}]},
+ heim:{ic:'🌙',kurz:'Heimkommen um 4:30 Uhr',t:'4:30 Uhr. Du kriechst auf allen vieren ins Schlafzimmer. Das Licht geht an.',a:[
+  {w:'top',t:'Ein Kegelbruder hatte Liebeskummer – ich hab bis eben Händchen gehalten. Rein platonisch.'},{w:'top',t:'Rohrbruch auf der Kegelbahn! Alle Mann mit Eimern, wir haben das Samos gerettet.'},
+  {w:'mittel',t:'Die Uhr im Samos geht nach – griechische Zeit, Schatz.'},{w:'mittel',t:'Kein Taxi gekriegt. Bin gelaufen. Über Umwege. Mehrere.'},
+  {w:'mies',t:'Ach Mist – ich dachte, du bist bei deiner Mutter.'},{w:'mies',t:'Bevor du was sagst: Die Kellnerin hat angefangen.'}]},
+ lippe:{ic:'💄',kurz:'Lippenstift am Kragen',t:'Lippenstift am Hemdkragen. Und – Moment – am Hosenbund.',a:[
+  {w:'top',t:'Paprika-Tzatziki! Beim Kranz ist die Schüssel explodiert, alle waren eingesaut.'},{w:'top',t:'Der Wirt drückt zum Abschied jeden. Und der nimmt halt Labello mit Farbe.'},
+  {w:'mittel',t:'Wir haben Flaschendrehen gespielt – aber nur unter Männern!'},{w:'mittel',t:'Das ist Ketchup. Gyros mit Ketchup, ganz neu auf der Karte.'},
+  {w:'mies',t:'Hosenbund? Ach, das … ist rotes Bier. Gibt’s jetzt da.'},{w:'mies',t:'Das ist nicht deine Farbe? Dann weiß ich auch nicht weiter.'}]},
+ konto:{ic:'💸',kurz:'Kontoauszug: Samos & „Venus“',t:'Kontoauszug: 340 € im Samos – und 80 € in der „Nachtbar Venus“.',a:[
+  {w:'top',t:'„Venus“ ist der neue Kiosk am Bahnhof. Kippen, Kaugummi, Kaffee – nix weiter.'},{w:'top',t:'Ich hab für alle die Strafkasse vorgestreckt. Der Kassenwart zahlt’s zurück. Irgendwann.'},
+  {w:'mittel',t:'Inflation, Schatz. Ein Gyros kostet jetzt 90 Euro – mit Tzatziki 120.'},{w:'mittel',t:'Trinkgeld. Die Bedienung war halt … sehr aufmerksam.'},
+  {w:'mies',t:'Die 80 waren ein Schnäppchen – normal kostet das das Doppelte.'},{w:'mies',t:'Keine Sorge, die Hälfte hat ein Kegelbruder bezahlt. Der war ja auch zuerst dran.'}]},
+ duft:{ic:'🧄',kurz:'Knoblauch, Zigarre & Parfüm',t:'Du riechst nach Knoblauch, Ouzo, Zigarre – und nach einem Parfüm, das nicht deins ist.',a:[
+  {w:'top',t:'Neuer Duftstein im Pissoir – Sorte „Ägäische Nacht“. Zieht in alles rein.'},{w:'top',t:'Das ist das Desinfektionsspray für die Kegelkugeln. Hygiene, Schatz!'},
+  {w:'mittel',t:'Am Nachbartisch war ein Junggesellinnenabschied. Die haben uns eingenebelt.'},{w:'mittel',t:'Das ist das Bartöl von einem Kegelbruder. Der riecht immer so.'},
+  {w:'mies',t:'Ich riech nix. Seit dem fünften Ouzo bin ich obenrum taub.'},{w:'mies',t:'Das ist „Venus Nr. 5“. Riecht gut, oder?'}]},
+ handy:{ic:'🔕',kurz:'23 verpasste Anrufe',t:'Sechs Stunden nicht erreichbar. 23 verpasste Anrufe von ihr.',a:[
+  {w:'top',t:'Kegelbahn ist Funkloch – Beton, Holz und drei Meter Bierdunst.'},{w:'top',t:'Handy lag in der Strafkasse. Regel ist Regel – frag den Kassenwart.'},
+  {w:'mittel',t:'Akku leer. Wie ich.'},{w:'mittel',t:'Lautlos, Schatz – musste mich auf den Kranz konzentrieren. War dann auch keiner.'},
+  {w:'mies',t:'Hab’s gesehen, aber ich hatte grad die Hände voll.'},{w:'mies',t:'23? Respekt, du hast Ausdauer. Die Kellnerin übrigens auch.'}]},
+ sonntag:{ic:'🤢',kurz:'Sonntag bei der Schwiegermutter',t:'Sonntag, 11 Uhr: Kaffee bei der Schwiegermutter. Du liegst noch im Bett, neben dir ein Eimer mit Gyros-Resten.',a:[
+  {w:'top',t:'Magen-Darm, Schatz. Hochansteckend – deine Mutter muss geschützt werden!'},{w:'top',t:'Sportverletzung vom Kegeln. Leiste gezerrt, ich kann nicht sitzen.'},
+  {w:'mittel',t:'Fahr schon mal vor, ich komm mit dem Bus. Nächste Woche.'},{w:'mittel',t:'Mein Kreislauf … das ist das Wetter. Und der Ouzo. Aber hauptsächlich das Wetter.'},
+  {w:'mies',t:'Deine Mutter halt ich nicht mal nüchtern aus. Und nüchtern bin ich frühestens Dienstag.'},{w:'mies',t:'Bringst du mir noch ein Konterbier und ’nen Rollmops?'}]},
+ taxi:{ic:'🚕',kurz:'Taxi aus dem Rotlichtviertel',t:'In der Taxi-App steht: „Abholung Rotlichtviertel, 3:12 Uhr“.',a:[
+  {w:'top',t:'Da wohnt ein Kegelbruder – der kann ja nix dafür, wo die Mieten günstig sind.'},{w:'top',t:'Abkürzung, Schatz! Der Fahrer meinte, da ist nachts kein Verkehr.'},
+  {w:'mittel',t:'Wir wollten nur gucken. Kulturelle Weiterbildung.'},{w:'mittel',t:'Da gibt’s den besten Döner der Stadt. Ehrlich, nur Döner.'},
+  {w:'mies',t:'Das war nur zum Aufwärmen nach dem Kegeln.'},{w:'mies',t:'Ach, das speichert die App? So ein Mist.'}]},
+ foto:{ic:'📸',kurz:'Foto in der Vereinsgruppe',t:'In der Vereinsgruppe taucht ein Foto auf: du, oben ohne, auf dem Tresen – die Kellnerin auf deinem Schoß.',a:[
+  {w:'top',t:'Fotomontage! Die Jungs haben mich reingeschnitten, die sind so gemein.'},{w:'top',t:'Wetteinsatz: Wer den Pudel wirft, muss auf den Tresen. Regel ist Regel.'},
+  {w:'mittel',t:'Die hatte sich nur verlaufen. Auf dem Weg zur Toilette.'},{w:'mittel',t:'Das ist gar nicht mein Bauch. Meiner ist viel strammer.'},
+  {w:'mies',t:'Das ist ein altes Foto – von vor deiner Zeit. Na gut, von letzter Woche.'},{w:'mies',t:'Super, kannst du mir das mal schicken? Ich find’s nicht mehr.'}]},
+ hose:{ic:'🩲',kurz:'Fremde Unterhose',t:'Am Morgen danach: Du trägst die Unterhose falsch rum. Und es ist nicht deine.',a:[
+  {w:'top',t:'Hosen-Wette beim Kegeln: Wer verliert, tauscht. Ich hab verloren.'},{w:'top',t:'Meine ist bei einem Tzatziki-Unfall draufgegangen. Der Wirt hat mir eine geliehen.'},
+  {w:'mittel',t:'Ich hab mich im Dunkeln angezogen, um dich nicht zu wecken. Rücksicht, Schatz!'},{w:'mittel',t:'Doch, die ist meine – neu gekauft, in Vereinsfarben.'},
+  {w:'mies',t:'Echt nicht meine? Dann frag ich mal in der Gruppe, wer seine vermisst.'},{w:'mies',t:'Sei doch froh, dass ich überhaupt eine anhab.'}]}};
+const AUSR_IMMER=[{w:'top',t:'Schatz, ich hab den ganzen Abend nur von dir geschwärmt – frag die Jungs.'},{w:'top',t:'Ich war der Einzige, der aufgepasst hat, dass die anderen keinen Scheiß bauen.'},
+ {w:'mittel',t:'Das war ein Pflichttermin, steht so in der Satzung. Paragraph Ouzo.'},{w:'mittel',t:'Frag die anderen, die können das bezeugen. Wenn sie sich erinnern.'},
+ {w:'mies',t:'Was im Samos passiert, bleibt im Samos.'},{w:'mies',t:'Wenn du wüsstest, was die anderen gemacht haben – ich war noch harmlos!'}];
+const AR_ANTWORT={top:['Sie glaubt dir. Glück gehabt, du Schlitzohr!','Durchgekommen – heute gibt’s sogar Frühstück ans Bett.','Oscarreif. Sie entschuldigt sich sogar bei DIR.','Sauber rausgeredet. Der Kegelclub ist stolz auf dich.'],
+ mittel:['Sie guckt skeptisch. Die Couch ist schon bezogen.','Na ja … du darfst ins Bett. Auf die Kante. Ohne Decke.','Halbwegs gerettet – Blumen und Pralinen, sonst wird’s teuer.','Sie sagt „Schon gut.“ Und das ist nie gut.'],
+ mies:['Eigentor! Heute Nacht schläfst du auf der Kegelbahn.','Der Koffer steht vor der Tür – deine Kegelkugel obendrauf.','Das war’s. Ruf schon mal den Anwalt an. Und die Kellnerin.','Glückwunsch, du bist wieder Single. Die Kellnerin hat aber leider Feierabend.'],
+ zeit:['Zu lange rumgestottert – sie hat aufgelegt und packt deine Sachen.','Schweigen ist auch eine Antwort. Eine ziemlich beschissene.']};
 Object.assign(OPS,{ausredeAdd:(d,o)=>{d.eigene=d.eigene||[];if(!d.eigene.some(x=>x.id===o.a.id))d.eigene.push(o.a)},
  ausredeDel:(d,o)=>{d.eigene=(d.eigene||[]).filter(x=>x.id!==o.id)}});
 function ausrLaden(){if(S.ausr===undefined&&!S.ausrLaden){S.ausrLaden=true;Store.get(AUSR_DATEI).then(r=>{S.ausr=overlay(AUSR_DATEI,r.data||{eigene:[]})}).catch(()=>{S.ausr=S.ausr||overlay(AUSR_DATEI,{eigene:[]})})
@@ -2431,8 +2454,8 @@ function ausredeSpiel(){const E=ecOeffnen('📱 Kellnerin-Ausrede',true);if(!E)r
    $('.ar-erg',feld).innerHTML=`${esc(re[Math.random()*re.length|0])}<small>${p?`+${p} Punkte`:'0 Punkte'}</small><button class="btn p" style="margin-top:12px" data-a="weiter">${A.r+1<A.lagen.length?'📱 Nächster Anruf':'🏁 Ergebnis'}</button>`;
    const w=$('.ar-erg',feld);if(w.scrollIntoView)w.scrollIntoView({block:'nearest',behavior:'smooth'})};
   const ende=()=>{A.phase='ende';const best=ecBest('ausrede'),neuB=A.pkt>0&&!(best>=A.pkt);ecSpeichern('ausrede',A.pkt,{top:A.top,eigentor:A.mies});
-   const max=AR.runden*150,[i,ti,tx]=A.pkt>=max*.72?['😇','Ausreden-Weltmeister','Du könntest auch in die Politik gehen.']:A.pkt>=max*.45?['😏','Schlitzohr','Meistens kommst du damit durch.']
-    :A.pkt>=max*.22?['😬','Wackelkandidat','Die Couch kennt dich schon beim Vornamen.']:['🛋️','Dauergast auf der Couch','Lern lieber kochen – das hilft mehr.'];
+   const max=AR.runden*150,[i,ti,tx]=A.pkt>=max*.72?['😇','Ausreden-Weltmeister','Du lügst so gut, du könntest in die Politik gehen.']:A.pkt>=max*.45?['😏','Schlitzohr','Meistens kommst du damit durch. Meistens.']
+    :A.pkt>=max*.22?['😬','Wackelkandidat','Die Couch kennt dich schon beim Vornamen.']:['🛋️','Dauergast auf der Couch','Such dir schon mal ’ne Einzimmerwohnung – mit Blick aufs Samos.'];
    if(neuB){KT.start();KT.jubel()}feld.innerHTML='';
    E.karte({i:neuB?'🏆':i,titel:`${A.pkt} Punkte · ${ti}`,text:tx,klein:`${A.top}× Top-Ausrede · ${A.mies}× Eigentor${neuB?' · Neue Bestleistung!':best!=null?` · Bestleistung: ${best}`:''}`},[['neu','📱 Nochmal'],['zu','Schließen']])};
   E.box.addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b&&!b.disabled)return antwort(+b.dataset.i);const a=ev.target.closest('[data-a]')?.dataset.a;
@@ -3263,7 +3286,7 @@ const ANL=[
  ['mitteilungen','🔔','Mitteilungen aufs Handy',`<ol class="steps"><li><b>iPhone:</b> die App zuerst über Safari → Teilen → <b>„Zum Home-Bildschirm“</b> installieren und über das neue Symbol öffnen (iOS 16.4 oder neuer). <b>Android:</b> geht direkt.</li><li><b>Mehr → Profil → 🔔 Mitteilungen erlauben</b> antippen und die Frage des Handys mit „Erlauben“ bestätigen.</li><li>Darunter wählst du, worüber du informiert werden willst – z. B. Erinnerung, wenn du noch nicht abgestimmt hast, oder wenn dich jemand im Auto mitnimmt.</li><li><b>📨 Test-Mitteilung an mich</b> zeigt sofort, ob alles klappt (die echte kommt nach 1–2 Minuten).</li><li>Antippen einer Mitteilung öffnet die App an der passenden Stelle. Ton und Zahl am App-Symbol stellst du in den Handy-Einstellungen ein.</li></ol>`],
  ['inventar','📦','Vereinsgegenstände ausleihen',`<ol class="steps"><li><b>Mehr → Vereinsgegenstände & Verleih</b>: Beamer, Soundbox, Starlink-Antenne & Co. – mit Lagerort.</li><li><b>Ausleihen</b> antippen, Person und Rückgabe (1 Tag bis 1 Monat) wählen.</li><li>Wer etwas hat, sieht es auf seiner <b>Startseite</b> – kurz vor Ablauf mit „Bring die Sachen zurück!“.</li><li>Zurückgebracht? <b>✓ Zurückgegeben</b> tippen und sagen, wo es jetzt liegt.</li></ol>`],
  ['minispiel','🎳','Minispiel „Kegelbahn“',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten → Knopf <b>🎳 Kegelbahn</b> → „Spielen“.</li><li><b>Kugel greifen und nach oben wischen</b>: Richtung = Ziel, schneller wischen = mehr Wucht, im <b>Bogen</b> wischen = Drall. Einfach <b>antippen</b> = gerader Wurf.</li><li>Über den gelb umrandeten Knopf oben das <b>Spiel</b> wählen: 🎳 Freies Werfen (1–3 Würfe), 🏠 Große und 🏡 Kleine Hausnummer (nach jedem Wurf vorne, Mitte oder hinten wählen; Pudel = 0 bzw. 9) oder 🧹 Abräumen (3 Würfe, max. 27). Dazu die Stufe: <b>😎 Locker</b> oder <b>🎳 Samos-Modus 🇬🇷</b>.</li><li>Die <b>Anzeigetafel</b> an der Rückwand zeigt, welche Kegel stehen, das Holz und den Stand der Runde.</li><li>🔊/🔇 schaltet die Töne, ✕ beendet das Spiel. Deine Bilanz, die Bestenliste und die Rekorde je Spiel stehen in der <b>🕹️ Spielecke</b> unter der Kegelbahn.</li></ol>`],
- ['spielecke','🕹️','Spielecke: alle Spiele',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten in der Leiste – dort hat jedes Spiel einen großen Knopf (<b>🎳 Kegelbahn</b>, <b>🍺 Zapf-König</b>, <b>🚽 Pissoir-Profi</b>, <b>🥙 Gyros-Fresser</b>, <b>📱 Kellnerin-Ausrede</b>, <b>🔢 Sudoku</b>). Zurück mit „‹ Spielecke“ oder nach rechts wischen.</li><li>Kegelbahn → <b>⚔️ Duell starten</b>: Gegner wählen (oder „Egal – offen für alle“), 5 oder 10 Würfe und die Bahn (Locker oder Samos). Du legst mit dem ersten Wurf vor.</li><li>Danach wird <b>abwechselnd je ein Wurf</b> gemacht – jeder, wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt eine Mitteilung (Mehr → Profil → Mitteilungen → Spielecke).</li><li>Ein offenes Duell kann jeder annehmen: <b>⚔️ Einsteigen</b> – wer zuerst wirft, ist drin.</li><li>Nach allen Würfen gewinnt, wer mehr Holz hat. Wer <b>3 Tage</b> nicht wirft, verliert kampflos. Duell antippen zeigt alle Würfe, dort kannst du auch zurückziehen, ablehnen oder aufgeben.</li><li>Ebenfalls auf der Kegelbahn-Seite: <b>🎳 Spielen</b> (freies Spiel), deine Bilanz, Rekorde, Bestenliste und die Duell-Rangliste.</li><li><b>🍺 Zapf-König</b>: Den gelben Knopf (oder das Glas) <b>gedrückt halten</b> – das Bier läuft. Loslassen, bevor es überläuft: Der Schaum setzt sich und ein Teil wird zu Bier. Solange „Schaum setzt sich“ dasteht, kannst du durch erneutes Drücken <b>nachzapfen</b> – wie beim Wirt. Gewertet wird, wenn du ca. 2,5 Sekunden nicht mehr drückst. Ziel: Bier genau am Eichstrich „0,3 l“. Volle Punktzahl (100) gibt es für Bier genau am Strich plus schöne Schaumkrone, Überlauf gibt 0. Jedes Fass ist anders – mal schäumt es mehr, mal läuft der Hahn kräftiger. Eine Runde = 3 Gläser, die beste Runde des Monats macht dich zum <b>Zapf-König des Monats</b>.</li><li><b>🚽 Pissoir-Profi</b>: Finger aufs Becken legen und halten – der Strahl landet etwas oberhalb deines Fingers. Fliege, Klostein und Kippe treffen gibt Punkte (eine Sekunde drauf = erledigt), daneben kostet. Je mehr Bier intus (Pegel oben), desto mehr wackelt es – dafür gibt’s einen Pegel-Bonus. Gegen Ende lässt der Druck nach: höher zielen!</li><li><b>🥙 Gyros-Fresser</b>: 20 Sekunden auf den Teller tippen, jeder Happen zählt. Aber nicht zu gierig – steigt die Übelkeit-Anzeige auf voll, gibt der Ouzo nochmal Pfötchen und nur die Hälfte zählt. <b>Mehr Tzatze!</b> antippen = 3 Sekunden doppelt, <b>Ouzo aufs Haus</b> = Übelkeit runter (aber nicht mehr als drei!).</li><li><b>📱 Kellnerin-Ausrede</b>: Schatz ruft an – du hast 8 Sekunden, die beste von drei Ausreden zu wählen. Fünf Anrufe pro Runde. Unter <b>✍️ Ausrede ergänzen</b> kann jeder eigene Ausreden eintragen (Lage wählen, Text, wie gut sie ist) – sie tauchen dann bei allen im Spiel auf, mit Namen dran. Löschen kann der Verfasser oder ein Admin.</li><li><b>🔢 Sudoku</b>: Stufe wählen, Feld antippen, Zahl unten tippen. <b>✏️ Notizen</b> für kleine Merkzahlen, <b>💡 Tipp</b> deckt ein Feld auf. Rot = die Zahl gibt es in Zeile, Spalte oder Block schon. Dein Stand bleibt gespeichert, ↻ startet ein neues.</li></ol>`],
+ ['spielecke','🕹️','Spielecke: alle Spiele',`<ol class="steps"><li>Reiter <b>🕹️ Spielecke</b> unten in der Leiste – dort hat jedes Spiel einen großen Knopf (<b>🎳 Kegelbahn</b>, <b>🍺 Zapf-König</b>, <b>🚽 Pissoir-Profi</b>, <b>🥙 Gyros-Fresser</b>, <b>📱 Kellnerin-Ausrede</b>, <b>🔢 Sudoku</b>). Zurück mit „‹ Spielecke“ oder nach rechts wischen.</li><li>Kegelbahn → <b>⚔️ Duell starten</b>: Gegner wählen (oder „Egal – offen für alle“), 5 oder 10 Würfe und die Bahn (Locker oder Samos). Du legst mit dem ersten Wurf vor.</li><li>Danach wird <b>abwechselnd je ein Wurf</b> gemacht – jeder, wann er Zeit hat. Wer dran ist, sieht es auf der Startseite und bekommt eine Mitteilung (Mehr → Profil → Mitteilungen → Spielecke).</li><li>Ein offenes Duell kann jeder annehmen: <b>⚔️ Einsteigen</b> – wer zuerst wirft, ist drin.</li><li>Nach allen Würfen gewinnt, wer mehr Holz hat. Wer <b>3 Tage</b> nicht wirft, verliert kampflos. Duell antippen zeigt alle Würfe, dort kannst du auch zurückziehen, ablehnen oder aufgeben.</li><li>Ebenfalls auf der Kegelbahn-Seite: <b>🎳 Spielen</b> (freies Spiel), deine Bilanz, Rekorde, Bestenliste und die Duell-Rangliste.</li><li><b>🍺 Zapf-König</b>: Den gelben Knopf (oder das Glas) <b>gedrückt halten</b> – das Bier läuft. Loslassen, bevor es überläuft: Der Schaum setzt sich und ein Teil wird zu Bier. Solange „Schaum setzt sich“ dasteht, kannst du durch erneutes Drücken <b>nachzapfen</b> – wie beim Wirt. Gewertet wird, wenn du ca. 2,5 Sekunden nicht mehr drückst. Ziel: Bier genau am Eichstrich „0,3 l“. Volle Punktzahl (100) gibt es für Bier genau am Strich plus schöne Schaumkrone, Überlauf gibt 0. Jedes Fass ist anders – mal schäumt es mehr, mal läuft der Hahn kräftiger. Eine Runde = 3 Gläser, die beste Runde des Monats macht dich zum <b>Zapf-König des Monats</b>.</li><li><b>🚽 Pissoir-Profi</b>: Daumen unten aufs <b>Lenkfeld</b> legen und halten – das Feld ist eine Mini-Karte vom Becken: Wohin du dort zeigst, dahin geht der Strahl (so verdeckt der Finger nichts). Fliege, Klostein und Kippe treffen gibt Punkte (eine Sekunde drauf = erledigt), daneben kostet. Je mehr Bier intus (Pegel oben), desto mehr wackelt es – dafür gibt’s einen Pegel-Bonus. Gegen Ende lässt der Druck nach: höher zielen!</li><li><b>🥙 Gyros-Fresser</b>: 20 Sekunden auf den Teller tippen, jeder Happen zählt. Aber nicht zu gierig – steigt die Übelkeit-Anzeige auf voll, gibt der Ouzo nochmal Pfötchen und nur die Hälfte zählt. <b>Mehr Tzatze!</b> antippen = 3 Sekunden doppelt, <b>Ouzo aufs Haus</b> = Übelkeit runter (aber nicht mehr als drei!).</li><li><b>📱 Kellnerin-Ausrede</b>: Schatz ruft an – du hast 12 Sekunden, die beste von drei Ausreden zu wählen. Fünf Anrufe pro Runde. Unter <b>✍️ Ausrede ergänzen</b> kann jeder eigene Ausreden eintragen (Lage wählen, Text, wie gut sie ist) – sie tauchen dann bei allen im Spiel auf, mit Namen dran. Löschen kann der Verfasser oder ein Admin.</li><li><b>🔢 Sudoku</b>: Stufe wählen, Feld antippen, Zahl unten tippen. <b>✏️ Notizen</b> für kleine Merkzahlen, <b>💡 Tipp</b> deckt ein Feld auf. Rot = die Zahl gibt es in Zeile, Spalte oder Block schon. Dein Stand bleibt gespeichert, ↻ startet ein neues.</li></ol>`],
  ['spiele','🎲','Spiele',`<ol class="steps"><li>Reiter <b>Spiele</b>: Ideen und Regeln für Einzel- und Teamspiele.</li><li>Eigene Spiele über <b>Eigenes Spiel anlegen</b> eintragen – mit Regeln und Strafe.</li><li>Ergebnisse trägt man am Abend im Reiter <b>Abend</b> unter „Spiele heute“ ein.</li></ol>`],
  ['kasse','💶','Kasse & mein Konto',ILL.konto()+`<ol class="steps"><li>Dein Kontostand steht auf <b>Start</b>. Antippen öffnet die Kasse – dort deinen Namen antippen, dann siehst du jede einzelne Buchung.</li><li><b>Mehr → Kasse</b> zeigt alle Mitgliederkonten, <b>Kassenstand</b> das Vereinsvermögen.</li><li>Regeln: ${eur(S.verein?.wochenbeitrag??5)} pro Woche ohne Termin, ${eur(S.verein?.pauschaleAusfall??15)} wenn ein Termin ausfällt, wer fehlt, zahlt die höchste Strafe des Abends.</li></ol>`],
  ['statistik','📊','Statistiken',`<ol class="steps"><li><b>Mehr → Statistiken</b>: Pudelkönig, Kranzkönig, Treueste Seele & Co. – für jedes Jahr seit 2017.</li><li>Oben das Jahr wählen, Balken antippen für Details.</li></ol>`],

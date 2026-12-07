@@ -1,14 +1,18 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.12.1 · 07.12.2026
+- **🚽 Pissoir-Profi:** Zielen über ein Lenkfeld unten am Bildschirm – der Daumen verdeckt den Strahl nicht mehr.
+- **📱 Kellnerin-Ausrede:** 12 statt 8 Sekunden Bedenkzeit, 10 statt 7 Lagen, deutlich herbere Ausreden und Sprüche.
+
 ## 1.12.0 · 07.12.2026
 - **🕹️ Neuer Reiter „Spielecke“** (7. Reiter unten): Übersicht mit einem großen Knopf je Spiel – **🎳 Kegelbahn** (Spielen,
   Duelle und Statistik), **🍺 Zapf-König** und **🔢 Sudoku**. Wer im Duell dran ist, sieht es schon auf dem Knopf.
 - **🍺 Zapf-König:** Bier zapfen bis genau zum Eichstrich – gedrückt halten, Schaum setzen lassen, nachzapfen. Jedes Fass schäumt
   anders, Überlauf gibt 0 Punkte. 3 Gläser pro Runde, „Zapf-König des Monats“ und ewiger Rekord. Duelle gibt es vorerst nur auf der Kegelbahn.
-- **🚽 Pissoir-Profi:** Finger aufs Becken und laufen lassen – Fliege, Klostein und Kippe treffen, nicht danebenpinkeln. Je mehr Bier, desto
-  wackeliger (mit Pegel-Bonus), gegen Ende lässt der Druck nach.
+- **🚽 Pissoir-Profi:** Daumen aufs Lenkfeld unten und laufen lassen – der Finger verdeckt den Strahl nicht mehr. Fliege, Klostein und Kippe
+  treffen, nicht danebenpinkeln. Je mehr Bier, desto wackeliger (mit Pegel-Bonus), gegen Ende lässt der Druck nach.
 - **🥙 Gyros-Fresser:** 20 Sekunden futtern, aber nicht zu gierig – sonst gibt der Ouzo nochmal Pfötchen. „Mehr Tzatze!“ und Ouzo aufs Haus.
-- **📱 Kellnerin-Ausrede:** Schatz ruft an – in 8 Sekunden die richtige Ausrede wählen. Jeder kann eigene Ausreden ergänzen, die dann bei allen auftauchen.
+- **📱 Kellnerin-Ausrede:** Schatz ruft an – in 12 Sekunden die richtige Ausrede wählen (10 herbe Lagen, ab 18). Jeder kann eigene Ausreden ergänzen, die dann bei allen auftauchen.
 - **🔊 Echtere Töne:** Holzklang der Kegel, rumpelnde Kugel, Hall wie auf der Bahn, Jubel mit Klatschen, „Ooohh“ beim Pudel, Plätschern beim Zapfen.
 - **Aufgeräumte Kopfzeile:** „Schwelmer Kegeltreff“ steht immer ausgeschrieben in der ersten Zeile, darunter Name und Knöpfe –
   egal wie viele Knöpfe (Admin, Offline-Hinweis …) gerade dazukommen.
