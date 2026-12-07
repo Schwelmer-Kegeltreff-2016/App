@@ -321,11 +321,11 @@ body.unten nav button span{opacity:0}
    Schwelmer Kegeltreff – Vereins-App
    Code: öffentliches Repo „App“ (GitHub Pages) · Daten: privates Repo „App-Daten“ (data/*.json)
    ========================================================= */
-const APP_VERSION='1.10.0';
+const APP_VERSION='1.11.0';
 /* Kein Zoomen in der App: Doppeltippen (CSS touch-action), Zwei-Finger-Zoom auf dem iPhone (gesture*), Zoom beim Antippen von Feldern (maximum-scale) */
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
-const APP_NEU='🎳 Minispiel mit 4 Spielen: Hausnummer groß & klein, Abräumen, freies Werfen – plus Anzeigetafel';
+const APP_NEU='🎂 Geburtstagsspende: alle zahlen 7 € aufs Konto, Glückwunsch + Spendenziel auf der Startseite, Kassenwart überweist';
 const OWNER='Schwelmer-Kegeltreff-2016', REPO='App-Daten', BRANCH='main';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -606,6 +606,7 @@ function konto(mid){
  for(const v of S.kasse.verrechnungen||[]){const a=vrAnteile(v),wer=nameOf(v.zahler);
   if(v.zahler===mid){const sum=r2(Object.values(a.andere).reduce((x,y)=>x+y,0));if(sum)items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – ausgelegt ${eur(v.betrag)}${a.selbst?`, eigener Anteil ${eur(a.selbst)}`:''}`,betrag:-sum,vid:v.id,von:v.geaendertVon||v.von})}
   else if(a.andere[mid])items.push({datum:v.datum,text:`🤝 ${v.text||'Verrechnung'} – bezahlt von ${wer}`,betrag:a.andere[mid],vid:v.id,von:v.geaendertVon||v.von})}
+ for(const g of gebListe())if(g.mit?.includes(mid))items.push({datum:g.datum,text:`🎂 Geburtstagsspende für ${nameOf(g.mid)}`,betrag:g.betrag});
  for(const b of S.kasse.buchungen.filter(b=>b.mitglied===mid)){
   const sign=b.art==='belastung'?1:-1;items.push({datum:b.datum,text:(b.art==='einzahlung'?'Einzahlung':b.art==='gutschrift'?'Gutschrift':'Belastung')+(b.text?': '+b.text:''),betrag:sign*num(b.betrag),bid:b.id,von:b.von})}
  items.sort((a,b)=>a.datum.localeCompare(b.datum));
@@ -1319,6 +1320,73 @@ function vrHinweis(){const h=todayISO(),l=(S.kasse?.verrechnungen||[]).filter(v=
   return`<li style="cursor:pointer" onclick="S.tab='mehr';S.sub='kasse';shell();render()">${av(v.von,nameOf(v.von))}<div class="g"><b>${esc(v.text)}</b> <span class="muted small">${fmtD(v.datum,{day:'2-digit',month:'2-digit'})}</span><div class="small muted">${ich?`${esc(nameOf(v.von))} hat für dich verrechnet: du bekommst ${eur(Object.values(a.andere).reduce((x,y)=>x+y,0))} gutgeschrieben`:`${esc(nameOf(v.zahler))} hat ${eur(v.betrag)} bezahlt – dein Anteil`}</div></div><b class="${ich?'gruen':'rot'}" style="white-space:nowrap">${ich?'−'+eur(Object.values(a.andere).reduce((x,y)=>x+y,0)):'+'+eur(a.andere[S.me]||0)}</b></li>`}).join('')}</ul>
   <p class="muted small" style="margin:6px 0 0">+ = kommt auf dein Konto (offen), − = Gutschrift. Bleibt hier bis zum nächsten Kegelabend.</p></div>`}
 
+/* ---------------- GEBURTSTAGSSPENDE (ab 1.11) ----------------
+   Hat ein aktives Mitglied Geburtstag, zahlt jedes andere aktive Mitglied `verein.geburtstagBetrag` (Standard 7 €) aufs Konto.
+   Der Kassenwart überweist die Summe ans Geburtstagskind (z. B. PayPal) – „✓ Überwiesen“ trägt sie als Ausgabe ein.
+   Das Geburtstagskind spendet und meldet auf der Startseite „gespendet“, optional mit Ziel.
+   Ablage: kasse.json → geburtstage[] {id:'<mid>:<jahr>', mid, datum, betrag, mit[], ts, ueberwiesen{am,von}, spende{am,wohin}}.
+   Der Eintrag wird beim ersten App-Start ab dem Geburtstag eingefroren (gebSichern); bis dahin wird er nur berechnet.
+   Es zählen nur Geburtstage ab `verein.geburtstagAb` (Standard GEB_AB). */
+const GEB_AB='2026-12-05';
+const gebBetrag=()=>S.verein?.geburtstagBetrag??7;
+const gebTag=(g,y)=>{let md=g.slice(4);if(md==='-02-29'&&!(y%4===0&&(y%100!==0||y%400===0)))md='-02-28';return y+md};
+function gebFaellig(){const ab=S.verein?.geburtstagAb||GEB_AB,h=todayISO(),da=new Set((S.kasse?.geburtstage||[]).map(g=>g.id)),l=[];
+ if(gebBetrag()<=0)return l;
+ for(const m of aktive()){const g=S.kontakte?.personen?.[m.id]?.geburtstag;if(!g||g.length<10)continue;
+  for(let y=+ab.slice(0,4);y<=+h.slice(0,4);y++){const d=gebTag(g,y),id=m.id+':'+y;if(d<ab||d>h||da.has(id))continue;
+   const mit=aktive().filter(x=>x.id!==m.id&&(x.eintritt||'')<=d).map(x=>x.id);
+   l.push({id,mid:m.id,datum:d,betrag:gebBetrag(),mit,virtuell:true})}}
+ return l}
+const gebListe=()=>[...(S.kasse?.geburtstage||[]),...gebFaellig()].sort((a,b)=>a.datum.localeCompare(b.datum));
+const gebSumme=g=>r2(g.betrag*(g.mit||[]).length);
+const kassenwarte=()=>{const k=aktive().filter(m=>(m.rollen||[]).includes('kassenwart'));return k.length?k:aktive().filter(m=>(m.rollen||[]).includes('admin'))};
+let GEB_SYNC=false;
+/* Fällige Geburtstage einmal festschreiben (still, ohne Meldung; klappt es nicht, beim nächsten Start nochmal) */
+function gebSichern(){if(GEB_SYNC||!S.kasse||!gebFaellig().length||!navigator.onLine)return;GEB_SYNC=true;
+ Store.mutate('kasse.json',d=>{d.buchungen=d.buchungen||[];d.geburtstage=d.geburtstage||[];
+  for(const g of gebFaellig())if(!d.geburtstage.some(x=>x.id===g.id)){const{virtuell,...x}=g;d.geburtstage.push({...x,ts:new Date().toISOString()})}return d},
+  `${meName()}: Geburtstagsspende ${gebFaellig().map(g=>nameOf(g.mid)).join(', ')}`,{buchungen:[]})
+ .then(d=>{S.kasse=d}).catch(()=>{GEB_SYNC=false})}
+/* Startseite: Geburtstagskind (Glückwunsch + Spende eintragen) und Kassenwart (überweisen) */
+function gebHinweis(){const h=todayISO(),l=gebListe(),out=[];if(!l.length)return'';
+ afterHooks.push(gebSichern);
+ // 1) Ich habe Geburtstag (bis 30 Tage danach, solange die Spende nicht eingetragen ist; am Tag selbst immer)
+ for(const g of l.filter(g=>g.mid===S.me&&(g.datum===h||!g.spende&&addDays(g.datum,30)>=h))){
+  const m=M(S.me),alter=(()=>{const gb=S.kontakte?.personen?.[S.me]?.geburtstag;return gb?+g.datum.slice(0,4)-+gb.slice(0,4):null})();
+  out.push(`<div class="card hero geb"><div class="row" style="align-items:flex-start"><div style="font-size:44px;line-height:1">🎂</div><div class="f">
+   <h2 style="margin:0">Alles Gute zum Geburtstag, ${esc(m?.vorname||m?.spitzname||'')}! 🎉</h2>
+   <div class="muted small" style="margin-top:4px">${g.datum===h?'Heute ist dein Tag':fmtD(g.datum,{weekday:'long',day:'numeric',month:'long'})}${alter?` · ${alter} Jahre`:''} – Gut Holz fürs neue Lebensjahr!</div></div></div>
+   <p style="margin:12px 0 0">Der Kegeltreff spendet in deinem Namen <b>${eur(gebSumme(g))}</b> <span class="small muted">(${g.mit.length} × ${eur(g.betrag)})</span>. Du entscheidest, wohin.</p>
+   <div class="small" style="margin-top:6px">${g.ueberwiesen?`💸 ${esc(nameOf(g.ueberwiesen.von))} hat dir das Geld am ${fmtD(g.ueberwiesen.am,{day:'2-digit',month:'2-digit'})} überwiesen.`:`⏳ ${esc(kassenwarte().map(x=>x.spitzname).join(' / ')||'Der Kassenwart')} überweist dir das Geld.`}</div>
+   ${g.spende?`<div class="small" style="margin-top:6px">✅ Gespendet${g.spende.wohin?' an <b>'+esc(g.spende.wohin)+'</b>':''}</div>`:''}
+   <button class="btn p w" style="margin-top:12px" onclick="act.gebSpende('${g.id}')">${g.spende?'✎ Spende ändern':'🎁 Ich habe gespendet'}</button></div>`)}
+ // 2) Kassenwart: offene Überweisungen
+ if(kassenwarte().some(x=>x.id===S.me)){const off=l.filter(g=>!g.ueberwiesen&&g.mid!==S.me);
+  if(off.length)out.push(`<div class="sec">🎂 Geburtstagsspende überweisen</div><div class="card"><ul class="l">${off.map(g=>`<li>${av(g.mid,nameOf(g.mid))}<div class="g"><b>${esc(nameOf(g.mid))}</b> <span class="muted small">${fmtD(g.datum,{day:'2-digit',month:'2-digit'})}</span><div class="small muted">${eur(gebSumme(g))} (${g.mit.length} × ${eur(g.betrag)}) ans Geburtstagskind überweisen – z. B. per PayPal</div></div><button class="btn s p" onclick="act.gebUeberwiesen('${g.id}')">✓ Überwiesen</button></li>`).join('')}</ul>
+   <p class="muted small" style="margin:6px 0 0">„Überwiesen“ trägt den Betrag als Ausgabe im Kassenstand ein (Admin-Passwort).</p></div>`)}
+ return out.join('')}
+/* Zeile für „Rund um die Mannschaft“ */
+function gebMannschaft(){const h=todayISO(),l=gebListe().filter(g=>g.mid!==S.me&&addDays(g.datum,14)>=h);if(!l.length)return'';
+ return l.map(g=>`<li><span style="font-size:22px">🎁</span><div class="g"><b>Geburtstagsspende für ${esc(nameOf(g.mid))}</b><div class="small muted">${eur(gebSumme(g))} · du ${eur(g.mit.includes(S.me)?g.betrag:0)} · ${g.spende?(g.spende.wohin?'gespendet an '+esc(g.spende.wohin):'gespendet'):g.ueberwiesen?'überwiesen – Spende folgt':'wird überwiesen'}</div></div></li>`).join('')}
+act.gebSpende=id=>{const g=gebListe().find(x=>x.id===id);if(!g)return;const s=g.spende||{};
+ sheet(`<h3>🎁 Deine Geburtstagsspende</h3><p class="small muted">${eur(gebSumme(g))} vom Kegeltreff. Wohin hast du gespendet?</p>
+  
+  
+  <div><label>Wohin? (optional – einfach leer lassen, wenn du es nicht sagen willst)</label><input id="gs-t" maxlength="100" placeholder="z. B. Kinderhospiz Burgholz" value="${esc(s.wohin||'')}"></div>
+  <div class="row" style="margin-top:14px"><button class="btn f" onclick="closeSheet()">Abbrechen</button><button class="btn f p" onclick="act.gebSpendeSave('${id}')">✓ Gespendet</button></div>`)};
+act.gebSpendeSave=async id=>{const wohin=($('#gs-t')?.value||'').trim();closeSheet();
+ try{S.kasse=await save('kasse.json',d=>{gebInDaten(d,id);const g=d.geburtstage.find(x=>x.id===id);if(g)g.spende={am:new Date().toISOString(),wohin};return d},`Geburtstagsspende ${wohin||'gespendet'}`,{buchungen:[]})}catch(_){return}
+ toast('🎁 Danke! Eingetragen');rerender()};
+act.gebUeberwiesen=id=>{const g=gebListe().find(x=>x.id===id);if(!g)return;
+ ask(`${eur(gebSumme(g))} an ${nameOf(g.mid)} überwiesen?`,'✓ Überwiesen',async()=>{
+  try{S.kasse=await save('kasse.json',d=>{gebInDaten(d,id);const x=d.geburtstage.find(q=>q.id===id);if(x&&!x.ueberwiesen){x.ueberwiesen={am:todayISO(),von:S.me};
+   (d.ausgaben=d.ausgaben||[]).push({id:'a'+Date.now().toString(36),datum:todayISO(),betrag:gebSumme(x),text:'Geburtstagsspende '+nameOf(x.mid),kategorie:'Geburtstagsspende',von:S.me,geb:id})}return d},`Geburtstagsspende ${nameOf(g.mid)} überwiesen`,{buchungen:[]})}catch(_){return}
+  toast('💸 Als Ausgabe eingetragen');rerender()})};
+/* Sorgt dafür, dass ein (noch berechneter) Geburtstag in den Daten steht, bevor er geändert wird */
+function gebInDaten(d,id){d.buchungen=d.buchungen||[];d.geburtstage=d.geburtstage||[];if(d.geburtstage.some(x=>x.id===id))return;
+ const g=gebFaellig().find(x=>x.id===id);if(g){const{virtuell,...x}=g;d.geburtstage.push({...x,ts:new Date().toISOString()})}}
+act.gebBetragSetzen=v=>{const n=r2(num(v));if(!(n>=0&&n<=50)){toast('Bitte einen Betrag zwischen 0 und 50 € eingeben');return rerender()}saveVerein(d=>{d.geburtstagBetrag=n},'Geburtstagsspende '+n+' €').then(()=>toast(n?'✓ Ab jetzt '+eur(n)+' je Geburtstag':'Geburtstagsspende ausgeschaltet'))};
+
 /* ---------------- TERMIN-FORMULAR ---------------- */
 const EMOJIS=['🎳','🎸','🎤','🎟️','🚌','✈️','🍻','🍽️','⚽','🏟️','🎉','🥳','🎂','🎄','🎆','🏆','🎯','🃏','🏖️','⛰️','🚴','🎣','🎮','📌'];
 function bisText(d){const n=Math.round((new Date(d+'T12:00:00')-new Date(todayISO()+'T12:00:00'))/864e5);return n===0?'heute':n===1?'morgen':n===-1?'gestern':n<0?`vor ${-n} Tagen`:`in ${n} Tagen`}
@@ -1817,7 +1885,7 @@ function vStart(){
   h+=`<div class="card" style="cursor:pointer;display:flex;gap:14px;align-items:center" onclick="S.selT='${sd.id}';go('termine')"><div style="font-size:40px;line-height:1">${emo(sd)}</div><div class="f" style="flex:1;min-width:0"><div class="muted small">Demnächst · ${bisText(sd.datum)}</div><b>${esc(titelOf(sd))}</b><div class="small muted">${fmtD(sd.datum,{weekday:'short',day:'numeric',month:'long'})}${sd.uhrzeit?', '+esc(sd.uhrzeit)+' Uhr':''} · ${ja} dabei</div></div>${my?`<span class="pill ${my}">${ZST[my]}</span>`:'<span class="pill y">Zusagen?</span>'}</div>`}
  // Meine Zahlen
  const fs=strafen().find(x=>x.id==='figur'),fg=figurGesamt(S.me),schnaps=fs?.schnapsJedesMal&&(fg+1)%fs.schnapsJedesMal===0,gb=naechsterGeburtstag();
- h+=vrHinweis()+leihHinweis()+pinnwand();
+ h+=gebHinweis()+vrHinweis()+leihHinweis()+pinnwand();
  h+=`<div class="sec">Meine Zahlen</div><div class="tiles">
  <div class="tile" style="cursor:pointer" onclick="S.tab='mehr';S.sub='kasse';shell();render()"><div class="k">💶 Mein Konto</div><div class="v ${k.saldo>0.004?'rot':'gruen'}">${eur(Math.abs(k.saldo))}</div><div class="s">${k.saldo>0.004?'noch zu überweisen':k.saldo<-0.004?'Guthaben':'ausgeglichen'}${k.saldo>200?' · 🎭 Kostüm!':''}</div></div>
  <div class="tile"><div class="k">🗿 Figur vergessen</div><div class="v">${fg}×</div><div class="s">${schnaps?'⚠️ Nächstes Mal: 🥃 Runde Schnaps!':'Figur nicht vergessen!'}</div></div>`;
@@ -1831,6 +1899,7 @@ function vStart(){
  // Team
  h+=`<div class="sec">Rund um die Mannschaft</div><div class="card"><ul class="l">`;
  if(gb)h+=`<li><span style="font-size:22px">🎂</span><div class="g"><b>${esc(gb.m.spitzname)}</b> wird ${gb.alter}<div class="small muted">${gb.d===todayISO()?'heute! 🎉':fmtD(gb.d,{weekday:'long',day:'numeric',month:'long'})+' · '+bisText(gb.d)}</div></div></li>`;
+ h+=gebMannschaft();
  if(S.hist){const all=statAbende().filter(a=>a.datum.startsWith(Y)),pk=pokaleFuer(all);
   if(all.length)h+=`<li><span style="font-size:22px">👑</span><div class="g"><b>Titelträger ${Y}</b><div class="small muted">Pudelkönig ${esc(nameOf(pk.pudelkoenig))} · Pudeltrottel ${esc(nameOf(pk.pudeltrottel))} · Kranz ${esc(nameOf(pk.kranz))} · Alle Neune ${esc(nameOf(pk.neun))}</div></div></li>`;
   const la=statAbende().filter(a=>!a.ohneWerte).pop();if(la){const sp=Object.values(la.spieler),pudel=sp.reduce((a,v)=>a+(+v.pudel||0),0),lt=TD(la.datum),sieger=(lt?.spieleErg||[]).map(g=>`${g.name}: ${(g.sieger||[]).map(nameOf).join(', ')}`);
@@ -2393,7 +2462,7 @@ const VAPID_PUB='BN00qq-k0jGVypudHpvPojBEfANo8w4sv3A1TmKfSo5lhS4ZfC7Qeer9Epz7YFW
    Der Versand (App-Daten/mitteilungen/senden.cjs → gruppeAn) rechnet genauso. */
 const MITT=[['termine','📅','Termine & Erinnerungen',['Neuer Termin, Absage, Verschiebung oder neue Uhrzeit','Erinnerung, wenn du noch nicht abgestimmt hast','Am Kegeltag morgens, wenn du dabei bist'],['termine','abstimmen','kegeltag']],
  ['fahrt','🚗','Fahrgemeinschaften',['Jemand nimmt dich mit oder steigt bei dir ein','Dein Fahrer fällt weg','Jemand sucht eine Mitfahrt und du hast Platz'],['fahrt']],
- ['kasse','💶','Kasse & mein Konto',['Abend abgerechnet – dein Anteil','Interne Verrechnung mit dir (neu, geändert, gelöscht)','Einzahlung, Belastung oder Gutschrift vom Kassenwart'],['abrechnung','verrechnung']],
+ ['kasse','💶','Kasse & mein Konto',['Abend abgerechnet – dein Anteil','Interne Verrechnung mit dir (neu, geändert, gelöscht)','Einzahlung, Belastung oder Gutschrift vom Kassenwart','Geburtstagsspende: Geburtstagskind und Kassenwart (überweisen)'],['abrechnung','verrechnung']],
  ['pinnwand','📌','Pinnwand & Vereinsgegenstände',['Neuer Eintrag auf der Pinnwand','Erinnerung ans Zurückbringen von Geliehenem'],['pinnwand','verleih']]];
 const MITT_ALT={abstimmen:true,fahrt:true,pinnwand:true,termine:true,kegeltag:false,verleih:true,abrechnung:false,verrechnung:true};
 const pushKann=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -2455,6 +2524,7 @@ function vProfil(){const m=M(S.me);
 function vStrafen(){return`<div class="card"><table>${strafen().map((s,i)=>`<tr><td>${esc(s.name)}${s.art==='andere'?'<div class="muted small">zahlen alle anderen</div>':''}${s.schnapsJedesMal?`<div class="muted small">jedes ${s.schnapsJedesMal}. Mal zusätzlich eine Runde Schnaps</div>`:''}</td><td style="width:100px">${isAdmin()?`<input inputmode="decimal" value="${String(s.betrag).replace('.',',')}" onchange="act.strafe(${i},this.value)">`:eur(s.betrag)}</td></tr>`).join('')}
  <tr><td>Platzierung Einzelspiel (2. bis Letzter)</td><td>0,10 € je Platz</td></tr><tr><td>Mehr als 200 € Rückstand</td><td>Kostüm 🎭</td></tr></table></div>
  <div class="card"><h3>Beiträge (Satzung § 3)</h3><table><tr><td>Woche ohne Termin</td><td>${eur(S.verein.wochenbeitrag??5)}</td></tr><tr><td>Termin ausgefallen</td><td>${eur(S.verein.pauschaleAusfall??15)}</td></tr><tr><td>Abwesend beim Termin</td><td>höchste Strafe des Abends</td></tr><tr><td>Anwesend</td><td>Strafen + Anteil Getränke & Co. (durch alle) + Anteil Essen (durch alle, die gegessen haben); bei Essen über ${eur(S.verein.teuerSchwelle??20)} zahlt die Person nur den Teil darüber selbst; Schnapsrunden zahlt der Spender</td></tr><tr><td>Gäste</td><td>wie Anwesende, keine Wochenbeiträge</td></tr>
+ <tr><td>🎂 Geburtstagsspende je Mitglied<div class="muted small">alle anderen zahlen sie beim Geburtstag aufs Konto, 0 = aus</div></td><td style="width:100px">${isAdmin()?`<input inputmode="decimal" value="${String(gebBetrag()).replace('.',',')}" onchange="act.gebBetragSetzen(this.value)">`:eur(gebBetrag())}</td></tr>
  <tr><td>🍖 Grenze „teures Essen“<div class="muted small">gilt für alle offenen Abende, abgeschlossene bleiben unverändert</div></td><td style="width:100px">${isAdmin()?`<input inputmode="decimal" value="${String(S.verein.teuerSchwelle??20).replace('.',',')}" onchange="act.teuerGrenze(this.value)">`:eur(S.verein.teuerSchwelle??20)}</td></tr></table></div>`}
 function vAdmin(){
  if(!adminOffen()){
@@ -2627,7 +2697,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',()=>{flushTermine();if(saveTimer)speichereAbend()});
 window.addEventListener('beforeunload',e=>{if(saveTimer||OUT.list.length){flushTermine();if(saveTimer)speichereAbend();e.preventDefault()}});
 /* Sicherheitsnetz: diese Aktionen laufen nur mit entsperrtem Admin-Bereich */
-['abendReset','abendResetGo','bLoeschen','buchen','ausgabe','excelStand','kAdd','kDel','kEdit','kSet','kStd','strafe','teuerGrenze','mEdit','mSave','terminNeu','serie','ausfall','tStatus','tLoeschen','karteImport','invite','kontakteImport','invDel','sitzReset','fuerAndere']
+['abendReset','abendResetGo','bLoeschen','buchen','ausgabe','excelStand','kAdd','kDel','kEdit','kSet','kStd','strafe','teuerGrenze','mEdit','mSave','terminNeu','serie','ausfall','tStatus','tLoeschen','karteImport','invite','kontakteImport','invDel','sitzReset','fuerAndere','gebUeberwiesen','gebBetragSetzen']
  .forEach(k=>{const f=act[k];if(f)act[k]=(...a)=>isAdmin()?f(...a):act.adminLogin(()=>act[k](...a))});
 boot();
 </script>

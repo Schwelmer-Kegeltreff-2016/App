@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.10.0** (29.11.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.11.0** (05.12.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -281,4 +281,18 @@ Beim Start max. alle 3 Std., abschaltbar im Profil, nicht im Reiter Abend), Admi
   Jeder Eintrag antippbar: Verrechnung → `act.vrEdit`, Buchung → `act.bEdit`/`act.bSpeichern` (Art, Mitglied, Betrag, Datum,
   Text; setzt `geaendertVon/geaendertAm`, Löschen im selben Fenster).
 - Startseite `vrHinweis()`: Verrechnungen mit mir (nicht von mir erfasst), bis der nächste Kegelabend nach dem Datum vorbei ist.
+
+## 18. Geburtstagsspende (ab 1.11)
+- Regel: Hat ein aktives Mitglied Geburtstag (`kontakte.json → geburtstag`), zahlt jedes **andere** aktive Mitglied
+  (Eintritt ≤ Geburtstag) `verein.geburtstagBetrag` (Standard **7 €**, Admin: Strafenkatalog → Beiträge, 0 = aus) aufs Konto.
+  Der Kassenwart überweist die Summe ans Geburtstagskind (z. B. PayPal), das Geburtstagskind spendet.
+- Gilt für Geburtstage ab `verein.geburtstagAb` (Standard `GEB_AB` = 2026-12-05). 29.02. → 28.02. in Nicht-Schaltjahren.
+- Ablage: `kasse.json → geburtstage[]` {id `<mid>:<jahr>`, mid, datum, betrag, mit[], ts, `ueberwiesen{am,von}`, `spende{am,wohin}`}.
+  `gebFaellig()` berechnet noch nicht gespeicherte Geburtstage, `gebSichern()` (afterHook der Startseite, still) friert sie ein –
+  danach ändern spätere Änderungen an Betrag/Mitgliedern nichts mehr. `gebListe()` = gespeichert ∪ berechnet, `konto()` bucht daraus.
+- Startseite `gebHinweis()`: Geburtstagskind → „Alles Gute zum Geburtstag“ + `act.gebSpende` (Ziel optional, leer = nur „gespendet“);
+  Kassenwart (`kassenwarte()` = Rolle kassenwart, sonst admin) → offene Überweisungen, `act.gebUeberwiesen` (Admin-Passwort)
+  setzt `ueberwiesen` und legt eine Ausgabe (`kategorie:'Geburtstagsspende'`, `geb:id`) an. `gebMannschaft()` → „Rund um die Mannschaft“ (14 Tage).
+- Push (Gruppe **kasse**): in `senden.cjs` noch umzusetzen – am Geburtstag morgens an Kassenwart („bitte überweisen“) und
+  Geburtstagskind („Alles Gute“), bei neuem `ueberwiesen` ans Geburtstagskind.
 

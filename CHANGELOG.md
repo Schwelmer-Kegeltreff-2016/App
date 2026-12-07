@@ -1,5 +1,14 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.11.0 · 05.12.2026
+- **🎂 Geburtstagsspende:** Hat ein Mitglied Geburtstag, bekommt jedes andere aktive Mitglied automatisch **7 €** aufs Konto
+  („🎂 Geburtstagsspende für …“). Betrag im Strafenkatalog unter „Beiträge“ einstellbar (Admin, 0 = aus). Zählt ab 05.12.2026.
+- **Geburtstagskind:** Auf der Startseite „Alles Gute zum Geburtstag!“ mit der Summe und dem Knopf **„🎁 Ich habe gespendet“** –
+  optional mit Ziel („wohin“) – wer es nicht sagen will, lässt das Feld einfach leer. Sichtbar am Geburtstag und bis 30 Tage danach, solange nichts eingetragen ist.
+- **Kassenwart:** Startseite zeigt „🎂 Geburtstagsspende überweisen“ (z. B. per PayPal). **✓ Überwiesen** (Admin-Passwort) trägt
+  den Betrag automatisch als Ausgabe im Kassenstand ein; das Geburtstagskind sieht „… hat dir das Geld überwiesen“.
+- Alle anderen sehen unter „Rund um die Mannschaft“ die Spende und – falls angegeben – wohin gespendet wurde.
+
 ## 1.10.0 · 29.11.2026
 - **🎳 Minispiel „Kegelbahn“ mit vier Spielen** (Auswahl über den gelben Knopf oben im Spiel):
   🎳 Freies Werfen (1–3 Würfe, getroffene Kegel bleiben weg) · 🏠 Große Hausnummer · 🏡 Kleine Hausnummer
