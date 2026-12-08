@@ -1,5 +1,12 @@
 # Änderungsliste – Schwelmer Kegeltreff App
 
+## 1.12.2 · 08.12.2026
+- **🥃 Neues Spiel „Schluckspecht“:** Bier und Ouzo fangen, bevor sie runterfallen – Alkoholfreies und Wasser liegen lassen. Je mehr Promille,
+  desto verschwommener und doppelter, und es kommt immer mehr. 5 Getränke verpasst = Feierabend.
+- **📱 Kellnerin-Ausrede:** 27 statt 10 Lagen, je 9 Ausreden, mit Spitznamen aus dem Verein. Schon gesehene Lagen und Ausreden kommen seltener.
+  Eigene Ausreden stehen nur noch hinter „Ausrede ergänzen“ (sonst kennt man die Antwort schon). Punkte in der Bestenliste werden wieder angezeigt.
+- **🥙 Gyros-Fresser:** Pommes runter vom Teller – dafür Gyros-Tasche, Pita, Oliven und ein Gyros-Spieß im Hintergrund.
+
 ## 1.12.1 · 07.12.2026
 - **🚽 Pissoir-Profi:** Zielen über ein Lenkfeld unten am Bildschirm – der Daumen verdeckt den Strahl nicht mehr.
 - **📱 Kellnerin-Ausrede:** 12 statt 8 Sekunden Bedenkzeit, 10 statt 7 Lagen, deutlich herbere Ausreden und Sprüche.

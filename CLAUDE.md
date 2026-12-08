@@ -1,6 +1,6 @@
 # Schwelmer Kegeltreff – App · Projektbeschreibung für Claude
 
-> Stand: Version **1.12.1** (07.12.2026). Diese Datei ist das Gedächtnis des Projekts.
+> Stand: Version **1.12.2** (08.12.2026). Diese Datei ist das Gedächtnis des Projekts.
 > Bei jeder größeren Änderung hier mitpflegen. Sie enthält **keine** persönlichen Daten oder Zugangsdaten
 > und darf deshalb im öffentlichen Repo `App` liegen.
 
@@ -54,7 +54,7 @@ Wuppertal-Langerfeld, etwa alle 5 Wochen samstags 18 Uhr). Ersetzt das Excel-Kas
 | `nutzung.json` | wer die App wann/mit welchem Gerät/welcher Version geöffnet hat (Admin-Übersicht) |
 | `bemerkungen.json` | Pinnwand-Einträge (kat app/allg/hinweis/umfrage, `bis` max. 30 Tage, `votes{id:±1}`, `fotos[]` = Dateinamen auf Zweig `fotos`, `umfrage{optionen[],mehrfach,stimmen{id:[i]}}`) |
 | `duelle.json` | Duelle (§19): `duelle[]` (`spiel:'zapf'` = Zapf-König, fehlt = Kegelbahn) + `bilanz{id:{s,u,n,holz,w}}` (Kegel) + `bilanzZapf{…}` |
-| `spielecke.json` | Statistik der Spaß-Spiele: `{pissoir|gyros|ausrede:{personen:{id:{runden,summe,best,monat{'JJJJ-MM'},x{zähler}}}}}` (Op `eckeRunde`) |
+| `spielecke.json` | Statistik der Spaß-Spiele: `{pissoir|gyros|ausrede|fang:{personen:{id:{runden,summe,best,monat{'JJJJ-MM'},x{zähler}}}}}` (Op `eckeRunde`) |
 | `ausreden.json` | Eigene Ausreden für die Kellnerin-Ausrede: `eigene[{id,text,lage,w top|mittel|mies,von,ts}]` (Ops `ausredeAdd`/`ausredeDel`) |
 | `zapf.json` | Zapf-König-Statistik: `personen{id:{g,pkt,perfekt,ueber,runden,best,monat{'JJJJ-MM':beste Runde}}}` (Monate 12 Monate aufbewahrt) |
 | `inventar.json` | Vereinsgegenstände (Beamer, Soundbox, Starlink …) mit `lager`, `ort`, `leihe{wer,seit,bis,tage,notiz}`, `verlauf[]` |
@@ -88,7 +88,7 @@ ANLEITUNG & RUNDGANG, MEHR, Einrichtung, DARSTELLUNG.
 - **Strichliste offline:** lokal in `kt_abend_backup`, „schmutzig“-Flag `kt_abend_dirty`; nur ein Gerät führt die
   Tafel (`act.uebernehmen`). Abschließen braucht kurz Netz.
 - **localStorage-Schlüssel:** kt_cfg, kt_me, kt_tab, kt_stil, kt_farbe (alt: kt_theme → wird migriert), kt_tafel_open,
-  kt_fold_*, kt_sudoku (Sudoku-Stand), kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini_ton, kt_mini_stufe, kt_mini_cfg2, kt_journal (Admin: Journal zuletzt gesehen).
+  kt_fold_*, kt_sudoku (Sudoku-Stand), kt_ar_zul (Kellnerin-Ausrede: zuletzt gesehene Lagen/Ausreden), kt_wach_aus (Tablet-Modus aus), kt_abend_backup, kt_abend_dirty, kt_outbox, kt_cache:*, kt_admin_bis, kt_tour, kt_nutz, kt_mini_ton, kt_mini_stufe, kt_mini_cfg2, kt_journal (Admin: Journal zuletzt gesehen).
 
 ## 4. Fachliche Regeln (Kasse & Strafen)
 - Strafen (`verein.strafen`): Pudel 0,10 € · Glöckchen 0,10 € · **Alle Neune 0,50 € und Kranz 1 € zahlen die anderen**
@@ -319,7 +319,7 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
   `ueberwiesen`, Erinnerung an den Kassenwart alle 3 Tage (max. 30 Tage). Bei Push auf kasse.json: neues `ueberwiesen` →
   Geburtstagskind, neue `spende` → Kassenwart.
 
-## 19. Spielecke (ab 1.12): Kegelbahn + Duelle, Zapf-König, Pissoir-Profi, Gyros-Fresser, Kellnerin-Ausrede, Sudoku
+## 19. Spielecke (ab 1.12): Kegelbahn + Duelle, Zapf-König, Pissoir-Profi, Gyros-Fresser, Kellnerin-Ausrede, Schluckspecht, Sudoku
 - Reiter `spielecke` (🕹️, `vSpielecke()`), Abschnitt `SPIELECKE` in index.html (Kopfkommentar beschreibt das Datenformat).
   Aufbau: **Übersicht** mit einem großen Knopf je Spiel (`ECKE_SPIELE`, `.spiel-k`, Hinweis-Pille z. B. „⚔️ Du bist dran“), dahinter
   die Seite des Spiels über `S.ecke` (`act.ecke(k)`; zurück = „‹ Spielecke“, nach rechts wischen oder Reiter nochmal antippen).
@@ -354,9 +354,19 @@ Claude führt keine Git-Befehle aus, die etwas verändern (kein commit, push, pu
     Perfekter Test-Bot über das Lenkfeld ≈ 550 Punkte → Stufen 110/220/330.
   · **Gyros-Fresser** `gyrosSpiel()` (`GY`): 20 s tippen, Happen 25 g, Übelkeit +0,08 × (1 + g/2500) je Happen, −0,42/s. Voll → „Da gibt der Ouzo nochmal
     Pfötchen“, die Hälfte zählt. Ereignisse „Mehr Tzatze!“ (3 s ×2) und „Ouzo aufs Haus“ (−35 %, ab dem 4. +15 %). Mit Gefühl ≈ 2 kg ohne Ereignisse.
-  · **Kellnerin-Ausrede** `ausredeSpiel()` (`AR`, Textfläche `.ar-feld` statt Canvas): 5 Anrufe aus `AUSR_LAGEN` (10 Lagen, je 2 Top/Mittel/Mies, bewusst herb – ab 18),
-    12 s (`AR.zeit`). Eigene Ausreden aller Nutzer (`ausreden.json`, `arListe()`, `act.arNeu/arSpeichern/arDel`) werden 3× gewichtet, eingebaute „passt immer“ 0,35×.
-    Löschen: Verfasser oder Admin (zweimal tippen).
+    Teller: Fleisch, Gyros-Tasche, Pita, Oliven, Tomate, Zwiebel (**keine Pommes** – gibt’s beim Griechen nicht), dahinter ein gezeichneter Gyros-Spieß.
+  · **Schluckspecht** `fangSpiel()` (`SP`, `SP_ART`, sp `fang`): Getränke fallen von oben. Bier 🍺 (+10) und Ouzo (+15, schmales Glas milchig-weiß)
+    antippen, Alkoholfrei (🍺 + grünes „0,0“) und Wasser (gleiches Glas, klar-blau) liegen lassen (−20). Promille +0,08/+0,13 → CSS-`blur` auf dem
+    Canvas (max. 3,5 px), Geisterbild (doppelt sehen), Schwanken. Tempo und Menge steigen mit der Zeit. **Kein Überlappen:** Bahnen (Spalten),
+    neues Getränk nur in eine Bahn, deren letztes weit genug unten ist, alle gleich schnell. Ende nach 5 durchgefallenen echten Getränken.
+    Simulierter, mit Pegel ungenauer Spieler ≈ 420 Punkte nach ~65 s → Stufen 200/450/700. Emojis im Canvas: vorher `fillStyle` deckend setzen
+    (sonst übernimmt Chrome die Transparenz der letzten Farbe).
+  · **Kellnerin-Ausrede** `ausredeSpiel()` (`AR`, Textfläche `.ar-feld` statt Canvas): 5 Anrufe aus `AUSR_LAGEN` (27 Lagen über `arL(ic,kurz,text,top[],mittel[],mies[],wer)`,
+    je 3 Top/Mittel/Mies, bewusst herb – ab 18; `wer` = Anrufer, Standard „Schatz“), 12 s (`AR.zeit`). **Namen:** `{A}`/`{B}` im Text → `arFill()` mit zufälligen
+    anderen aktiven Mitgliedern (`arNamen()`, Spitznamen aus verein.json – nie echte Namen fest in den Code schreiben, Repo ist öffentlich; Demo: Ersatznamen).
+    **Abwechslung:** `kt_ar_zul` merkt gesehene Lagen (ungesehene zuerst) und Ausreden (Gewicht ×0,1). Eigene Ausreden aller Nutzer (`ausreden.json`,
+    `act.arNeu/arSpeichern/arDel`) werden 3× gewichtet, eingebaute „passt immer“ 0,35×. Auf der Spielseite steht nur die Anzahl (`arListe()`); die Liste
+    selbst (`arListeHtml()`) gibt es nur im Fenster „Ausrede ergänzen“, damit man im Spiel nicht schon die Top-Antwort kennt. Löschen: Verfasser oder Admin (zweimal tippen).
 - **Töne** (`KT`, ohne Sounddateien): Kompressor + Raumhall; `holz()` mit festen Eigenfrequenzen (modal), `rollen()` braunes Rauschen mit Rumpeln, `jubel()`
   Menge + Klatschen + Pfiff, `pudel()` „Ooohh“ (Stimmen mit Formanten), `fluss(art)` Plätschern mit Blubberblasen (zapf/strahl/boden), `ding/mampf/wuerg/klingel`.
   Pegel mit OfflineAudioContext gemessen (Spitzen ≈ 0,3–1,2 vor dem Kompressor).
